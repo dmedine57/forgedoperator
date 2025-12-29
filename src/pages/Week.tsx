@@ -238,7 +238,7 @@ export default function Week() {
             const bikeInfo = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
             const bikeTemplate = bikeInfo?.sessionType ? BIKE_TEMPLATES[bikeInfo.sessionType] : null;
             // Only show conditioning if it's a conditioning day AND not a run/bike day
-            const conditioningType = isConditioningDay(index) && !runSession && !bikeSession ? getConditioningForDay(index) : null;
+            const conditioningType = isConditioningDay(index) && !runSession && !bikeInfo ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
             // Get fatigue warning for this day (but not today, that's shown above)
