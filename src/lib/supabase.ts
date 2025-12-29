@@ -152,3 +152,28 @@ export interface WorkoutLog {
   rpe: number | null;
   notes: string | null;
 }
+
+export interface ExerciseProgress {
+  id: string;
+  user_id: string;
+  exercise_name: string;
+  suggested_weight: number;
+  last_weight: number | null;
+  last_reps: number | null;
+  last_rpe: number | null;
+  last_completed_at: string | null;
+  streak_success: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExerciseLog {
+  id: string;
+  workout_log_id: string;
+  user_id: string;
+  exercise_name: string;
+  weight: number | null;
+  reps: number | null;
+  rpe: number | null;
+  created_at: string;
+}

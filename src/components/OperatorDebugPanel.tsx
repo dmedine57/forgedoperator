@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
+import { useProgression } from '@/hooks/useProgression';
 import { supabase, configSource } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, X, Bug, Trash2 } from 'lucide-react';
+import { AlertTriangle, X, Bug, Trash2, TrendingUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface OperatorDebugPanelProps {
@@ -17,6 +18,7 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
   const navigate = useNavigate();
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
   const { resetTrainingData, refetch: refetchTraining } = useTrainingData();
+  const { resetProgressionData } = useProgression();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
 
@@ -246,6 +248,26 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
             >
               <Trash2 className="w-3 h-3 mr-1" />
               {isLoading === 'reset-training' ? 'RESETTING...' : 'RESET TRAINING DATA'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                setIsLoading('reset-progression');
+                const { error } = await resetProgressionData();
+                if (error) {
+                  toast({ variant: 'destructive', title: 'Error', description: error.message });
+                } else {
+                  toast({ title: 'Success', description: 'Progression data reset.' });
+                }
+                setIsLoading(null);
+              }}
+              disabled={!user || isLoading === 'reset-progression'}
+              className="w-full text-xs font-mono border-orange-600/50 text-orange-500 hover:bg-orange-950"
+            >
+              <TrendingUp className="w-3 h-3 mr-1" />
+              {isLoading === 'reset-progression' ? 'RESETTING...' : 'RESET PROGRESSION DATA'}
             </Button>
 
             <Button

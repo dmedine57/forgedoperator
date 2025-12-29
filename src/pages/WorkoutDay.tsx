@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData, WorkoutWithItems } from '@/hooks/useTrainingData';
+import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -13,25 +16,34 @@ import {
   CheckCircle2, 
   Clock, 
   Target,
-  ChevronDown,
-  ChevronUp 
+  TrendingUp,
+  History
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+interface ExerciseInputs {
+  weight: string;
+  reps: string;
+  rpe: number | null;
+}
 
 export default function WorkoutDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { workouts, loading, logWorkoutCompletion } = useTrainingData();
+  const { getSuggestedWeight, getLastExecution, processProgression, loading: progressLoading } = useProgression();
   
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
-  const [rpe, setRpe] = useState<number | null>(null);
+  const [exerciseInputs, setExerciseInputs] = useState<Record<string, ExerciseInputs>>({});
+  const [sessionRpe, setSessionRpe] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [progressionResults, setProgressionResults] = useState<Array<{exerciseName: string; outcome: string}>>([]);
 
   const dayIndexNum = parseInt(dayIndex || '0', 10);
 
@@ -39,8 +51,24 @@ export default function WorkoutDay() {
     if (!loading && workouts.length > 0) {
       const found = workouts.find(w => w.day_index === dayIndexNum);
       setWorkout(found || null);
+      
+      // Initialize exercise inputs with suggested weights
+      if (found) {
+        const initialInputs: Record<string, ExerciseInputs> = {};
+        found.items.forEach(item => {
+          if (item.name) {
+            const suggested = getSuggestedWeight(item.name);
+            initialInputs[item.id] = {
+              weight: suggested > 0 ? suggested.toString() : '',
+              reps: '',
+              rpe: null
+            };
+          }
+        });
+        setExerciseInputs(initialInputs);
+      }
     }
-  }, [workouts, loading, dayIndexNum]);
+  }, [workouts, loading, dayIndexNum, getSuggestedWeight]);
 
   const handleStartSession = () => {
     setSessionStarted(true);
@@ -59,23 +87,55 @@ export default function WorkoutDay() {
     });
   };
 
+  const updateExerciseInput = (itemId: string, field: keyof ExerciseInputs, value: string | number | null) => {
+    setExerciseInputs(prev => ({
+      ...prev,
+      [itemId]: {
+        ...prev[itemId],
+        [field]: value
+      }
+    }));
+  };
+
   const allCompleted = workout?.items.length === completedExercises.size && completedExercises.size > 0;
 
   const handleCompleteSession = async () => {
     if (!workout) return;
 
     setIsSubmitting(true);
-    const { error } = await logWorkoutCompletion(workout.id, rpe || undefined, notes || undefined);
-    setIsSubmitting(false);
-
-    if (error) {
-      toast({ variant: 'destructive', title: 'Error', description: error.message });
-    } else {
-      setShowSummary(true);
+    
+    // Create workout log first
+    const { data: logData, error } = await logWorkoutCompletion(workout.id, sessionRpe || undefined, notes || undefined);
+    
+    if (error || !logData) {
+      toast({ variant: 'destructive', title: 'Error', description: error?.message || 'Failed to log workout' });
+      setIsSubmitting(false);
+      return;
     }
+
+    // Build exercise performances
+    const performances: ExercisePerformance[] = workout.items
+      .filter(item => item.name)
+      .map(item => {
+        const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
+        return {
+          exerciseName: item.name!,
+          weight: inputs.weight ? parseFloat(inputs.weight) : null,
+          reps: inputs.reps ? parseInt(inputs.reps) : null,
+          rpe: inputs.rpe,
+          targetReps: item.reps || ''
+        };
+      });
+
+    // Process progression
+    const results = await processProgression(logData.id, performances);
+    setProgressionResults(results.map(r => ({ exerciseName: r.exerciseName, outcome: r.outcome })));
+    
+    setIsSubmitting(false);
+    setShowSummary(true);
   };
 
-  if (loading) {
+  if (loading || progressLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-primary font-mono">LOADING MISSION...</div>
@@ -112,6 +172,9 @@ export default function WorkoutDay() {
 
   // Summary screen
   if (showSummary) {
+    const increases = progressionResults.filter(r => r.outcome === 'increase').length;
+    const decreases = progressionResults.filter(r => r.outcome === 'decrease').length;
+
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
@@ -132,14 +195,26 @@ export default function WorkoutDay() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-center">
+              <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="bg-muted/50 rounded p-3">
                   <p className="text-2xl font-mono font-bold text-primary">{workout.items.length}</p>
                   <p className="text-xs text-muted-foreground">TASKS</p>
                 </div>
-                {rpe && (
+                {increases > 0 && (
+                  <div className="bg-green-950/50 rounded p-3">
+                    <p className="text-2xl font-mono font-bold text-green-500">{increases}</p>
+                    <p className="text-xs text-green-400">LOAD ↑</p>
+                  </div>
+                )}
+                {decreases > 0 && (
+                  <div className="bg-red-950/50 rounded p-3">
+                    <p className="text-2xl font-mono font-bold text-red-500">{decreases}</p>
+                    <p className="text-xs text-red-400">LOAD ↓</p>
+                  </div>
+                )}
+                {sessionRpe && (
                   <div className="bg-muted/50 rounded p-3">
-                    <p className="text-2xl font-mono font-bold text-primary">{rpe}</p>
+                    <p className="text-2xl font-mono font-bold text-primary">{sessionRpe}</p>
                     <p className="text-xs text-muted-foreground">RPE</p>
                   </div>
                 )}
@@ -196,25 +271,47 @@ export default function WorkoutDay() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {workout.items.map((item, index) => (
-                  <div key={item.id} className="flex items-start gap-3 py-2 border-b border-border/30 last:border-0">
-                    <span className="w-6 h-6 rounded bg-muted flex items-center justify-center text-xs font-mono">
-                      {index + 1}
-                    </span>
-                    <div className="flex-1">
-                      <p className="font-mono text-sm">{item.name}</p>
-                      <div className="flex flex-wrap gap-2 mt-1">
-                        <span className="text-xs text-muted-foreground">{item.sets} sets × {item.reps}</span>
-                        {item.intensity && (
-                          <span className="text-xs text-primary">{item.intensity}</span>
-                        )}
-                        {item.rest_seconds && (
-                          <span className="text-xs text-muted-foreground">{item.rest_seconds}s rest</span>
-                        )}
+                {workout.items.map((item, index) => {
+                  const suggested = item.name ? getSuggestedWeight(item.name) : 0;
+                  const lastExec = item.name ? getLastExecution(item.name) : null;
+                  
+                  return (
+                    <div key={item.id} className="py-3 border-b border-border/30 last:border-0">
+                      <div className="flex items-start gap-3">
+                        <span className="w-6 h-6 rounded bg-muted flex items-center justify-center text-xs font-mono">
+                          {index + 1}
+                        </span>
+                        <div className="flex-1">
+                          <p className="font-mono text-sm">{item.name}</p>
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            <span className="text-xs text-muted-foreground">{item.sets} sets × {item.reps}</span>
+                            {item.intensity && (
+                              <span className="text-xs text-primary">{item.intensity}</span>
+                            )}
+                            {item.rest_seconds && (
+                              <span className="text-xs text-muted-foreground">{item.rest_seconds}s rest</span>
+                            )}
+                          </div>
+                          {/* Suggested Load & Last Execution */}
+                          <div className="flex flex-wrap gap-3 mt-2">
+                            {suggested > 0 && (
+                              <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                                <TrendingUp className="w-3 h-3" />
+                                <span>Suggested: {suggested} lb</span>
+                              </div>
+                            )}
+                            {lastExec && lastExec.last_weight && (
+                              <div className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
+                                <History className="w-3 h-3" />
+                                <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </CardContent>
             </Card>
 
@@ -228,6 +325,10 @@ export default function WorkoutDay() {
           <div className="space-y-4">
             {workout.items.map((item, index) => {
               const isCompleted = completedExercises.has(item.id);
+              const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
+              const suggested = item.name ? getSuggestedWeight(item.name) : 0;
+              const lastExec = item.name ? getLastExecution(item.name) : null;
+              
               return (
                 <Card 
                   key={item.id} 
@@ -242,30 +343,86 @@ export default function WorkoutDay() {
                         onCheckedChange={() => toggleExercise(item.id)}
                         className="mt-1"
                       />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground font-mono">#{index + 1}</span>
-                          <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
-                            {item.name}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-3 mt-2">
-                          <div className="flex items-center gap-1 text-sm">
-                            <Target className="w-3 h-3 text-primary" />
-                            <span>{item.sets} × {item.reps}</span>
+                      <div className="flex-1 space-y-3">
+                        {/* Exercise Header */}
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground font-mono">#{index + 1}</span>
+                            <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
+                              {item.name}
+                            </p>
                           </div>
-                          {item.intensity && (
-                            <span className="text-sm text-primary">{item.intensity}</span>
+                          <div className="flex flex-wrap gap-3 mt-1">
+                            <div className="flex items-center gap-1 text-sm">
+                              <Target className="w-3 h-3 text-primary" />
+                              <span>{item.sets} × {item.reps}</span>
+                            </div>
+                            {item.intensity && (
+                              <span className="text-sm text-primary">{item.intensity}</span>
+                            )}
+                            {item.rest_seconds && (
+                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                <Clock className="w-3 h-3" />
+                                <span>{item.rest_seconds}s</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Suggested & Last Execution */}
+                        <div className="flex flex-wrap gap-2">
+                          {suggested > 0 && (
+                            <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                              <TrendingUp className="w-3 h-3" />
+                              <span>Suggested: {suggested} lb</span>
+                            </div>
                           )}
-                          {item.rest_seconds && (
-                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                              <Clock className="w-3 h-3" />
-                              <span>{item.rest_seconds}s</span>
+                          {lastExec && lastExec.last_weight && (
+                            <div className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
+                              <History className="w-3 h-3" />
+                              <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
                             </div>
                           )}
                         </div>
+
+                        {/* Input Fields */}
+                        <div className="grid grid-cols-3 gap-2">
+                          <div>
+                            <Label className="text-xs text-muted-foreground font-mono">WEIGHT (lb)</Label>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              value={inputs.weight}
+                              onChange={(e) => updateExerciseInput(item.id, 'weight', e.target.value)}
+                              className="bg-background/50 font-mono text-sm h-9"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-muted-foreground font-mono">REPS</Label>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              value={inputs.reps}
+                              onChange={(e) => updateExerciseInput(item.id, 'reps', e.target.value)}
+                              className="bg-background/50 font-mono text-sm h-9"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-muted-foreground font-mono">RPE</Label>
+                            <Input
+                              type="number"
+                              placeholder="-"
+                              min={1}
+                              max={10}
+                              value={inputs.rpe || ''}
+                              onChange={(e) => updateExerciseInput(item.id, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
+                              className="bg-background/50 font-mono text-sm h-9"
+                            />
+                          </div>
+                        </div>
+
                         {item.notes && (
-                          <p className="text-xs text-muted-foreground mt-2">{item.notes}</p>
+                          <p className="text-xs text-muted-foreground">{item.notes}</p>
                         )}
                       </div>
                     </div>
@@ -281,16 +438,16 @@ export default function WorkoutDay() {
                   <CardTitle className="font-mono text-sm">MISSION COMPLETE</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* RPE Selection */}
+                  {/* Session RPE Selection */}
                   <div>
-                    <p className="text-xs text-muted-foreground mb-2 font-mono">RPE (Optional)</p>
+                    <p className="text-xs text-muted-foreground mb-2 font-mono">SESSION RPE (Optional)</p>
                     <div className="flex flex-wrap gap-2">
                       {[6, 7, 8, 9, 10].map(value => (
                         <Button
                           key={value}
-                          variant={rpe === value ? 'default' : 'outline'}
+                          variant={sessionRpe === value ? 'default' : 'outline'}
                           size="sm"
-                          onClick={() => setRpe(rpe === value ? null : value)}
+                          onClick={() => setSessionRpe(sessionRpe === value ? null : value)}
                           className="font-mono"
                         >
                           {value}
