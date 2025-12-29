@@ -4,21 +4,28 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
+import TrainingDayPicker from '@/components/TrainingDayPicker';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function Week() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { workouts, trainingBlock, loading, getDeloadInfo } = useTrainingData();
+  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
+  const [showDayPicker, setShowDayPicker] = useState(false);
   
   const deloadInfo = getDeloadInfo();
+
+  const handleDaysChange = async (newDays: number[]) => {
+    await updateTrainingDays(newDays);
+    setShowDayPicker(false);
+  };
 
   const getWorkoutForDay = (dayIndex: number) => {
     return workouts.find(w => w.day_index === dayIndex);
@@ -68,6 +75,30 @@ export default function Week() {
           )}
         </div>
 
+        {/* New Block Banner */}
+        {newBlockBanner && (
+          <Card className="bg-green-950/40 border-green-600/50 mb-4">
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-green-500" />
+                  <div>
+                    <CardTitle className="font-mono text-sm text-green-500">
+                      NEW BLOCK INITIALIZED
+                    </CardTitle>
+                    <CardDescription className="text-xs text-green-400/80 font-mono">
+                      Fresh 4-week training cycle ready. Execute with precision.
+                    </CardDescription>
+                  </div>
+                </div>
+                <Button variant="ghost" size="icon" onClick={dismissNewBlockBanner} className="text-green-500 h-6 w-6">
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
+
         {/* Deload Banner */}
         {deloadInfo.isDeloadWeek && (
           <Card className="bg-amber-950/40 border-amber-600/50 mb-4">
@@ -89,6 +120,29 @@ export default function Week() {
 
         {/* Trends Card */}
         <TrendsCard />
+
+        {/* Day Picker Toggle */}
+        <div className="mb-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowDayPicker(!showDayPicker)}
+            className="font-mono text-xs"
+          >
+            <Calendar className="w-4 h-4 mr-2" />
+            {showDayPicker ? 'HIDE DAY PICKER' : 'CHANGE TRAINING DAYS'}
+          </Button>
+        </div>
+
+        {/* Training Day Picker */}
+        {showDayPicker && trainingBlock && (
+          <div className="mb-4">
+            <TrainingDayPicker
+              selectedDays={trainingBlock.training_days || [1, 2, 4, 5]}
+              onDaysChange={handleDaysChange}
+            />
+          </div>
+        )}
 
         {/* Days Grid */}
         <div className="grid grid-cols-7 gap-2 mb-8">

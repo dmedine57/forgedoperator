@@ -135,6 +135,9 @@ export interface TrainingBlock {
   weeks: number;
   deload_week: number;
   deload_enabled: boolean;
+  training_days: number[];
+  status: 'active' | 'completed';
+  end_date: string | null;
   created_at: string;
 }
 
