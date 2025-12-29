@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { BIKE_TEMPLATES, BikeSessionType } from '@/lib/cyclingTemplates';
+import { BIKE_TEMPLATES, BikeSessionType, CENTURY_PLAN_WEEKS, WeeklyBikePrescription } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -18,10 +18,43 @@ import {
   Target,
   Bike,
   TrendingUp,
-  MapPin
+  MapPin,
+  Timer,
+  AlertCircle
 } from 'lucide-react';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function parseTimeToSeconds(timeStr: string, format: 'mm:ss' | 'h:mm:ss'): number | null {
+  const parts = timeStr.split(':').map(p => parseInt(p.trim()));
+  
+  if (format === 'h:mm:ss') {
+    if (parts.length === 3 && parts.every(p => !isNaN(p))) {
+      return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    }
+    // Also accept mm:ss for shorter times
+    if (parts.length === 2 && parts.every(p => !isNaN(p))) {
+      return parts[0] * 60 + parts[1];
+    }
+  } else {
+    if (parts.length === 2 && parts.every(p => !isNaN(p))) {
+      return parts[0] * 60 + parts[1];
+    }
+  }
+  return null;
+}
+
+function formatSecondsToTime(seconds: number, format: 'mm:ss' | 'h:mm:ss'): string {
+  if (format === 'h:mm:ss' || seconds >= 3600) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
 
 export default function BikeDay() {
   const navigate = useNavigate();
@@ -32,7 +65,9 @@ export default function BikeDay() {
     getBikeProgress, 
     getBikeLogForToday,
     logBikeSession,
-    isBikeDay 
+    isBikeDay,
+    bikePlanKey,
+    currentWeekNumber,
   } = useCyclingData();
   const { getMostSevereWarning } = useFatigueWarnings();
 
@@ -41,20 +76,56 @@ export default function BikeDay() {
   const fatigueWarning = getMostSevereWarning(dayNum);
   
   // Get bike session for this day
-  const sessionType = getBikeSessionForDayIndex(dayNum);
+  const sessionInfo = getBikeSessionForDayIndex(dayNum);
+  const sessionType = sessionInfo?.sessionType;
+  const prescription = sessionInfo?.prescription;
+  const weekNumber = sessionInfo?.weekNumber || 1;
+  
   const template = sessionType ? BIKE_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getBikeProgress(sessionType) : null;
   const existingLog = sessionType ? getBikeLogForToday(sessionType) : null;
 
+  // Check if this is a TT or Event session
+  const isTimedSession = sessionType === 'bike_tt_20min' || sessionType === 'bike_century_event';
+  const isCenturyEvent = sessionType === 'bike_century_event';
+
   // Form state
   const [missionStarted, setMissionStarted] = useState(false);
-  const [durationMin, setDurationMin] = useState<string>(
-    progress?.suggested_duration_min?.toString() || ''
-  );
-  const [distanceMi, setDistanceMi] = useState<string>('');
+  const [durationMin, setDurationMin] = useState<string>('');
+  const [distanceMi, setDistanceMi] = useState<string>(isCenturyEvent ? '100' : '');
+  const [timeInput, setTimeInput] = useState<string>('');
   const [rpe, setRpe] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [isLogging, setIsLogging] = useState(false);
+  const [timeError, setTimeError] = useState<string>('');
+
+  // Get prescription details for display
+  const getPrescriptionDetails = (): { duration: string; structure?: string; rpe: string } | null => {
+    if (!prescription || !sessionType) return null;
+    
+    if (sessionType === 'quality_ride' && prescription.quality) {
+      return {
+        duration: `${prescription.quality.duration_min} min`,
+        structure: prescription.quality.structure,
+        rpe: prescription.quality.rpe,
+      };
+    }
+    if (sessionType === 'long_ride' && prescription.long) {
+      return {
+        duration: `${prescription.long.duration_min} min`,
+        rpe: prescription.long.rpe,
+      };
+    }
+    if (sessionType === 'endurance_ride' && prescription.endurance) {
+      return {
+        duration: `${prescription.endurance.duration_min} min`,
+        rpe: prescription.endurance.rpe,
+      };
+    }
+    return null;
+  };
+
+  const prescriptionDetails = getPrescriptionDetails();
 
   // If not a bike day, redirect
   if (!isBikeDay(dayNum) || !template || !sessionType) {
@@ -81,22 +152,66 @@ export default function BikeDay() {
     );
   }
 
+  const validateTimeInput = (): boolean => {
+    if (!isTimedSession) return true;
+    
+    const format = isCenturyEvent ? 'h:mm:ss' : 'mm:ss';
+    const seconds = parseTimeToSeconds(timeInput, format);
+    
+    if (!seconds) {
+      setTimeError(`Enter time as ${format === 'h:mm:ss' ? 'h:mm:ss (e.g., 5:30:00)' : 'mm:ss (e.g., 20:00)'}`);
+      return false;
+    }
+    
+    // Validate reasonable ranges
+    if (sessionType === 'bike_tt_20min') {
+      if (seconds < 600 || seconds > 3600) { // 10 min to 1 hour
+        setTimeError('Time should be between 10:00 and 60:00');
+        return false;
+      }
+    } else if (sessionType === 'bike_century_event') {
+      if (seconds < 10800 || seconds > 43200) { // 3 hours to 12 hours
+        setTimeError('Time should be between 3:00:00 and 12:00:00');
+        return false;
+      }
+    }
+    
+    setTimeError('');
+    return true;
+  };
+
   const handleComplete = async () => {
+    if (isTimedSession && !validateTimeInput()) {
+      return;
+    }
+
     setIsLogging(true);
+    
+    let timeSeconds: number | undefined;
+    let durationMinValue: number | undefined;
+    
+    if (isTimedSession && timeInput) {
+      const format = isCenturyEvent ? 'h:mm:ss' : 'mm:ss';
+      timeSeconds = parseTimeToSeconds(timeInput, format) || undefined;
+      durationMinValue = timeSeconds ? Math.round(timeSeconds / 60) : undefined;
+    } else if (durationMin) {
+      durationMinValue = parseInt(durationMin);
+    }
     
     const result = await logBikeSession(
       sessionType,
-      durationMin ? parseInt(durationMin) : undefined,
+      durationMinValue,
       distanceMi ? parseFloat(distanceMi) : undefined,
       rpe ? parseInt(rpe) : undefined,
-      notes || undefined
+      notes || undefined,
+      timeSeconds
     );
 
     setIsLogging(false);
 
     if (result.success) {
       toast({
-        title: 'Bike Mission Complete',
+        title: 'Ride Mission Complete',
         description: `${template.title} logged successfully.`,
       });
       navigate('/week');
@@ -120,7 +235,7 @@ export default function BikeDay() {
             </Button>
             <div className="flex-1">
               <h1 className="text-lg font-mono font-bold">{dayName.toUpperCase()}</h1>
-              <p className="text-xs font-mono text-muted-foreground">BIKE MISSION</p>
+              <p className="text-xs font-mono text-muted-foreground">RIDE MISSION</p>
             </div>
           </div>
         </header>
@@ -141,7 +256,13 @@ export default function BikeDay() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              {existingLog.duration_min && (
+              {existingLog.time_seconds && (
+                <div className="flex items-center gap-2 text-sm font-mono">
+                  <Timer className="w-4 h-4 text-muted-foreground" />
+                  <span>{formatSecondsToTime(existingLog.time_seconds, existingLog.time_seconds >= 3600 ? 'h:mm:ss' : 'mm:ss')}</span>
+                </div>
+              )}
+              {existingLog.duration_min && !existingLog.time_seconds && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Clock className="w-4 h-4 text-muted-foreground" />
                   <span>{existingLog.duration_min} min</span>
@@ -188,7 +309,9 @@ export default function BikeDay() {
           </Button>
           <div className="flex-1">
             <h1 className="text-lg font-mono font-bold">{dayName.toUpperCase()}</h1>
-            <p className="text-xs font-mono text-muted-foreground">BIKE MISSION</p>
+            <p className="text-xs font-mono text-muted-foreground">
+              RIDE MISSION {bikePlanKey === 'bike_century_12w_v1' && `• WEEK ${weekNumber}`}
+            </p>
           </div>
           <Bike className="w-6 h-6 text-primary" />
         </div>
@@ -210,31 +333,49 @@ export default function BikeDay() {
               <div>
                 <CardTitle className="font-mono">{template.title.toUpperCase()}</CardTitle>
                 <CardDescription className="font-mono text-xs">
-                  {template.duration} • {template.rpe}
+                  {prescriptionDetails 
+                    ? `${prescriptionDetails.duration} • ${prescriptionDetails.rpe}`
+                    : `${template.duration} • ${template.rpe}`
+                  }
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">{template.instruction}</p>
-            {template.structure && (
+            
+            {/* Structure from prescription or template */}
+            {(prescriptionDetails?.structure || template.structure) && (
               <div className="bg-muted/30 rounded p-3">
                 <p className="text-xs font-mono text-muted-foreground mb-1">STRUCTURE</p>
-                <p className="text-sm font-mono">{template.structure}</p>
+                <p className="text-sm font-mono">{prescriptionDetails?.structure || template.structure}</p>
+              </div>
+            )}
+
+            {/* Pausing notice for timed sessions */}
+            {isTimedSession && (
+              <div className="bg-yellow-950/30 border border-yellow-600/30 rounded p-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                  <div className="text-sm">
+                    <p className="font-mono text-yellow-500">Pausing is allowed</p>
+                    <p className="text-muted-foreground text-xs mt-1">
+                      Log your total elapsed time including any breaks.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
             
-            {/* Suggested Target */}
-            {progress && (
+            {/* Suggested Target (for regular rides) */}
+            {!isTimedSession && prescriptionDetails && (
               <div className="bg-primary/5 rounded p-3 border border-primary/20">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <p className="text-xs font-mono text-primary">SUGGESTED TARGET</p>
+                  <p className="text-xs font-mono text-primary">TODAY'S TARGET</p>
                 </div>
                 <p className="font-mono text-lg">
-                  {sessionType === 'intervals_ride' 
-                    ? `${progress.suggested_reps || 6} rounds`
-                    : `${progress.suggested_duration_min} min`}
+                  {prescriptionDetails.duration}
                 </p>
               </div>
             )}
@@ -259,34 +400,60 @@ export default function BikeDay() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Duration */}
-              <div className="space-y-2">
-                <Label className="font-mono text-xs flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  DURATION (minutes)
-                </Label>
-                <Input
-                  type="number"
-                  placeholder={progress?.suggested_duration_min?.toString() || '30'}
-                  value={durationMin}
-                  onChange={(e) => setDurationMin(e.target.value)}
-                  className="font-mono"
-                />
-              </div>
+              {/* Time Entry for TT/Events */}
+              {isTimedSession ? (
+                <div className="space-y-2">
+                  <Label className="font-mono text-xs flex items-center gap-2">
+                    <Timer className="w-4 h-4" />
+                    TOTAL ELAPSED TIME ({isCenturyEvent ? 'h:mm:ss' : 'mm:ss'})
+                  </Label>
+                  <Input
+                    type="text"
+                    placeholder={isCenturyEvent ? 'e.g., 5:30:00' : 'e.g., 20:00'}
+                    value={timeInput}
+                    onChange={(e) => {
+                      setTimeInput(e.target.value);
+                      setTimeError('');
+                    }}
+                    className={`font-mono ${timeError ? 'border-destructive' : ''}`}
+                  />
+                  {timeError && (
+                    <p className="text-xs text-destructive">{timeError}</p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label className="font-mono text-xs flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    DURATION (minutes)
+                  </Label>
+                  <Input
+                    type="number"
+                    placeholder={prescriptionDetails 
+                      ? prescriptionDetails.duration.replace(' min', '')
+                      : progress?.suggested_duration_min?.toString() || '45'
+                    }
+                    value={durationMin}
+                    onChange={(e) => setDurationMin(e.target.value)}
+                    className="font-mono"
+                  />
+                </div>
+              )}
 
-              {/* Distance (optional) */}
+              {/* Distance */}
               <div className="space-y-2">
                 <Label className="font-mono text-xs flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  DISTANCE (miles, optional)
+                  DISTANCE (miles{!isCenturyEvent && ', optional'})
                 </Label>
                 <Input
                   type="number"
                   step="0.1"
-                  placeholder="e.g., 12.5"
+                  placeholder={isCenturyEvent ? '100' : 'e.g., 12.5'}
                   value={distanceMi}
                   onChange={(e) => setDistanceMi(e.target.value)}
                   className="font-mono"
+                  disabled={isCenturyEvent}
                 />
               </div>
 
@@ -294,7 +461,7 @@ export default function BikeDay() {
               <div className="space-y-2">
                 <Label className="font-mono text-xs flex items-center gap-2">
                   <Target className="w-4 h-4" />
-                  RPE (1–10)
+                  RPE (1–10, optional)
                 </Label>
                 <Input
                   type="number"
@@ -321,7 +488,7 @@ export default function BikeDay() {
               <Button 
                 className="w-full font-mono py-6"
                 onClick={handleComplete}
-                disabled={isLogging}
+                disabled={isLogging || (isTimedSession && !timeInput)}
               >
                 <Check className="w-5 h-5 mr-2" />
                 {isLogging ? 'LOGGING...' : 'MISSION COMPLETE'}

@@ -282,9 +282,14 @@ export default function Profile() {
         {/* Bike Plan Settings */}
         <BikePlanSettings
           enabled={bikePlanEnabled}
+          planKey={bikePlanKey}
           bikeDays={bikeDays}
+          daysPerWeek={bikeDaysPerWeek}
           hasSeenExplanation={bikeHasSeenExplanation}
+          currentWeekNumber={bikeCurrentWeekNumber}
           onEnabledChange={setBikePlanEnabled}
+          onPlanKeyChange={setBikePlanKey}
+          onDaysPerWeekChange={setBikeDaysPerWeek}
           onBikeDaysChange={setBikeDays}
           onExplanationSeen={markBikeExplanationSeen}
         />

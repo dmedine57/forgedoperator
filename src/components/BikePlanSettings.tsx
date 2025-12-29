@@ -11,7 +11,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Bike, Info, Check } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Bike, Info, Check, AlertCircle } from 'lucide-react';
+import { BikePlanKey, BIKE_PLANS } from '@/lib/cyclingTemplates';
 
 const DAYS = [
   { index: 0, short: 'S', name: 'Sun' },
@@ -23,39 +31,75 @@ const DAYS = [
   { index: 6, short: 'S', name: 'Sat' },
 ];
 
+const SESSION_LABELS_2DAY = ['Quality Ride', 'Long Ride'];
+const SESSION_LABELS_3DAY = ['Endurance', 'Quality', 'Long'];
+
 interface BikePlanSettingsProps {
   enabled: boolean;
+  planKey: BikePlanKey;
   bikeDays: number[];
+  daysPerWeek: 2 | 3;
   hasSeenExplanation: boolean;
+  currentWeekNumber: number;
   onEnabledChange: (enabled: boolean) => void;
+  onPlanKeyChange: (planKey: BikePlanKey) => void;
+  onDaysPerWeekChange: (days: 2 | 3) => void;
   onBikeDaysChange: (days: number[]) => void;
   onExplanationSeen: () => void;
 }
 
 export default function BikePlanSettings({
   enabled,
+  planKey,
   bikeDays,
+  daysPerWeek,
   hasSeenExplanation,
+  currentWeekNumber,
   onEnabledChange,
+  onPlanKeyChange,
+  onDaysPerWeekChange,
   onBikeDaysChange,
   onExplanationSeen,
 }: BikePlanSettingsProps) {
   const [showExplanation, setShowExplanation] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const [showPlanSwitchModal, setShowPlanSwitchModal] = useState(false);
   const [pendingDays, setPendingDays] = useState<number[]>(bikeDays);
+  const [pendingDaysPerWeek, setPendingDaysPerWeek] = useState<2 | 3>(daysPerWeek);
+  const [pendingPlanKey, setPendingPlanKey] = useState<BikePlanKey>(planKey);
+
+  const currentPlan = BIKE_PLANS[planKey];
+  const sessionLabels = daysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY;
 
   const handleToggle = (checked: boolean) => {
     if (checked) {
-      // Turning ON
-      if (!hasSeenExplanation || bikeDays.length !== 2) {
-        // Show explanation modal
+      if (!hasSeenExplanation || bikeDays.length !== daysPerWeek) {
         setShowExplanation(true);
       } else {
         onEnabledChange(true);
       }
     } else {
-      // Turning OFF
       onEnabledChange(false);
+    }
+  };
+
+  const handlePlanChange = (newPlanKey: BikePlanKey) => {
+    if (newPlanKey !== planKey) {
+      setPendingPlanKey(newPlanKey);
+      setShowPlanSwitchModal(true);
+    }
+  };
+
+  const confirmPlanSwitch = () => {
+    onPlanKeyChange(pendingPlanKey);
+    setShowPlanSwitchModal(false);
+    
+    // If new plan requires different day setup, open day picker
+    const newPlan = BIKE_PLANS[pendingPlanKey];
+    if (bikeDays.length < newPlan.minDays || bikeDays.length > newPlan.maxDays) {
+      setPendingDays([]);
+      setPendingDaysPerWeek(newPlan.defaultDays as 2 | 3);
+      setShowDayPicker(true);
     }
   };
 
@@ -63,6 +107,7 @@ export default function BikePlanSettings({
     onExplanationSeen();
     setShowExplanation(false);
     setPendingDays([]);
+    setPendingDaysPerWeek(daysPerWeek);
     setShowDayPicker(true);
   };
 
@@ -71,17 +116,26 @@ export default function BikePlanSettings({
       if (prev.includes(dayIndex)) {
         return prev.filter(d => d !== dayIndex);
       }
-      if (prev.length < 2) {
+      if (prev.length < pendingDaysPerWeek) {
         return [...prev, dayIndex].sort((a, b) => a - b);
       }
-      // Already 2 selected, replace the last one
-      const newDays = [...prev.slice(0, 1), dayIndex].sort((a, b) => a - b);
+      // Already at max, replace the last one
+      const newDays = [...prev.slice(0, pendingDaysPerWeek - 1), dayIndex].sort((a, b) => a - b);
       return newDays;
     });
   };
 
+  const handleDaysPerWeekChange = (value: string) => {
+    const newDaysPerWeek = parseInt(value) as 2 | 3;
+    setPendingDaysPerWeek(newDaysPerWeek);
+    if (pendingDays.length > newDaysPerWeek) {
+      setPendingDays(pendingDays.slice(0, newDaysPerWeek));
+    }
+  };
+
   const handleDayPickerSave = () => {
-    if (pendingDays.length === 2) {
+    if (pendingDays.length === pendingDaysPerWeek) {
+      onDaysPerWeekChange(pendingDaysPerWeek);
       onBikeDaysChange(pendingDays);
       onEnabledChange(true);
       setShowDayPicker(false);
@@ -91,6 +145,8 @@ export default function BikePlanSettings({
   const openExplanation = () => {
     setShowExplanation(true);
   };
+
+  const pendingSessionLabels = pendingDaysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY;
 
   return (
     <>
@@ -109,10 +165,29 @@ export default function BikePlanSettings({
             </Button>
           </CardTitle>
           <CardDescription className="font-mono text-xs">
-            Add 2 cycling missions per week
+            {currentPlan.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Plan Selector */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs">PLAN</Label>
+            <Select value={planKey} onValueChange={(v) => handlePlanChange(v as BikePlanKey)}>
+              <SelectTrigger className="font-mono">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="bike_base_2" className="font-mono">
+                  Cycling Base (ongoing)
+                </SelectItem>
+                <SelectItem value="bike_century_12w_v1" className="font-mono">
+                  12-Week Century Plan
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Enable Toggle */}
           <div className="flex items-center justify-between">
             <Label htmlFor="bike-plan-toggle" className="font-mono text-sm">
               Enable Bike Plan
@@ -124,9 +199,20 @@ export default function BikePlanSettings({
             />
           </div>
 
-          {enabled && bikeDays.length === 2 && (
+          {/* Week Progress (for Century plan) */}
+          {enabled && planKey === 'bike_century_12w_v1' && (
             <div className="bg-primary/5 rounded p-3 border border-primary/20">
-              <p className="text-xs font-mono text-muted-foreground mb-2">BIKE DAYS</p>
+              <p className="text-xs font-mono text-muted-foreground mb-1">CURRENT WEEK</p>
+              <p className="font-mono text-lg">Week {currentWeekNumber} of 12</p>
+            </div>
+          )}
+
+          {/* Bike Days Display */}
+          {enabled && bikeDays.length === daysPerWeek && (
+            <div className="bg-primary/5 rounded p-3 border border-primary/20">
+              <p className="text-xs font-mono text-muted-foreground mb-2">
+                BIKE DAYS ({daysPerWeek}/week)
+              </p>
               <div className="flex gap-2">
                 {DAYS.map(day => (
                   <span
@@ -141,12 +227,21 @@ export default function BikePlanSettings({
                   </span>
                 ))}
               </div>
+              <div className="mt-2 text-xs text-muted-foreground font-mono">
+                {bikeDays.map((d, i) => (
+                  <span key={d}>
+                    {DAYS[d].name}: {sessionLabels[i]}
+                    {i < bikeDays.length - 1 ? ' • ' : ''}
+                  </span>
+                ))}
+              </div>
               <Button
                 variant="link"
                 size="sm"
                 className="font-mono text-xs px-0 mt-2"
                 onClick={() => {
                   setPendingDays(bikeDays);
+                  setPendingDaysPerWeek(daysPerWeek);
                   setShowDayPicker(true);
                 }}
               >
@@ -170,7 +265,7 @@ export default function BikePlanSettings({
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm">
                     <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                    <span>Adds 2 Bike Missions to your week</span>
+                    <span>Adds 2-3 Bike Missions to your week</span>
                   </li>
                   <li className="flex items-start gap-2 text-sm">
                     <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
@@ -196,17 +291,85 @@ export default function BikePlanSettings({
         </DialogContent>
       </Dialog>
 
+      {/* Plan Switch Confirmation Modal */}
+      <Dialog open={showPlanSwitchModal} onOpenChange={setShowPlanSwitchModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-mono flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 text-yellow-500" />
+              SWITCH BIKE PLAN
+            </DialogTitle>
+            <DialogDescription asChild>
+              <div className="space-y-3 pt-2">
+                <p className="text-sm">
+                  Switching to <strong>{BIKE_PLANS[pendingPlanKey].name}</strong>
+                </p>
+                <ul className="space-y-2">
+                  <li className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                    <span>Future Bike Missions will update</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                    <span>History and trends remain saved</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                    <span>Progress data is preserved</span>
+                  </li>
+                </ul>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowPlanSwitchModal(false)}
+              className="font-mono"
+            >
+              CANCEL
+            </Button>
+            <Button onClick={confirmPlanSwitch} className="font-mono">
+              SWITCH PLAN
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Day Picker Modal */}
       <Dialog open={showDayPicker} onOpenChange={setShowDayPicker}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-mono">SELECT 2 BIKE DAYS</DialogTitle>
+            <DialogTitle className="font-mono">SELECT BIKE DAYS</DialogTitle>
             <DialogDescription>
-              Choose exactly 2 days for your bike missions. These will replace conditioning on those days.
+              Choose your bike mission days. These will replace conditioning on those days.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="py-4">
+          <div className="py-4 space-y-4">
+            {/* Days per week selector (only for Century plan) */}
+            {planKey === 'bike_century_12w_v1' && (
+              <div className="space-y-2">
+                <Label className="font-mono text-xs">CYCLING FREQUENCY</Label>
+                <Select 
+                  value={pendingDaysPerWeek.toString()} 
+                  onValueChange={handleDaysPerWeekChange}
+                >
+                  <SelectTrigger className="font-mono">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2" className="font-mono">
+                      2 days/week (Quality + Long)
+                    </SelectItem>
+                    <SelectItem value="3" className="font-mono">
+                      3 days/week (+ Endurance)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div className="grid grid-cols-7 gap-2">
               {DAYS.map(day => {
                 const isSelected = pendingDays.includes(day.index);
@@ -235,12 +398,14 @@ export default function BikePlanSettings({
             
             <div className="mt-4 text-center">
               <p className="text-sm font-mono text-muted-foreground">
-                Selected: {pendingDays.length}/2
+                Selected: {pendingDays.length}/{pendingDaysPerWeek}
               </p>
-              {pendingDays.length === 2 && (
-                <p className="text-xs text-primary font-mono mt-1">
-                  Day 1: Endurance Ride • Day 2: Intervals Ride
-                </p>
+              {pendingDays.length === pendingDaysPerWeek && (
+                <div className="text-xs text-primary font-mono mt-2 space-y-1">
+                  {pendingDays.map((d, i) => (
+                    <p key={d}>Day {i + 1} ({DAYS[d].name}): {pendingSessionLabels[i]}</p>
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -255,7 +420,7 @@ export default function BikePlanSettings({
             </Button>
             <Button
               onClick={handleDayPickerSave}
-              disabled={pendingDays.length !== 2}
+              disabled={pendingDays.length !== pendingDaysPerWeek}
               className="font-mono"
             >
               SAVE BIKE DAYS
