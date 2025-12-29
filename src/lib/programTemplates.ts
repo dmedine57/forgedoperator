@@ -46,43 +46,78 @@ export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
 };
 
 // ============================================================
+// SHARED WARM-UP & COOL-DOWN
+// ============================================================
+
+const WARMUP_LOWER = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Leg swings, hip circles, walking lunges, high knees.' },
+  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + banded clamshells.' },
+];
+
+const WARMUP_UPPER = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Arm circles, band pull-aparts, cat-cow, thoracic rotations.' },
+  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular push-ups.' },
+];
+
+const WARMUP_FULL_BODY = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'World\'s greatest stretch, leg swings, arm circles.' },
+  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + band pull-aparts.' },
+];
+
+const COOLDOWN = [
+  { name: 'Cool-down Walk', sets: 1, reps: '3-5 min', intensity: 'easy', rest_seconds: 0, notes: 'Light walk or bike to lower heart rate.' },
+  { name: 'Static Stretching', sets: 1, reps: '30s each', intensity: 'relaxed', rest_seconds: 0, notes: 'Hold stretches for worked muscle groups. Breathe deeply.' },
+];
+
+// ============================================================
 // UPPER/LOWER 4-DAY TEMPLATE (ul_4)
 // ============================================================
 
 const LOWER_A_EXERCISES = [
+  ...WARMUP_LOWER,
   { name: 'Back Squat', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'No barbell: goblet squat or leg press.' },
   { name: 'Romanian Deadlift', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: 'DB RDL ok.' },
   { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: 'Band curl ok.' },
   { name: 'Calf Raise', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
   { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side + side plank 30s/side.' },
+  ...COOLDOWN,
 ];
 
 const UPPER_A_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'DB bench ok.' },
   { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'DB Incline Press', sets: 3, reps: '8-10', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Row (cable or DB)', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
   { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + triceps pressdown.' },
+  ...COOLDOWN,
 ];
 
 const LOWER_B_EXERCISES = [
+  ...WARMUP_LOWER,
   { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: 'If new to deadlift: trap bar or RDL.' },
   { name: 'Front Squat or Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Split Squat', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Hamstring Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Hanging knee raise 10 + pallof press 12/side.' },
+  ...COOLDOWN,
 ];
 
 const UPPER_B_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Barbell Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Dips or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null },
   { name: 'Chest-supported Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
   { name: 'Arms Finisher', sets: 2, reps: '12-15', intensity: 'burn', rest_seconds: 60, notes: 'Hammer curl + overhead triceps extension.' },
+  ...COOLDOWN,
 ];
 
 // ============================================================
@@ -90,30 +125,36 @@ const UPPER_B_EXERCISES = [
 // ============================================================
 
 const FULL_BODY_A_EXERCISES = [
+  ...WARMUP_FULL_BODY,
   { name: 'Back Squat', sets: 4, reps: '5-8', intensity: 'RPE 7', rest_seconds: 180, notes: null },
   { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null },
   { name: 'Row', sets: 4, reps: '8-10', intensity: 'moderate', rest_seconds: 150, notes: null },
   { name: 'RDL', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side' },
+  ...COOLDOWN,
 ];
 
 const FULL_BODY_B_EXERCISES = [
+  ...WARMUP_FULL_BODY,
   { name: 'Deadlift/Trap Bar', sets: 4, reps: '3-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: null },
   { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Pull-ups/Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Split Squat', sets: 3, reps: '8-10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Incline DB Press', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + pressdown' },
+  ...COOLDOWN,
 ];
 
 const FULL_BODY_C_EXERCISES = [
+  ...WARMUP_FULL_BODY,
   { name: 'Front Squat/Leg Press', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'DB Bench or Dips', sets: 4, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Chest-supported Row', sets: 4, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
   { name: 'Calves + Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Calves 12-15 + Pallof press 12/side' },
+  ...COOLDOWN,
 ];
 
 // ============================================================
@@ -121,48 +162,58 @@ const FULL_BODY_C_EXERCISES = [
 // ============================================================
 
 const CHEST_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Barbell Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null },
   { name: 'Incline DB Press', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Cable or Pec-Deck Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Weighted Dips (Chest Lean) or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null },
   { name: 'Low-to-High Cable Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Upper chest bias.' },
   { name: 'Machine Chest Press', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: 'Constant tension.' },
+  ...COOLDOWN,
 ];
 
 const BACK_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Barbell or Chest-Supported Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Pull-ups or Lat Pulldown', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: null },
   { name: 'Single-Arm DB Row or Seated Cable Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Face Pull', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Rear Delt Fly (Cable or DB)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Straight-Arm Pulldown', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Lat isolation.' },
+  ...COOLDOWN,
 ];
 
 const SHOULDERS_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Overhead Press (Barbell or DB)', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Front Raise (Plate or DB)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'Lateral Raise (DB or Cable)', sets: 4, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
   { name: 'Rear Delt Fly (Reverse Pec-Deck or Cable)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Upright Row (Cable, Moderate Grip)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'DB or Barbell Shrugs', sets: 3, reps: '10-15', intensity: 'moderate', rest_seconds: 90, notes: 'Traps focus.' },
+  ...COOLDOWN,
 ];
 
 const LEGS_EXERCISES = [
+  ...WARMUP_LOWER,
   { name: 'Back Squat or Leg Press', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 180, notes: null },
   { name: 'Romanian Deadlift', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
   { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'Calf Raise', sets: 4, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + pallof press 12/side.' },
+  ...COOLDOWN,
 ];
 
 const ARMS_EXERCISES = [
+  ...WARMUP_UPPER,
   { name: 'Close-Grip Bench Press or Weighted Dips', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: 'Triceps: all three heads.' },
   { name: 'Overhead Triceps Extension (DB or Cable)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'Cable Pressdown (Straight or V-bar)', sets: 3, reps: '10-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Incline DB Curl', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: 'Biceps: long head focus.' },
   { name: 'EZ-Bar or Preacher Curl', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 90, notes: 'Biceps: short head focus.' },
   { name: 'Hammer Curl (DB or Rope)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Brachialis focus.' },
+  ...COOLDOWN,
 ];
 
 // ============================================================
