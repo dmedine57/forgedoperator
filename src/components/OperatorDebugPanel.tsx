@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
@@ -7,7 +7,10 @@ import { useMissionDebriefs } from '@/hooks/useMissionDebriefs';
 import { supabase, configSource } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, X, Bug, Trash2, TrendingUp, Activity } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { AlertTriangle, X, Bug, Trash2, TrendingUp, Activity, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface OperatorDebugPanelProps {
@@ -18,11 +21,24 @@ interface OperatorDebugPanelProps {
 export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPanelProps) {
   const navigate = useNavigate();
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
-  const { resetTrainingData, refetch: refetchTraining } = useTrainingData();
+  const { trainingBlock, resetTrainingData, refetch: refetchTraining, getDeloadInfo, updateDeloadSettings } = useTrainingData();
   const { resetProgressionData } = useProgression();
   const { resetMissionHistory } = useMissionDebriefs();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
+  
+  // Local state for deload controls
+  const deloadInfo = getDeloadInfo();
+  const [deloadEnabled, setDeloadEnabled] = useState(deloadInfo.deloadEnabled);
+  const [deloadWeek, setDeloadWeek] = useState(deloadInfo.deloadWeek.toString());
+
+  // Sync local state with training block
+  useEffect(() => {
+    if (trainingBlock) {
+      setDeloadEnabled(trainingBlock.deload_enabled);
+      setDeloadWeek(trainingBlock.deload_week.toString());
+    }
+  }, [trainingBlock]);
 
   if (!isOpen) return null;
 
@@ -179,6 +195,68 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
               </span>
             </div>
           </div>
+
+          {/* Deload Controls */}
+          {trainingBlock && (
+            <div className="space-y-3 pt-2 border-t border-yellow-600/30">
+              <p className="text-xs font-mono text-yellow-600 uppercase flex items-center gap-1">
+                <Calendar className="w-3 h-3" />
+                DELOAD SETTINGS
+              </p>
+              <div className="bg-yellow-900/30 rounded p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-mono text-yellow-400">Deload Enabled</Label>
+                  <Switch
+                    checked={deloadEnabled}
+                    onCheckedChange={async (checked) => {
+                      setDeloadEnabled(checked);
+                      const { error } = await updateDeloadSettings(checked, parseInt(deloadWeek));
+                      if (error) {
+                        toast({ variant: 'destructive', title: 'Error', description: error.message });
+                      } else {
+                        toast({ title: 'Updated', description: `Deload ${checked ? 'enabled' : 'disabled'}` });
+                      }
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs font-mono text-yellow-400">Deload Week</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={trainingBlock.weeks}
+                      value={deloadWeek}
+                      onChange={(e) => setDeloadWeek(e.target.value)}
+                      className="w-16 h-8 text-xs font-mono bg-yellow-950/50 border-yellow-600/50"
+                    />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        const week = parseInt(deloadWeek);
+                        if (week >= 1 && week <= trainingBlock.weeks) {
+                          const { error } = await updateDeloadSettings(deloadEnabled, week);
+                          if (error) {
+                            toast({ variant: 'destructive', title: 'Error', description: error.message });
+                          } else {
+                            toast({ title: 'Updated', description: `Deload week set to ${week}` });
+                          }
+                        }
+                      }}
+                      className="text-xs font-mono border-yellow-600/50 text-yellow-500 hover:bg-yellow-950 h-8"
+                    >
+                      SET
+                    </Button>
+                  </div>
+                </div>
+                <div className="text-[10px] text-yellow-500/70 font-mono">
+                  Current Week: {deloadInfo.currentWeek} / {trainingBlock.weeks} • 
+                  {deloadInfo.isDeloadWeek ? ' DELOAD ACTIVE' : ' Normal training'}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="space-y-2 pt-2">

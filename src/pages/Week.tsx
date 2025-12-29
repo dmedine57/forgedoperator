@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -14,9 +14,11 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function Week() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { workouts, trainingBlock, loading } = useTrainingData();
+  const { workouts, trainingBlock, loading, getDeloadInfo } = useTrainingData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
+  
+  const deloadInfo = getDeloadInfo();
 
   const getWorkoutForDay = (dayIndex: number) => {
     return workouts.find(w => w.day_index === dayIndex);
@@ -65,6 +67,25 @@ export default function Week() {
             <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
           )}
         </div>
+
+        {/* Deload Banner */}
+        {deloadInfo.isDeloadWeek && (
+          <Card className="bg-amber-950/40 border-amber-600/50 mb-4">
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <div>
+                  <CardTitle className="font-mono text-sm text-amber-500">
+                    DELOAD WEEK (WEEK {deloadInfo.currentWeek})
+                  </CardTitle>
+                  <CardDescription className="text-xs text-amber-400/80 font-mono">
+                    Reduce load and volume. Focus on crisp reps. Recover capacity.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
 
         {/* Trends Card */}
         <TrendsCard />
