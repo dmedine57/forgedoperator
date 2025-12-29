@@ -21,8 +21,11 @@ import {
   Target,
   LogOut,
   Save,
-  Info
+  Info,
+  Ruler,
+  Scale
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function Profile() {
@@ -32,6 +35,8 @@ export default function Profile() {
   
   const [liftingDays, setLiftingDays] = useState<number>(profile?.lifting_days_per_week || 4);
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
+  const [heightIn, setHeightIn] = useState<string>(profile?.height_in?.toString() || '');
+  const [weightLb, setWeightLb] = useState<string>(profile?.weight_lb?.toString() || '');
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -39,13 +44,22 @@ export default function Profile() {
     if (profile) {
       setLiftingDays(profile.lifting_days_per_week || 4);
       setTrainingFocus(profile.training_focus || 'strength');
+      setHeightIn(profile.height_in?.toString() || '');
+      setWeightLb(profile.weight_lb?.toString() || '');
     }
   }, [profile]);
 
   useEffect(() => {
     const originalDays = profile?.lifting_days_per_week || 4;
     const originalFocus = profile?.training_focus || 'strength';
-    setHasChanges(liftingDays !== originalDays || trainingFocus !== originalFocus);
+    const originalHeight = profile?.height_in?.toString() || '';
+    const originalWeight = profile?.weight_lb?.toString() || '';
+    setHasChanges(
+      liftingDays !== originalDays || 
+      trainingFocus !== originalFocus ||
+      heightIn !== originalHeight ||
+      weightLb !== originalWeight
+    );
   }, [liftingDays, trainingFocus, profile]);
 
   const showComingSoon = liftingDays !== 4 || trainingFocus !== 'strength';
@@ -54,11 +68,16 @@ export default function Profile() {
     if (!supabase || !user) return;
     
     setIsSaving(true);
+    const heightValue = heightIn ? parseInt(heightIn) : null;
+    const weightValue = weightLb ? parseFloat(weightLb) : null;
+
     const { error } = await supabase
       .from('profiles')
       .update({
         lifting_days_per_week: liftingDays,
         training_focus: trainingFocus,
+        height_in: heightValue,
+        weight_lb: weightValue,
         updated_at: new Date().toISOString()
       })
       .eq('id', user.id);
@@ -112,6 +131,68 @@ export default function Profile() {
               <Label className="text-xs text-muted-foreground font-mono">EMAIL</Label>
               <p className="font-mono text-sm">{user?.email || '-'}</p>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Body Stats Card */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-mono text-lg">
+              <Scale className="w-5 h-5 text-primary" />
+              BODY STATS
+            </CardTitle>
+            <CardDescription className="font-mono text-xs">
+              Optional - helps with bodyweight exercise tracking
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Height */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-sm font-mono">
+                <Ruler className="w-4 h-4 text-primary" />
+                HEIGHT (inches)
+              </Label>
+              <Input
+                type="number"
+                min={48}
+                max={84}
+                placeholder="e.g., 70"
+                value={heightIn}
+                onChange={(e) => setHeightIn(e.target.value)}
+                className="bg-background/50 font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground font-mono">
+                Range: 48-84 inches (4'0" - 7'0")
+              </p>
+            </div>
+
+            {/* Weight */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-sm font-mono">
+                <Scale className="w-4 h-4 text-primary" />
+                WEIGHT (lb)
+              </Label>
+              <Input
+                type="number"
+                min={80}
+                max={400}
+                placeholder="e.g., 180"
+                value={weightLb}
+                onChange={(e) => setWeightLb(e.target.value)}
+                className="bg-background/50 font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground font-mono">
+                Range: 80-400 lb
+              </p>
+            </div>
+
+            {(!heightIn || !weightLb) && (
+              <div className="bg-primary/5 border border-primary/20 rounded p-2">
+                <p className="text-xs text-muted-foreground font-mono">
+                  Add height and weight to improve bodyweight exercise tracking.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 

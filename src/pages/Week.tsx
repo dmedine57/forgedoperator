@@ -7,6 +7,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import TrendsCard from '@/components/TrendsCard';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -64,6 +65,9 @@ export default function Week() {
             <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
           )}
         </div>
+
+        {/* Trends Card */}
+        <TrendsCard />
 
         {/* Days Grid */}
         <div className="grid grid-cols-7 gap-2 mb-8">

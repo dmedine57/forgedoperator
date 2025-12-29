@@ -52,8 +52,23 @@ export interface Profile {
   onboarding_complete: boolean;
   lifting_days_per_week: number | null;
   training_focus: TrainingFocus | null;
+  height_in: number | null;
+  weight_lb: number | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface MissionDebrief {
+  id: string;
+  user_id: string;
+  workout_log_id: string;
+  workout_title: string | null;
+  total_exercises: number;
+  total_reps: number;
+  total_volume: number;
+  avg_rpe: number | null;
+  notes: string | null;
+  created_at: string;
 }
 
 export interface UserRole {
