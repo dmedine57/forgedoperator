@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useTrainingData, WorkoutWithItems } from '@/hooks/useTrainingData';
+import { useTrainingData, WorkoutWithItems, getDeloadSets, getDeloadWeight } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
 import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
 import { MissionDebrief } from '@/lib/supabase';
@@ -23,7 +23,8 @@ import {
   TrendingUp,
   History,
   Flame,
-  Activity
+  Activity,
+  AlertTriangle
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -38,9 +39,11 @@ export default function WorkoutDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { workouts, loading, logWorkoutCompletion } = useTrainingData();
+  const { workouts, loading, logWorkoutCompletion, getDeloadInfo } = useTrainingData();
   const { getSuggestedWeight, getLastExecution, getExerciseHistory, processProgression, loading: progressLoading } = useProgression();
   const { calculateMetrics, createDebrief, updateDebriefNotes } = useMissionDebriefs();
+  
+  const deloadInfo = getDeloadInfo();
   
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -347,7 +350,15 @@ export default function WorkoutDay() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
-            <p className="text-xs text-muted-foreground font-mono">{DAY_NAMES[dayIndexNum]}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs text-muted-foreground font-mono">{DAY_NAMES[dayIndexNum]}</p>
+              {deloadInfo.isDeloadWeek && (
+                <span className="text-[10px] font-mono bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" />
+                  DELOAD WEEK
+                </span>
+              )}
+            </div>
             <h1 className="text-lg font-mono font-bold">TODAY'S MISSION: {workout.title?.toUpperCase()}</h1>
           </div>
           {sessionStarted && (
@@ -377,6 +388,9 @@ export default function WorkoutDay() {
                 {workout.items.map((item, index) => {
                   const suggested = item.name ? getSuggestedWeight(item.name) : 0;
                   const lastExec = item.name ? getLastExecution(item.name) : null;
+                  const originalSets = item.sets || 0;
+                  const deloadSets = getDeloadSets(originalSets);
+                  const deloadSuggested = getDeloadWeight(suggested);
                   
                   return (
                     <div key={item.id} className="py-3 border-b border-border/30 last:border-0">
@@ -387,7 +401,13 @@ export default function WorkoutDay() {
                         <div className="flex-1">
                           <p className="font-mono text-sm">{item.name}</p>
                           <div className="flex flex-wrap gap-2 mt-1">
-                            <span className="text-xs text-muted-foreground">{item.sets} sets × {item.reps}</span>
+                            {deloadInfo.isDeloadWeek && originalSets !== deloadSets ? (
+                              <span className="text-xs text-amber-400">
+                                <span className="line-through text-muted-foreground">{originalSets}</span> → {deloadSets} sets × {item.reps}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">{originalSets} sets × {item.reps}</span>
+                            )}
                             {item.intensity && (
                               <span className="text-xs text-primary">{item.intensity}</span>
                             )}
@@ -400,7 +420,13 @@ export default function WorkoutDay() {
                             {suggested > 0 && (
                               <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                                 <TrendingUp className="w-3 h-3" />
-                                <span>Suggested: {suggested} lb</span>
+                                {deloadInfo.isDeloadWeek ? (
+                                  <span>
+                                    <span className="line-through opacity-60">{suggested}</span> → {deloadSuggested} lb
+                                  </span>
+                                ) : (
+                                  <span>Suggested: {suggested} lb</span>
+                                )}
                               </div>
                             )}
                             {lastExec && lastExec.streak_success > 0 && (
@@ -440,6 +466,9 @@ export default function WorkoutDay() {
               const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
               const suggested = item.name ? getSuggestedWeight(item.name) : 0;
               const lastExec = item.name ? getLastExecution(item.name) : null;
+              const originalSets = item.sets || 0;
+              const deloadSets = getDeloadSets(originalSets);
+              const deloadSuggested = getDeloadWeight(suggested);
               
               return (
                 <Card 
@@ -467,7 +496,13 @@ export default function WorkoutDay() {
                           <div className="flex flex-wrap gap-3 mt-1">
                             <div className="flex items-center gap-1 text-sm">
                               <Target className="w-3 h-3 text-primary" />
-                              <span>{item.sets} × {item.reps}</span>
+                              {deloadInfo.isDeloadWeek && originalSets !== deloadSets ? (
+                                <span className="text-amber-400">
+                                  <span className="line-through text-muted-foreground">{originalSets}</span> → {deloadSets} × {item.reps}
+                                </span>
+                              ) : (
+                                <span>{originalSets} × {item.reps}</span>
+                              )}
                             </div>
                             {item.intensity && (
                               <span className="text-sm text-primary">{item.intensity}</span>
@@ -486,7 +521,13 @@ export default function WorkoutDay() {
                           {suggested > 0 && (
                             <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                               <TrendingUp className="w-3 h-3" />
-                              <span>Suggested: {suggested} lb</span>
+                              {deloadInfo.isDeloadWeek ? (
+                                <span>
+                                  <span className="line-through opacity-60">{suggested}</span> → {deloadSuggested} lb
+                                </span>
+                              ) : (
+                                <span>Suggested: {suggested} lb</span>
+                              )}
                             </div>
                           )}
                           {lastExec && lastExec.streak_success > 0 && (

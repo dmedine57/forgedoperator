@@ -133,6 +133,8 @@ export interface TrainingBlock {
   title: string | null;
   start_date: string | null;
   weeks: number;
+  deload_week: number;
+  deload_enabled: boolean;
   created_at: string;
 }
 

@@ -55,12 +55,76 @@ export interface WorkoutWithItems extends Workout {
   items: WorkoutItem[];
 }
 
+export interface DeloadInfo {
+  isDeloadWeek: boolean;
+  currentWeek: number;
+  deloadWeek: number;
+  deloadEnabled: boolean;
+}
+
+// Calculate current week number from start date
+function calculateCurrentWeek(startDate: string | null, totalWeeks: number): number {
+  if (!startDate) return 1;
+  
+  const start = new Date(startDate);
+  const today = new Date();
+  const diffTime = today.getTime() - start.getTime();
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  const weekNumber = Math.floor(diffDays / 7) + 1;
+  
+  // Clamp to 1..totalWeeks
+  return Math.max(1, Math.min(weekNumber, totalWeeks));
+}
+
+// Calculate deload-adjusted sets (40% reduction, min 1)
+export function getDeloadSets(originalSets: number): number {
+  return Math.max(1, Math.round(originalSets * 0.6));
+}
+
+// Calculate deload-adjusted weight (10% reduction, rounded up to next 5)
+export function getDeloadWeight(originalWeight: number): number {
+  const reduced = originalWeight * 0.9;
+  return Math.ceil(reduced / 5) * 5;
+}
+
 export function useTrainingData() {
   const { user } = useAuth();
   const [trainingBlock, setTrainingBlock] = useState<TrainingBlock | null>(null);
   const [workouts, setWorkouts] = useState<WorkoutWithItems[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Calculate deload info from training block
+  const getDeloadInfo = useCallback((): DeloadInfo => {
+    if (!trainingBlock) {
+      return { isDeloadWeek: false, currentWeek: 1, deloadWeek: 4, deloadEnabled: true };
+    }
+    
+    const currentWeek = calculateCurrentWeek(trainingBlock.start_date, trainingBlock.weeks);
+    const isDeloadWeek = trainingBlock.deload_enabled && currentWeek === trainingBlock.deload_week;
+    
+    return {
+      isDeloadWeek,
+      currentWeek,
+      deloadWeek: trainingBlock.deload_week,
+      deloadEnabled: trainingBlock.deload_enabled
+    };
+  }, [trainingBlock]);
+
+  const updateDeloadSettings = async (deloadEnabled: boolean, deloadWeek: number) => {
+    if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
+
+    const { error } = await supabase
+      .from('training_blocks')
+      .update({ deload_enabled: deloadEnabled, deload_week: deloadWeek })
+      .eq('id', trainingBlock.id);
+
+    if (!error) {
+      setTrainingBlock(prev => prev ? { ...prev, deload_enabled: deloadEnabled, deload_week: deloadWeek } : null);
+    }
+
+    return { error };
+  };
 
   const fetchTrainingData = useCallback(async () => {
     if (!supabase || !user) {
@@ -267,6 +331,8 @@ export function useTrainingData() {
     logWorkoutCompletion,
     getWorkoutLogs,
     resetTrainingData,
-    refetch: fetchTrainingData
+    refetch: fetchTrainingData,
+    getDeloadInfo,
+    updateDeloadSettings
   };
 }
