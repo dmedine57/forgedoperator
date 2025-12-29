@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, configSource } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ interface OperatorDebugPanelProps {
 }
 
 export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPanelProps) {
+  const navigate = useNavigate();
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
@@ -21,11 +23,15 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
   const handleSetSubscriptionActive = async () => {
     setIsLoading('sub-active');
     const { error } = await updateSubscriptionStatus('active');
-    setIsLoading(null);
     if (error) {
+      setIsLoading(null);
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     } else {
+      await refreshProfile();
+      setIsLoading(null);
       toast({ title: 'Success', description: 'Subscription set to active' });
+      onClose();
+      navigate('/week');
     }
   };
 

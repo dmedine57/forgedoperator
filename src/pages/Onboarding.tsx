@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Crosshair, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import DebugLogoTrigger from '@/components/DebugLogoTrigger';
+import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 
 const STEPS = [
   { id: 1, title: 'Training Goals', description: 'What do you want to achieve?' },
@@ -17,6 +19,7 @@ export default function Onboarding() {
   const { updateOnboardingComplete, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
+  const [debugOpen, setDebugOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleNext = () => {
@@ -58,13 +61,16 @@ export default function Onboarding() {
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
 
-      {/* Logo */}
-      <div className="flex items-center gap-3 mb-8 z-10">
+      {/* Debug Panel */}
+      <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
+
+      {/* Logo with debug trigger */}
+      <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mb-8 z-10">
         <div className="relative">
           <Shield className="w-10 h-10 text-primary" />
           <Crosshair className="w-5 h-5 text-accent absolute -bottom-1 -right-1" />
         </div>
-        <div>
+        <div className="text-left">
           <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
             MISSION SETUP
           </h1>
@@ -72,7 +78,7 @@ export default function Onboarding() {
             CONFIGURE YOUR PROFILE
           </p>
         </div>
-      </div>
+      </DebugLogoTrigger>
 
       {/* Progress */}
       <div className="flex items-center gap-2 mb-6 z-10">
