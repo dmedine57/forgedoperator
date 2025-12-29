@@ -1,6 +1,6 @@
 /**
  * Cycling Templates and Progression Logic
- * Supports base 2-day plan and event plans (Century 12-week)
+ * Supports base 2-day plan and event plans (Century, 40K TT, Sportive)
  */
 
 export type BikeSessionType = 
@@ -8,10 +8,18 @@ export type BikeSessionType =
   | 'intervals_ride' 
   | 'quality_ride' 
   | 'long_ride'
+  | 'threshold_ride'
+  | 'tempo_ride'
   | 'bike_tt_20min'
-  | 'bike_century_event';
+  | 'bike_tt_40k'
+  | 'bike_century_event'
+  | 'bike_sportive_50mi';
 
-export type BikePlanKey = 'bike_base_2' | 'bike_century_12w_v1';
+export type BikePlanKey = 
+  | 'bike_base_2' 
+  | 'bike_century_12w_v1'
+  | 'bike_40k_tt_v1'
+  | 'bike_sportive_50mi_v1';
 
 export interface BikeTemplate {
   type: BikeSessionType;
@@ -38,6 +46,7 @@ export interface BikeLog {
   session_type: BikeSessionType;
   duration_min?: number;
   distance_mi?: number;
+  distance_km?: number;
   time_seconds?: number; // For TT/event
   rpe?: number;
   notes?: string;
@@ -56,12 +65,12 @@ export interface BikePlanDefinition {
 }
 
 export interface WeeklyBikePrescription {
-  quality: {
+  quality?: {
     duration_min: number;
     structure: string;
     rpe: string;
   };
-  long: {
+  long?: {
     duration_min: number;
     rpe: string;
   };
@@ -69,13 +78,23 @@ export interface WeeklyBikePrescription {
     duration_min: number;
     rpe: string;
   };
+  threshold?: {
+    duration_min: number;
+    structure: string;
+    rpe: string;
+  };
+  tempo?: {
+    duration_min: number;
+    rpe: string;
+  };
   benchmark?: {
-    type: 'bike_tt_20min';
+    type: BikeSessionType;
     optional: boolean;
   };
   event?: {
-    type: 'bike_century_event';
-    distance_mi: number;
+    type: BikeSessionType;
+    distance_mi?: number;
+    distance_km?: number;
     optional: boolean;
   };
 }
@@ -100,9 +119,27 @@ export const BIKE_PLANS: Record<BikePlanKey, BikePlanDefinition> = {
     maxDays: 3,
     defaultDays: 2,
   },
+  bike_40k_tt_v1: {
+    key: 'bike_40k_tt_v1',
+    name: '40K Time Trial (8 weeks)',
+    description: 'Build threshold power for a 40K TT',
+    weeks: 8,
+    minDays: 2,
+    maxDays: 3,
+    defaultDays: 2,
+  },
+  bike_sportive_50mi_v1: {
+    key: 'bike_sportive_50mi_v1',
+    name: '50-Mile Sportive (10 weeks)',
+    description: 'Prepare for a 50-mile event ride',
+    weeks: 10,
+    minDays: 2,
+    maxDays: 3,
+    defaultDays: 2,
+  },
 };
 
-// Base templates (for bike_base_2)
+// Base templates
 export const BIKE_TEMPLATES: Record<BikeSessionType, BikeTemplate> = {
   endurance_ride: {
     type: 'endurance_ride',
@@ -129,9 +166,23 @@ export const BIKE_TEMPLATES: Record<BikeSessionType, BikeTemplate> = {
   long_ride: {
     type: 'long_ride',
     title: 'Long Ride',
-    duration: '75–180 min',
+    duration: '60–180 min',
     rpe: 'RPE 4–5',
     instruction: 'Build endurance at a steady, sustainable pace. Stay fueled and hydrated. This is your foundation.',
+  },
+  threshold_ride: {
+    type: 'threshold_ride',
+    title: 'Threshold Ride',
+    duration: '45–70 min',
+    rpe: 'RPE 8–9 on intervals',
+    instruction: 'Work at or just below your lactate threshold. These intervals build sustainable power for time trials.',
+  },
+  tempo_ride: {
+    type: 'tempo_ride',
+    title: 'Tempo Ride',
+    duration: '40–65 min',
+    rpe: 'RPE 6–7',
+    instruction: 'Steady effort at a comfortably hard pace. Not easy, but sustainable for the full duration.',
   },
   bike_tt_20min: {
     type: 'bike_tt_20min',
@@ -140,6 +191,13 @@ export const BIKE_TEMPLATES: Record<BikeSessionType, BikeTemplate> = {
     rpe: 'RPE 9–10',
     instruction: 'Benchmark effort. After warm-up, ride as hard as you can sustain for 20 minutes. Record your time and distance.',
   },
+  bike_tt_40k: {
+    type: 'bike_tt_40k',
+    title: '40K Time Trial',
+    duration: '40 km all-out',
+    rpe: 'RPE 9–10',
+    instruction: 'The main event. After warm-up, ride 40 kilometers as fast as you can. Pausing is allowed — log total elapsed time.',
+  },
   bike_century_event: {
     type: 'bike_century_event',
     title: 'Century Event Ride',
@@ -147,9 +205,16 @@ export const BIKE_TEMPLATES: Record<BikeSessionType, BikeTemplate> = {
     rpe: 'RPE 6–7 sustained',
     instruction: 'The main event. Pace yourself for the full 100 miles. Pausing is allowed — log total elapsed time.',
   },
+  bike_sportive_50mi: {
+    type: 'bike_sportive_50mi',
+    title: '50-Mile Sportive',
+    duration: '50 miles',
+    rpe: 'RPE 6–7 sustained',
+    instruction: 'Event day. Pace yourself for the full 50 miles. Stay fueled and hydrated. Pausing is allowed — log total elapsed time.',
+  },
 };
 
-// Century Plan v1 weekly prescriptions
+// Century Plan v1 weekly prescriptions (12 weeks)
 export const CENTURY_PLAN_WEEKS: Record<number, WeeklyBikePrescription> = {
   1: {
     quality: { duration_min: 45, structure: '6×2:00 hard / 2:00 easy', rpe: 'RPE 8' },
@@ -209,15 +274,117 @@ export const CENTURY_PLAN_WEEKS: Record<number, WeeklyBikePrescription> = {
   },
   12: {
     quality: { duration_min: 40, structure: 'Easy + 4×30s fast', rpe: 'RPE 5–6' },
-    long: { duration_min: 60, rpe: 'RPE 4' }, // Taper week, replaced by event
+    long: { duration_min: 60, rpe: 'RPE 4' },
     endurance: { duration_min: 45, rpe: 'RPE 3–4' },
     event: { type: 'bike_century_event', distance_mi: 100, optional: false },
+  },
+};
+
+// 40K TT Plan v1 weekly prescriptions (8 weeks)
+export const TT_40K_PLAN_WEEKS: Record<number, WeeklyBikePrescription> = {
+  1: {
+    threshold: { duration_min: 45, structure: '4×5:00 / 3:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 45, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 45, rpe: 'RPE 3–4' },
+  },
+  2: {
+    threshold: { duration_min: 50, structure: '5×5:00 / 3:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 50, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 50, rpe: 'RPE 3–4' },
+  },
+  3: {
+    threshold: { duration_min: 55, structure: '3×8:00 / 4:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 55, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 55, rpe: 'RPE 3–4' },
+  },
+  4: {
+    threshold: { duration_min: 40, structure: '6×2:00 / 2:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 40, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 45, rpe: 'RPE 3–4' },
+  },
+  5: {
+    threshold: { duration_min: 60, structure: '4×10:00 / 5:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 60, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 55, rpe: 'RPE 3–4' },
+  },
+  6: {
+    threshold: { duration_min: 65, structure: '3×12:00 / 6:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 65, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 60, rpe: 'RPE 3–4' },
+  },
+  7: {
+    threshold: { duration_min: 50, structure: '5×3:00 / 3:00 easy', rpe: 'RPE 8–9' },
+    tempo: { duration_min: 45, rpe: 'RPE 6–7' },
+    endurance: { duration_min: 50, rpe: 'RPE 3–4' },
+  },
+  8: {
+    threshold: { duration_min: 35, structure: 'Easy spin + pickups', rpe: 'RPE 5–6' },
+    tempo: { duration_min: 30, rpe: 'RPE 5' },
+    endurance: { duration_min: 40, rpe: 'RPE 3–4' },
+    event: { type: 'bike_tt_40k', distance_km: 40, optional: false },
+  },
+};
+
+// 50-Mile Sportive Plan v1 weekly prescriptions (10 weeks)
+export const SPORTIVE_50MI_PLAN_WEEKS: Record<number, WeeklyBikePrescription> = {
+  1: {
+    quality: { duration_min: 45, structure: '5×3:00 hard / 2:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 60, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 45, rpe: 'RPE 3–4' },
+  },
+  2: {
+    quality: { duration_min: 50, structure: '4×5:00 tempo / 3:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 70, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 50, rpe: 'RPE 3–4' },
+  },
+  3: {
+    quality: { duration_min: 55, structure: '3×8:00 tempo / 4:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 80, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 50, rpe: 'RPE 3–4' },
+  },
+  4: {
+    quality: { duration_min: 45, structure: '6×2:00 hard / 2:00 easy', rpe: 'RPE 8' },
+    long: { duration_min: 65, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 45, rpe: 'RPE 3–4' },
+  },
+  5: {
+    quality: { duration_min: 55, structure: '2×12:00 tempo / 5:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 90, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 55, rpe: 'RPE 3–4' },
+  },
+  6: {
+    quality: { duration_min: 60, structure: '4×6:00 tempo / 3:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 100, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 55, rpe: 'RPE 3–4' },
+  },
+  7: {
+    quality: { duration_min: 60, structure: '3×10:00 tempo / 5:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 110, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 60, rpe: 'RPE 3–4' },
+  },
+  8: {
+    quality: { duration_min: 50, structure: 'Easy with pickups', rpe: 'RPE 5–6' },
+    long: { duration_min: 90, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 50, rpe: 'RPE 3–4' },
+  },
+  9: {
+    quality: { duration_min: 55, structure: '2×15:00 tempo / 6:00 easy', rpe: 'RPE 7–8' },
+    long: { duration_min: 120, rpe: 'RPE 4–5' },
+    endurance: { duration_min: 55, rpe: 'RPE 3–4' },
+  },
+  10: {
+    quality: { duration_min: 40, structure: 'Easy + 4×30s fast', rpe: 'RPE 5–6' },
+    long: { duration_min: 60, rpe: 'RPE 4' },
+    endurance: { duration_min: 45, rpe: 'RPE 3–4' },
+    event: { type: 'bike_sportive_50mi', distance_mi: 50, optional: false },
   },
 };
 
 // Session order for day mapping
 export const BIKE_SESSION_ORDER_2DAY: BikeSessionType[] = ['quality_ride', 'long_ride'];
 export const BIKE_SESSION_ORDER_3DAY: BikeSessionType[] = ['endurance_ride', 'quality_ride', 'long_ride'];
+export const TT_SESSION_ORDER_2DAY: BikeSessionType[] = ['threshold_ride', 'tempo_ride'];
+export const TT_SESSION_ORDER_3DAY: BikeSessionType[] = ['endurance_ride', 'threshold_ride', 'tempo_ride'];
 
 // Legacy order for base plan
 export const BIKE_SESSION_ORDER: BikeSessionType[] = ['endurance_ride', 'intervals_ride'];
@@ -227,9 +394,13 @@ export const DEFAULT_BIKE_PROGRESS: Record<BikeSessionType, { duration_min: numb
   endurance_ride: { duration_min: 45 },
   intervals_ride: { duration_min: 25, reps: 6 },
   quality_ride: { duration_min: 45 },
-  long_ride: { duration_min: 75 },
+  long_ride: { duration_min: 60 },
+  threshold_ride: { duration_min: 45 },
+  tempo_ride: { duration_min: 45 },
   bike_tt_20min: { duration_min: 20 },
+  bike_tt_40k: { duration_min: 60 },
   bike_century_event: { duration_min: 300 },
+  bike_sportive_50mi: { duration_min: 150 },
 };
 
 // Progression caps (for base plan)
@@ -238,9 +409,29 @@ export const PROGRESSION_CAPS: Record<BikeSessionType, { max_duration: number; m
   intervals_ride: { max_duration: 40, max_reps: 10 },
   quality_ride: { max_duration: 75 },
   long_ride: { max_duration: 180 },
+  threshold_ride: { max_duration: 70 },
+  tempo_ride: { max_duration: 65 },
   bike_tt_20min: { max_duration: 20 },
+  bike_tt_40k: { max_duration: 90 },
   bike_century_event: { max_duration: 600 },
+  bike_sportive_50mi: { max_duration: 300 },
 };
+
+/**
+ * Get the weekly prescription for a plan and week
+ */
+export function getPlanWeekPrescription(planKey: BikePlanKey, weekNumber: number): WeeklyBikePrescription | null {
+  switch (planKey) {
+    case 'bike_century_12w_v1':
+      return CENTURY_PLAN_WEEKS[weekNumber] || CENTURY_PLAN_WEEKS[1];
+    case 'bike_40k_tt_v1':
+      return TT_40K_PLAN_WEEKS[weekNumber] || TT_40K_PLAN_WEEKS[1];
+    case 'bike_sportive_50mi_v1':
+      return SPORTIVE_50MI_PLAN_WEEKS[weekNumber] || SPORTIVE_50MI_PLAN_WEEKS[1];
+    default:
+      return null;
+  }
+}
 
 /**
  * Calculate suggested next values after completion (for base plan)
@@ -303,27 +494,32 @@ export function getBikeSessionForEventPlan(
     return sessionType ? { sessionType, prescription: null } : null;
   }
 
-  if (planKey === 'bike_century_12w_v1') {
-    const prescription = CENTURY_PLAN_WEEKS[weekNumber] || CENTURY_PLAN_WEEKS[1];
-    const sessionOrder = bikeDays.length === 3 ? BIKE_SESSION_ORDER_3DAY : BIKE_SESSION_ORDER_2DAY;
+  const prescription = getPlanWeekPrescription(planKey, weekNumber);
+  if (!prescription) return null;
+
+  // Check for event week (last day becomes event)
+  if (prescription.event && dayPosition === bikeDays.length - 1) {
+    return { sessionType: prescription.event.type, prescription };
+  }
+
+  // Map based on plan type
+  if (planKey === 'bike_40k_tt_v1') {
+    const sessionOrder = bikeDays.length === 3 ? TT_SESSION_ORDER_3DAY : TT_SESSION_ORDER_2DAY;
     const sessionType = sessionOrder[dayPosition];
-    
-    // Week 12: replace long ride with century event on last day
-    if (weekNumber === 12 && dayPosition === bikeDays.length - 1) {
-      return { sessionType: 'bike_century_event', prescription };
-    }
-    
     return sessionType ? { sessionType, prescription } : null;
   }
 
-  return null;
+  // Century and Sportive use Quality/Long
+  const sessionOrder = bikeDays.length === 3 ? BIKE_SESSION_ORDER_3DAY : BIKE_SESSION_ORDER_2DAY;
+  const sessionType = sessionOrder[dayPosition];
+  return sessionType ? { sessionType, prescription } : null;
 }
 
 /**
  * Check if a week has a benchmark option
  */
-export function weekHasBenchmark(weekNumber: number): { type: BikeSessionType; optional: boolean } | null {
-  const prescription = CENTURY_PLAN_WEEKS[weekNumber];
+export function weekHasBenchmark(planKey: BikePlanKey, weekNumber: number): { type: BikeSessionType; optional: boolean } | null {
+  const prescription = getPlanWeekPrescription(planKey, weekNumber);
   if (prescription?.benchmark) {
     return { type: prescription.benchmark.type, optional: prescription.benchmark.optional };
   }
@@ -333,14 +529,47 @@ export function weekHasBenchmark(weekNumber: number): { type: BikeSessionType; o
 /**
  * Check if a week has an event
  */
-export function weekHasEvent(weekNumber: number): { type: BikeSessionType; optional: boolean; distance_mi: number } | null {
-  const prescription = CENTURY_PLAN_WEEKS[weekNumber];
+export function weekHasEvent(planKey: BikePlanKey, weekNumber: number): { 
+  type: BikeSessionType; 
+  optional: boolean; 
+  distance_mi?: number;
+  distance_km?: number;
+} | null {
+  const prescription = getPlanWeekPrescription(planKey, weekNumber);
   if (prescription?.event) {
     return { 
       type: prescription.event.type, 
       optional: prescription.event.optional,
       distance_mi: prescription.event.distance_mi,
+      distance_km: prescription.event.distance_km,
     };
   }
   return null;
+}
+
+/**
+ * Check if a session type is a timed event
+ */
+export function isTimedEventSession(sessionType: BikeSessionType): boolean {
+  return ['bike_tt_20min', 'bike_tt_40k', 'bike_century_event', 'bike_sportive_50mi'].includes(sessionType);
+}
+
+/**
+ * Get event distance info
+ */
+export function getEventDistanceInfo(sessionType: BikeSessionType): { 
+  distance_mi?: number; 
+  distance_km?: number; 
+  unit: 'mi' | 'km';
+} | null {
+  switch (sessionType) {
+    case 'bike_tt_40k':
+      return { distance_km: 40, unit: 'km' };
+    case 'bike_century_event':
+      return { distance_mi: 100, unit: 'mi' };
+    case 'bike_sportive_50mi':
+      return { distance_mi: 50, unit: 'mi' };
+    default:
+      return null;
+  }
 }

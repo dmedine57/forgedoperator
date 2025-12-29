@@ -29,6 +29,14 @@ const STRAIN_SCORES = {
   // Cycling
   endurance_ride: 2,
   intervals_ride: 3,
+  quality_ride: 3,
+  long_ride: 3,
+  threshold_ride: 3,
+  tempo_ride: 2,
+  bike_tt_20min: 4,
+  bike_tt_40k: 4,
+  bike_century_event: 4,
+  bike_sportive_50mi: 4,
 };
 
 export interface DayStrain {
