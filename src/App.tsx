@@ -5,13 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
+import Onboarding from "./pages/Onboarding";
+import Paywall from "./pages/Paywall";
+import Week from "./pages/Week";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+function AppRouter() {
+  const { user, profile, subscription, loading } = useAuth();
 
   if (loading) {
     return (
@@ -23,25 +25,41 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // Not logged in → auth screens
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return (
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
+    );
   }
 
-  return <>{children}</>;
-}
+  // Logged in + onboarding false → onboarding
+  if (!profile?.onboarding_complete) {
+    return (
+      <Routes>
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+      </Routes>
+    );
+  }
 
-function AppRoutes() {
+  // Onboarding true + subscription inactive → paywall
+  if (subscription?.status !== 'active') {
+    return (
+      <Routes>
+        <Route path="/paywall" element={<Paywall />} />
+        <Route path="*" element={<Navigate to="/paywall" replace />} />
+      </Routes>
+    );
+  }
+
+  // Subscription active → week view
   return (
     <Routes>
-      <Route path="/auth" element={<Auth />} />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/" element={<Week />} />
+      <Route path="/week" element={<Week />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
@@ -54,7 +72,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <AppRouter />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

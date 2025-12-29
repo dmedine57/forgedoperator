@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { isSupabaseConfigured, configSource } from '@/lib/supabase';
 import DevSupabaseConfig from '@/components/DevSupabaseConfig';
+import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
@@ -28,6 +29,31 @@ export default function Auth() {
   const [fullName, setFullName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  
+  // Debug panel state - 7 taps to open
+  const [debugPanelOpen, setDebugPanelOpen] = useState(false);
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleLogoTap = () => {
+    tapCountRef.current += 1;
+    
+    // Clear existing timer
+    if (tapTimerRef.current) {
+      clearTimeout(tapTimerRef.current);
+    }
+    
+    // Reset after 2 seconds of no taps
+    tapTimerRef.current = setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 2000);
+    
+    // Open debug panel on 7 taps
+    if (tapCountRef.current >= 7) {
+      setDebugPanelOpen(true);
+      tapCountRef.current = 0;
+    }
+  };
 
   useEffect(() => {
     if (user && !loading) {
@@ -125,8 +151,11 @@ export default function Auth() {
       <div className="absolute bottom-4 left-4 w-16 h-16 border-l-2 border-b-2 border-primary/30" />
       <div className="absolute bottom-4 right-4 w-16 h-16 border-r-2 border-b-2 border-primary/30" />
 
-      {/* Logo and Title */}
-      <div className="flex items-center gap-3 mb-8 z-10">
+      {/* Logo and Title - Tappable for debug panel */}
+      <div 
+        className="flex items-center gap-3 mb-8 z-10 cursor-pointer select-none"
+        onClick={handleLogoTap}
+      >
         <div className="relative">
           <Shield className="w-12 h-12 text-primary" />
           <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
@@ -295,6 +324,9 @@ export default function Auth() {
 
       {/* DEV Supabase Config Panel */}
       <DevSupabaseConfig />
+
+      {/* Operator Debug Panel */}
+      <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />
     </div>
   );
 }

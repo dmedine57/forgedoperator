@@ -1,17 +1,20 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase, Profile, AppRole } from '@/lib/supabase';
+import { supabase, Profile, AppRole, SubscriptionRecord } from '@/lib/supabase';
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
   role: AppRole | null;
+  subscription: SubscriptionRecord | null;
   loading: boolean;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  updateOnboardingComplete: (complete: boolean) => Promise<{ error: Error | null }>;
+  updateSubscriptionStatus: (status: 'active' | 'inactive') => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
@@ -30,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
 
     if (profileData) {
       setProfile(profileData);
@@ -40,10 +44,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (roleData) {
       setRole(roleData.role as AppRole);
+    }
+
+    const { data: subscriptionData } = await supabase
+      .from('subscription_status')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (subscriptionData) {
+      setSubscription(subscriptionData);
     }
   };
 
@@ -63,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
@@ -76,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null);
           setRole(null);
+          setSubscription(null);
         }
         setLoading(false);
       }
@@ -91,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => authSubscription.unsubscribe();
   }, []);
 
   const signUp = async (email: string, password: string, fullName: string) => {
@@ -144,6 +159,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRole(null);
+    setSubscription(null);
+  };
+
+  const updateOnboardingComplete = async (complete: boolean) => {
+    if (!supabase || !user) {
+      return { error: new Error('Not authenticated') };
+    }
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ onboarding_complete: complete, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+
+    if (!error) {
+      await refreshProfile();
+    }
+
+    return { error: error as Error | null };
+  };
+
+  const updateSubscriptionStatus = async (status: 'active' | 'inactive') => {
+    if (!supabase || !user) {
+      return { error: new Error('Not authenticated') };
+    }
+
+    // Try update first, then upsert if no row exists
+    const { data: existing } = await supabase
+      .from('subscription_status')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (existing) {
+      const { error } = await supabase
+        .from('subscription_status')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id);
+
+      if (!error) {
+        await refreshProfile();
+      }
+      return { error: error as Error | null };
+    } else {
+      const { error } = await supabase
+        .from('subscription_status')
+        .insert({ user_id: user.id, status });
+
+      if (!error) {
+        await refreshProfile();
+      }
+      return { error: error as Error | null };
+    }
   };
 
   return (
@@ -153,11 +220,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         profile,
         role,
+        subscription,
         loading,
         signUp,
         signIn,
         signOut,
         refreshProfile,
+        updateOnboardingComplete,
+        updateSubscriptionStatus,
       }}
     >
       {children}
