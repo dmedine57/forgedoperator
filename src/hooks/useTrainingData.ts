@@ -3,7 +3,7 @@ import { supabase, TrainingBlock, Workout, WorkoutItem, WorkoutLog } from '@/lib
 import { useAuth } from '@/hooks/useAuth';
 
 // Seed data for "Strength Base (Upper/Lower)" block
-// Lower A - Monday
+// Lower A
 const LOWER_A_EXERCISES = [
   { name: 'Back Squat', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'No barbell: goblet squat or leg press.' },
   { name: 'Romanian Deadlift', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: 'DB RDL ok.' },
@@ -13,7 +13,7 @@ const LOWER_A_EXERCISES = [
   { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side + side plank 30s/side.' },
 ];
 
-// Upper A - Tuesday
+// Upper A
 const UPPER_A_EXERCISES = [
   { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'DB bench ok.' },
   { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
@@ -23,7 +23,7 @@ const UPPER_A_EXERCISES = [
   { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + triceps pressdown.' },
 ];
 
-// Lower B - Thursday
+// Lower B
 const LOWER_B_EXERCISES = [
   { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: 'If new to deadlift: trap bar or RDL.' },
   { name: 'Front Squat or Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
@@ -33,7 +33,7 @@ const LOWER_B_EXERCISES = [
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Hanging knee raise 10 + pallof press 12/side.' },
 ];
 
-// Upper B - Friday
+// Upper B
 const UPPER_B_EXERCISES = [
   { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
   { name: 'Barbell Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
@@ -43,12 +43,12 @@ const UPPER_B_EXERCISES = [
   { name: 'Arms Finisher', sets: 2, reps: '12-15', intensity: 'burn', rest_seconds: 60, notes: 'Hammer curl + overhead triceps extension.' },
 ];
 
-// Day indices: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+// Workout titles in order: [0]=Lower A, [1]=Upper A, [2]=Lower B, [3]=Upper B
 const WORKOUT_TEMPLATES = [
-  { day_index: 1, title: 'Lower A', exercises: LOWER_A_EXERCISES },
-  { day_index: 2, title: 'Upper A', exercises: UPPER_A_EXERCISES },
-  { day_index: 4, title: 'Lower B', exercises: LOWER_B_EXERCISES },
-  { day_index: 5, title: 'Upper B', exercises: UPPER_B_EXERCISES },
+  { title: 'Lower A', exercises: LOWER_A_EXERCISES },
+  { title: 'Upper A', exercises: UPPER_A_EXERCISES },
+  { title: 'Lower B', exercises: LOWER_B_EXERCISES },
+  { title: 'Upper B', exercises: UPPER_B_EXERCISES },
 ];
 
 export interface WorkoutWithItems extends Workout {
@@ -74,6 +74,32 @@ export function calculateCurrentWeek(startDate: string | null, totalWeeks: numbe
   
   // Clamp to 1..totalWeeks
   return Math.max(1, Math.min(weekNumber, totalWeeks));
+}
+
+// Calculate end_date from start_date + (weeks * 7 - 1 day)
+export function calculateEndDate(startDate: string, weeks: number): string {
+  const start = new Date(startDate);
+  const end = new Date(start);
+  end.setDate(start.getDate() + (weeks * 7) - 1);
+  return end.toISOString().split('T')[0];
+}
+
+// Get next Monday from a given date
+export function getNextMonday(fromDate: Date = new Date()): string {
+  const date = new Date(fromDate);
+  const day = date.getDay();
+  const daysUntilMonday = day === 0 ? 1 : (8 - day);
+  date.setDate(date.getDate() + daysUntilMonday);
+  return date.toISOString().split('T')[0];
+}
+
+// Check if block is past its end date
+export function isBlockCompleted(endDate: string | null): boolean {
+  if (!endDate) return false;
+  const end = new Date(endDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today > end;
 }
 
 // Calculate deload-adjusted sets (40% reduction, min 1)
@@ -105,6 +131,7 @@ export function useTrainingData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [weekOverride, setWeekOverride] = useState<number | null>(devWeekOverride);
+  const [newBlockBanner, setNewBlockBanner] = useState(false);
 
   // Calculate deload info from training block
   const getDeloadInfo = useCallback((): DeloadInfo => {
@@ -147,72 +174,57 @@ export function useTrainingData() {
     return { error };
   };
 
-  const fetchTrainingData = useCallback(async () => {
-    if (!supabase || !user) {
-      setLoading(false);
-      return;
-    }
+  // Update training days and reassign workouts
+  const updateTrainingDays = async (newDays: number[]) => {
+    if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
 
-    try {
-      // Fetch user's training blocks
-      const { data: blocks, error: blocksError } = await supabase
-        .from('training_blocks')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1);
+    // Update training_blocks.training_days
+    const { error: blockError } = await supabase
+      .from('training_blocks')
+      .update({ training_days: newDays })
+      .eq('id', trainingBlock.id);
 
-      if (blocksError) throw blocksError;
+    if (blockError) return { error: blockError };
 
-      if (blocks && blocks.length > 0) {
-        setTrainingBlock(blocks[0]);
-        
-        // Fetch workouts for this block
-        const { data: workoutData, error: workoutsError } = await supabase
+    // Reassign existing workouts by title mapping
+    const titleToNewDayIndex: Record<string, number> = {
+      'Lower A': newDays[0],
+      'Upper A': newDays[1],
+      'Lower B': newDays[2],
+      'Upper B': newDays[3],
+    };
+
+    for (const workout of workouts) {
+      const newDayIndex = titleToNewDayIndex[workout.title || ''];
+      if (newDayIndex !== undefined && newDayIndex !== workout.day_index) {
+        await supabase
           .from('workouts')
-          .select('*')
-          .eq('block_id', blocks[0].id)
-          .order('day_index', { ascending: true });
-
-        if (workoutsError) throw workoutsError;
-
-        if (workoutData && workoutData.length > 0) {
-          // Fetch items for all workouts
-          const { data: itemsData, error: itemsError } = await supabase
-            .from('workout_items')
-            .select('*')
-            .in('workout_id', workoutData.map(w => w.id))
-            .order('order_index', { ascending: true });
-
-          if (itemsError) throw itemsError;
-
-          const workoutsWithItems: WorkoutWithItems[] = workoutData.map(workout => ({
-            ...workout,
-            items: (itemsData || []).filter(item => item.workout_id === workout.id)
-          }));
-
-          setWorkouts(workoutsWithItems);
-        }
-      } else {
-        // No training block exists - create one
-        await createInitialTrainingBlock();
+          .update({ day_index: newDayIndex })
+          .eq('id', workout.id);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch training data');
-    } finally {
-      setLoading(false);
     }
-  }, [user]);
 
-  const createInitialTrainingBlock = async () => {
-    if (!supabase || !user) return;
+    // Update local state
+    setTrainingBlock(prev => prev ? { ...prev, training_days: newDays } : null);
+    setWorkouts(prev => prev.map(w => {
+      const newDayIndex = titleToNewDayIndex[w.title || ''];
+      return newDayIndex !== undefined ? { ...w, day_index: newDayIndex } : w;
+    }));
+
+    return { error: null };
+  };
+
+  // Create a new training block (for rollover or initial)
+  const createTrainingBlock = async (
+    trainingDays: number[] = [1, 2, 4, 5],
+    startDate?: string
+  ) => {
+    if (!supabase || !user) return null;
 
     try {
-      // Get start of current week (Sunday)
-      const today = new Date();
-      const weekStart = new Date(today);
-      weekStart.setDate(today.getDate() - today.getDay());
-      const startDateStr = weekStart.toISOString().split('T')[0];
+      // Use provided start date or get next Monday
+      const blockStartDate = startDate || getNextMonday();
+      const endDate = calculateEndDate(blockStartDate, 4);
 
       // Create training block
       const { data: block, error: blockError } = await supabase
@@ -221,26 +233,30 @@ export function useTrainingData() {
           user_id: user.id,
           modality: 'lift',
           title: 'Strength Base (Upper/Lower)',
-          start_date: startDateStr,
-          weeks: 4
+          start_date: blockStartDate,
+          end_date: endDate,
+          weeks: 4,
+          training_days: trainingDays,
+          status: 'active'
         })
         .select()
         .single();
 
       if (blockError) throw blockError;
 
-      setTrainingBlock(block);
-
-      // Create workouts and items
+      // Create workouts using training_days mapping
       const createdWorkouts: WorkoutWithItems[] = [];
 
-      for (const template of WORKOUT_TEMPLATES) {
+      for (let i = 0; i < WORKOUT_TEMPLATES.length; i++) {
+        const template = WORKOUT_TEMPLATES[i];
+        const dayIndex = trainingDays[i];
+
         const { data: workout, error: workoutError } = await supabase
           .from('workouts')
           .insert({
             block_id: block.id,
             user_id: user.id,
-            day_index: template.day_index,
+            day_index: dayIndex,
             title: template.title
           })
           .select()
@@ -275,11 +291,121 @@ export function useTrainingData() {
         });
       }
 
-      setWorkouts(createdWorkouts);
+      return { block, workouts: createdWorkouts };
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create training block');
+      console.error('Error creating training block:', err);
+      return null;
     }
   };
+
+  // Handle block rollover
+  const handleBlockRollover = async (completedBlock: TrainingBlock) => {
+    if (!supabase || !user) return null;
+
+    // Mark old block as completed
+    await supabase
+      .from('training_blocks')
+      .update({ status: 'completed' })
+      .eq('id', completedBlock.id);
+
+    // Create new block with same training_days, starting next Monday
+    const result = await createTrainingBlock(
+      completedBlock.training_days || [1, 2, 4, 5],
+      getNextMonday()
+    );
+
+    if (result) {
+      setTrainingBlock(result.block);
+      setWorkouts(result.workouts);
+      setNewBlockBanner(true);
+      
+      // Auto-hide banner after 5 seconds
+      setTimeout(() => setNewBlockBanner(false), 5000);
+    }
+
+    return result;
+  };
+
+  const fetchTrainingData = useCallback(async () => {
+    if (!supabase || !user) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // Fetch active training block
+      const { data: blocks, error: blocksError } = await supabase
+        .from('training_blocks')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (blocksError) throw blocksError;
+
+      if (blocks && blocks.length > 0) {
+        const block = blocks[0] as TrainingBlock;
+        
+        // Check if block needs rollover
+        if (isBlockCompleted(block.end_date)) {
+          await handleBlockRollover(block);
+          return;
+        }
+
+        setTrainingBlock(block);
+        
+        // Fetch workouts for this block
+        const { data: workoutData, error: workoutsError } = await supabase
+          .from('workouts')
+          .select('*')
+          .eq('block_id', block.id)
+          .order('day_index', { ascending: true });
+
+        if (workoutsError) throw workoutsError;
+
+        if (workoutData && workoutData.length > 0) {
+          // Fetch items for all workouts
+          const { data: itemsData, error: itemsError } = await supabase
+            .from('workout_items')
+            .select('*')
+            .in('workout_id', workoutData.map(w => w.id))
+            .order('order_index', { ascending: true });
+
+          if (itemsError) throw itemsError;
+
+          const workoutsWithItems: WorkoutWithItems[] = workoutData.map(workout => ({
+            ...workout,
+            items: (itemsData || []).filter(item => item.workout_id === workout.id)
+          }));
+
+          setWorkouts(workoutsWithItems);
+        }
+      } else {
+        // No active training block - check for any completed ones or create new
+        const { data: completedBlocks } = await supabase
+          .from('training_blocks')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('status', 'completed')
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        // Create initial block (use training_days from last completed block if available)
+        const lastDays = completedBlocks?.[0]?.training_days || [1, 2, 4, 5];
+        const result = await createTrainingBlock(lastDays);
+        
+        if (result) {
+          setTrainingBlock(result.block);
+          setWorkouts(result.workouts);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch training data');
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   const getWorkoutForDay = (dayIndex: number): WorkoutWithItems | null => {
     return workouts.find(w => w.day_index === dayIndex) || null;
@@ -339,6 +465,8 @@ export function useTrainingData() {
     }
   };
 
+  const dismissNewBlockBanner = () => setNewBlockBanner(false);
+
   useEffect(() => {
     fetchTrainingData();
   }, [fetchTrainingData]);
@@ -356,6 +484,9 @@ export function useTrainingData() {
     getDeloadInfo,
     updateDeloadSettings,
     weekOverride,
-    setTestWeekOverride
+    setTestWeekOverride,
+    updateTrainingDays,
+    newBlockBanner,
+    dismissNewBlockBanner
   };
 }
