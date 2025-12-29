@@ -261,20 +261,24 @@ export default function Profile() {
                 </AlertDescription>
               </Alert>
             )}
+          </CardContent>
+        </Card>
 
-            {/* Save Button */}
-            {hasChanges && (
+        {/* Save Button - Floating when changes detected */}
+        {hasChanges && (
+          <Card className="bg-primary/10 border-primary/50 sticky bottom-20">
+            <CardContent className="py-3">
               <Button 
-                className="w-full" 
+                className="w-full font-mono" 
                 onClick={handleSave}
                 disabled={isSaving}
               >
                 <Save className="w-4 h-4 mr-2" />
-                {isSaving ? 'SAVING...' : 'SAVE PREFERENCES'}
+                {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
               </Button>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Sign Out */}
         <Card className="bg-card/50 border-border/50">
