@@ -44,7 +44,7 @@ export default function WorkoutDay() {
 
   const handleStartSession = () => {
     setSessionStarted(true);
-    toast({ title: 'Session Started', description: 'Complete each exercise as you go.' });
+    toast({ title: 'Mission Started', description: 'Complete each task as you go.' });
   };
 
   const toggleExercise = (itemId: string) => {
@@ -78,7 +78,7 @@ export default function WorkoutDay() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-primary font-mono">LOADING WORKOUT...</div>
+        <div className="animate-pulse text-primary font-mono">LOADING MISSION...</div>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export default function WorkoutDay() {
             <CardContent className="py-8 text-center">
               <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <p className="font-mono text-muted-foreground">RECOVERY / OPTIONAL</p>
-              <p className="text-sm text-muted-foreground mt-2">No workout scheduled for this day.</p>
+              <p className="text-sm text-muted-foreground mt-2">No mission scheduled for this day.</p>
               <Button variant="outline" className="mt-6" onClick={() => navigate('/week')}>
                 Back to Week
               </Button>
@@ -117,7 +117,7 @@ export default function WorkoutDay() {
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
           <div className="container mx-auto px-4 py-3 flex items-center gap-3">
             <CheckCircle2 className="w-6 h-6 text-green-500" />
-            <h1 className="text-lg font-mono font-bold">SESSION COMPLETE</h1>
+            <h1 className="text-lg font-mono font-bold">MISSION DEBRIEF</h1>
           </div>
         </header>
         <main className="flex-1 container mx-auto px-4 py-8">
@@ -125,7 +125,7 @@ export default function WorkoutDay() {
             <CardHeader>
               <CardTitle className="font-mono text-center text-green-500">
                 <CheckCircle2 className="w-16 h-16 mx-auto mb-4" />
-                MISSION ACCOMPLISHED
+                MISSION COMPLETE
               </CardTitle>
               <CardDescription className="text-center">
                 {workout.title} completed
@@ -135,7 +135,7 @@ export default function WorkoutDay() {
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div className="bg-muted/50 rounded p-3">
                   <p className="text-2xl font-mono font-bold text-primary">{workout.items.length}</p>
-                  <p className="text-xs text-muted-foreground">EXERCISES</p>
+                  <p className="text-xs text-muted-foreground">TASKS</p>
                 </div>
                 {rpe && (
                   <div className="bg-muted/50 rounded p-3">
@@ -146,7 +146,7 @@ export default function WorkoutDay() {
               </div>
               {notes && (
                 <div className="bg-muted/50 rounded p-3">
-                  <p className="text-xs text-muted-foreground mb-1">NOTES</p>
+                  <p className="text-xs text-muted-foreground mb-1">AFTER ACTION NOTES</p>
                   <p className="text-sm">{notes}</p>
                 </div>
               )}
@@ -169,8 +169,8 @@ export default function WorkoutDay() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-lg font-mono font-bold">{workout.title?.toUpperCase()}</h1>
             <p className="text-xs text-muted-foreground font-mono">{DAY_NAMES[dayIndexNum]}</p>
+            <h1 className="text-lg font-mono font-bold">TODAY'S MISSION: {workout.title?.toUpperCase()}</h1>
           </div>
           {sessionStarted && (
             <div className="text-xs font-mono text-primary">
@@ -189,10 +189,10 @@ export default function WorkoutDay() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-mono text-lg">
                   <Dumbbell className="w-5 h-5 text-primary" />
-                  WORKOUT OVERVIEW
+                  MISSION BRIEFING
                 </CardTitle>
                 <CardDescription>
-                  {workout.items.length} exercises
+                  {workout.items.length} tasks
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -220,7 +220,7 @@ export default function WorkoutDay() {
 
             <Button className="w-full" size="lg" onClick={handleStartSession}>
               <Play className="w-5 h-5 mr-2" />
-              START SESSION
+              START MISSION
             </Button>
           </div>
         ) : (
@@ -278,7 +278,7 @@ export default function WorkoutDay() {
             {allCompleted && (
               <Card className="bg-card/50 border-primary/50">
                 <CardHeader>
-                  <CardTitle className="font-mono text-sm">COMPLETE SESSION</CardTitle>
+                  <CardTitle className="font-mono text-sm">MISSION COMPLETE</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* RPE Selection */}
@@ -301,11 +301,11 @@ export default function WorkoutDay() {
 
                   {/* Notes */}
                   <div>
-                    <p className="text-xs text-muted-foreground mb-2 font-mono">NOTES (Optional)</p>
+                    <p className="text-xs text-muted-foreground mb-2 font-mono">AFTER ACTION NOTES (Optional)</p>
                     <Textarea
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="How did the session go?"
+                      placeholder="How did the mission go?"
                       className="bg-background/50"
                     />
                   </div>
@@ -317,7 +317,7 @@ export default function WorkoutDay() {
                     disabled={isSubmitting}
                   >
                     <CheckCircle2 className="w-5 h-5 mr-2" />
-                    {isSubmitting ? 'LOGGING...' : 'COMPLETE SESSION'}
+                    {isSubmitting ? 'LOGGING...' : 'MISSION COMPLETE'}
                   </Button>
                 </CardContent>
               </Card>
