@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { useTrainingData } from '@/hooks/useTrainingData';
+import { useTrainingData, calculateCurrentWeek } from '@/hooks/useTrainingData';
 import { useProgression } from '@/hooks/useProgression';
 import { useMissionDebriefs } from '@/hooks/useMissionDebriefs';
 import { supabase, configSource } from '@/lib/supabase';
@@ -21,16 +21,18 @@ interface OperatorDebugPanelProps {
 export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPanelProps) {
   const navigate = useNavigate();
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
-  const { trainingBlock, resetTrainingData, refetch: refetchTraining, getDeloadInfo, updateDeloadSettings } = useTrainingData();
+  // Training data hook is now called below with weekOverride
   const { resetProgressionData } = useProgression();
   const { resetMissionHistory } = useMissionDebriefs();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
   
   // Local state for deload controls
+  const { trainingBlock, resetTrainingData, refetch: refetchTraining, getDeloadInfo, updateDeloadSettings, weekOverride, setTestWeekOverride } = useTrainingData();
   const deloadInfo = getDeloadInfo();
   const [deloadEnabled, setDeloadEnabled] = useState(deloadInfo.deloadEnabled);
   const [deloadWeek, setDeloadWeek] = useState(deloadInfo.deloadWeek.toString());
+  const [weekOverrideInput, setWeekOverrideInput] = useState(weekOverride?.toString() ?? '');
 
   // Sync local state with training block
   useEffect(() => {
@@ -39,6 +41,11 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
       setDeloadWeek(trainingBlock.deload_week.toString());
     }
   }, [trainingBlock]);
+
+  // Sync week override input
+  useEffect(() => {
+    setWeekOverrideInput(weekOverride?.toString() ?? '');
+  }, [weekOverride]);
 
   if (!isOpen) return null;
 
@@ -250,6 +257,60 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
                     </Button>
                   </div>
                 </div>
+                
+                {/* Week Override for Testing */}
+                <div className="border-t border-yellow-600/20 pt-3 mt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-xs font-mono text-cyan-400">
+                      Test Week Override
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min={1}
+                        max={trainingBlock.weeks}
+                        value={weekOverrideInput}
+                        onChange={(e) => setWeekOverrideInput(e.target.value)}
+                        placeholder="—"
+                        className="w-16 h-8 text-xs font-mono bg-cyan-950/50 border-cyan-600/50 placeholder:text-cyan-600/50"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const week = parseInt(weekOverrideInput);
+                          if (week >= 1 && week <= trainingBlock.weeks) {
+                            setTestWeekOverride(week);
+                            toast({ title: 'Override Set', description: `Week forced to ${week}` });
+                          }
+                        }}
+                        className="text-xs font-mono border-cyan-600/50 text-cyan-500 hover:bg-cyan-950 h-8"
+                      >
+                        SET
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setTestWeekOverride(null);
+                          setWeekOverrideInput('');
+                          toast({ title: 'Override Cleared', description: 'Using real date calculation' });
+                        }}
+                        disabled={weekOverride === null}
+                        className="text-xs font-mono border-red-600/50 text-red-400 hover:bg-red-950 h-8"
+                      >
+                        CLEAR
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-cyan-500/70 font-mono mt-1">
+                    {weekOverride !== null 
+                      ? `⚠️ OVERRIDE ACTIVE: Week ${weekOverride} (real: ${calculateCurrentWeek(trainingBlock.start_date, trainingBlock.weeks)})`
+                      : 'No override — using real date calculation'
+                    }
+                  </p>
+                </div>
+
                 <div className="text-[10px] text-yellow-500/70 font-mono">
                   Current Week: {deloadInfo.currentWeek} / {trainingBlock.weeks} • 
                   {deloadInfo.isDeloadWeek ? ' DELOAD ACTIVE' : ' Normal training'}

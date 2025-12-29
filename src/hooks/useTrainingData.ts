@@ -63,7 +63,7 @@ export interface DeloadInfo {
 }
 
 // Calculate current week number from start date
-function calculateCurrentWeek(startDate: string | null, totalWeeks: number): number {
+export function calculateCurrentWeek(startDate: string | null, totalWeeks: number): number {
   if (!startDate) return 1;
   
   const start = new Date(startDate);
@@ -87,12 +87,24 @@ export function getDeloadWeight(originalWeight: number): number {
   return Math.ceil(reduced / 5) * 5;
 }
 
+// DEV-only week override (stored in memory, not DB)
+let devWeekOverride: number | null = null;
+
+export function setDevWeekOverride(week: number | null) {
+  devWeekOverride = week;
+}
+
+export function getDevWeekOverride(): number | null {
+  return devWeekOverride;
+}
+
 export function useTrainingData() {
   const { user } = useAuth();
   const [trainingBlock, setTrainingBlock] = useState<TrainingBlock | null>(null);
   const [workouts, setWorkouts] = useState<WorkoutWithItems[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [weekOverride, setWeekOverride] = useState<number | null>(devWeekOverride);
 
   // Calculate deload info from training block
   const getDeloadInfo = useCallback((): DeloadInfo => {
@@ -100,7 +112,10 @@ export function useTrainingData() {
       return { isDeloadWeek: false, currentWeek: 1, deloadWeek: 4, deloadEnabled: true };
     }
     
-    const currentWeek = calculateCurrentWeek(trainingBlock.start_date, trainingBlock.weeks);
+    // Use override if set, otherwise calculate from date
+    const currentWeek = weekOverride !== null 
+      ? Math.max(1, Math.min(weekOverride, trainingBlock.weeks))
+      : calculateCurrentWeek(trainingBlock.start_date, trainingBlock.weeks);
     const isDeloadWeek = trainingBlock.deload_enabled && currentWeek === trainingBlock.deload_week;
     
     return {
@@ -109,7 +124,13 @@ export function useTrainingData() {
       deloadWeek: trainingBlock.deload_week,
       deloadEnabled: trainingBlock.deload_enabled
     };
-  }, [trainingBlock]);
+  }, [trainingBlock, weekOverride]);
+
+  // Set week override (DEV only)
+  const setTestWeekOverride = useCallback((week: number | null) => {
+    setWeekOverride(week);
+    setDevWeekOverride(week);
+  }, []);
 
   const updateDeloadSettings = async (deloadEnabled: boolean, deloadWeek: number) => {
     if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
@@ -333,6 +354,8 @@ export function useTrainingData() {
     resetTrainingData,
     refetch: fetchTrainingData,
     getDeloadInfo,
-    updateDeloadSettings
+    updateDeloadSettings,
+    weekOverride,
+    setTestWeekOverride
   };
 }
