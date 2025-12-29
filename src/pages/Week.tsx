@@ -235,8 +235,8 @@ export default function Week() {
             const isToday = index === today;
             const runSession = isRunDay(index) ? getRunSessionForDayIndex(index) : null;
             const runTemplate = runSession ? RUN_TEMPLATES[runSession] : null;
-            const bikeSession = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
-            const bikeTemplate = bikeSession ? BIKE_TEMPLATES[bikeSession] : null;
+            const bikeInfo = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
+            const bikeTemplate = bikeInfo?.sessionType ? BIKE_TEMPLATES[bikeInfo.sessionType] : null;
             // Only show conditioning if it's a conditioning day AND not a run/bike day
             const conditioningType = isConditioningDay(index) && !runSession && !bikeSession ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;

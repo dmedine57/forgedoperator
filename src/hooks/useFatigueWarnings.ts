@@ -123,7 +123,8 @@ export function useFatigueWarnings() {
       
       // Check for bike session
       if (bikePlanEnabled && isBikeDay(dayIndex)) {
-        const sessionType = getBikeSessionForDayIndex(dayIndex);
+        const bikeInfo = getBikeSessionForDayIndex(dayIndex);
+        const sessionType = bikeInfo?.sessionType;
         if (sessionType && STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES]) {
           const template = BIKE_TEMPLATES[sessionType];
           const strain = STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES];
