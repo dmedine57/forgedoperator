@@ -1,15 +1,18 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? "";
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
+
+console.log("SUPABASE ENV CHECK", {
+  urlPresent: Boolean(import.meta.env.VITE_SUPABASE_URL),
+  keyPresent: Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY),
+});
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
+export const supabase = isSupabaseConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
-export type AppRole = 'admin' | 'operator';
+export type AppRole = "admin" | "operator";
 
 export interface Profile {
   id: string;
