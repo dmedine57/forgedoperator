@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, TrainingFocus } from '@/lib/supabase';
+import { useTrainingData } from '@/hooks/useTrainingData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,32 +18,52 @@ import {
   ArrowLeft, 
   User, 
   Dumbbell, 
-  Calendar,
   Target,
   LogOut,
   Save,
-  Info,
   Ruler,
-  Scale
+  Scale,
+  RefreshCw
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import ProgramPicker from '@/components/ProgramPicker';
+import TrainingDayPicker from '@/components/TrainingDayPicker';
+import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, signOut, refreshProfile } = useAuth();
+  const { trainingBlock, switchProgram, updateTrainingDays } = useTrainingData();
   const { toast } = useToast();
   
-  const [liftingDays, setLiftingDays] = useState<number>(profile?.lifting_days_per_week || 4);
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
   const [heightIn, setHeightIn] = useState<string>(profile?.height_in?.toString() || '');
   const [weightLb, setWeightLb] = useState<string>(profile?.weight_lb?.toString() || '');
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
+  
+  // Program selection state
+  const currentTemplateKey = (trainingBlock?.template_key || 'ul_4') as TemplateKey;
+  const currentTrainingDays = trainingBlock?.training_days || DEFAULT_TRAINING_DAYS[currentTemplateKey];
+  
+  const [selectedProgram, setSelectedProgram] = useState<TemplateKey>(currentTemplateKey);
+  const [pendingProgram, setPendingProgram] = useState<TemplateKey | null>(null);
+  const [pendingDays, setPendingDays] = useState<number[]>([]);
+  const [showProgramChangeDialog, setShowProgramChangeDialog] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
 
   useEffect(() => {
     if (profile) {
-      setLiftingDays(profile.lifting_days_per_week || 4);
       setTrainingFocus(profile.training_focus || 'strength');
       setHeightIn(profile.height_in?.toString() || '');
       setWeightLb(profile.weight_lb?.toString() || '');
@@ -50,19 +71,60 @@ export default function Profile() {
   }, [profile]);
 
   useEffect(() => {
-    const originalDays = profile?.lifting_days_per_week || 4;
+    if (trainingBlock) {
+      setSelectedProgram((trainingBlock.template_key || 'ul_4') as TemplateKey);
+    }
+  }, [trainingBlock]);
+
+  useEffect(() => {
     const originalFocus = profile?.training_focus || 'strength';
     const originalHeight = profile?.height_in?.toString() || '';
     const originalWeight = profile?.weight_lb?.toString() || '';
     setHasChanges(
-      liftingDays !== originalDays || 
       trainingFocus !== originalFocus ||
       heightIn !== originalHeight ||
       weightLb !== originalWeight
     );
-  }, [liftingDays, trainingFocus, heightIn, weightLb, profile]);
+  }, [trainingFocus, heightIn, weightLb, profile]);
 
-  const showComingSoon = liftingDays !== 4 || trainingFocus !== 'strength';
+  const handleProgramChange = (newProgram: TemplateKey) => {
+    if (newProgram !== currentTemplateKey) {
+      // Show confirmation dialog with day picker
+      setPendingProgram(newProgram);
+      setPendingDays(DEFAULT_TRAINING_DAYS[newProgram]);
+      setShowProgramChangeDialog(true);
+    }
+  };
+
+  const confirmProgramChange = async () => {
+    if (!pendingProgram) return;
+    
+    setIsSwitching(true);
+    const { error } = await switchProgram(pendingProgram, pendingDays);
+    setIsSwitching(false);
+    
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ 
+        title: 'Program Changed', 
+        description: `Switched to ${PROGRAM_TEMPLATES[pendingProgram].shortTitle}. New block starts next Monday.` 
+      });
+      setSelectedProgram(pendingProgram);
+    }
+    
+    setShowProgramChangeDialog(false);
+    setPendingProgram(null);
+  };
+
+  const handleDaysChange = async (days: number[]) => {
+    const { error } = await updateTrainingDays(days);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Training Days Updated', description: 'Your schedule has been updated.' });
+    }
+  };
 
   const handleSave = async () => {
     if (!supabase || !user) return;
@@ -74,7 +136,6 @@ export default function Profile() {
     const { error } = await supabase
       .from('profiles')
       .update({
-        lifting_days_per_week: liftingDays,
         training_focus: trainingFocus,
         height_in: heightValue,
         weight_lb: weightValue,
@@ -113,7 +174,7 @@ export default function Profile() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
+      <main className="flex-1 container mx-auto px-4 py-6 space-y-6 pb-32">
         {/* User Info Card */}
         <Card className="bg-card/50 border-border/50">
           <CardHeader>
@@ -133,6 +194,19 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Program Selection */}
+        <ProgramPicker
+          selectedProgram={selectedProgram}
+          onProgramChange={handleProgramChange}
+        />
+
+        {/* Training Days */}
+        <TrainingDayPicker
+          selectedDays={currentTrainingDays}
+          onDaysChange={handleDaysChange}
+          templateKey={currentTemplateKey}
+        />
 
         {/* Body Stats Card */}
         <Card className="bg-card/50 border-border/50">
@@ -196,89 +270,33 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Training Preferences Card */}
+        {/* Training Focus Card */}
         <Card className="bg-card/50 border-border/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-mono text-lg">
-              <Dumbbell className="w-5 h-5 text-primary" />
-              TRAINING PREFERENCES
+              <Target className="w-5 h-5 text-primary" />
+              TRAINING FOCUS
             </CardTitle>
             <CardDescription className="font-mono text-xs">
-              Configure your training schedule
+              Your primary training goal
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Lifting Days */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-sm font-mono">
-                <Calendar className="w-4 h-4 text-primary" />
-                LIFTING DAYS PER WEEK
-              </Label>
-              <Select
-                value={liftingDays.toString()}
-                onValueChange={(val) => setLiftingDays(parseInt(val))}
-              >
-                <SelectTrigger className="bg-background/50 font-mono">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="3" className="font-mono">3 days</SelectItem>
-                  <SelectItem value="4" className="font-mono">4 days</SelectItem>
-                  <SelectItem value="5" className="font-mono">5 days</SelectItem>
-                  <SelectItem value="6" className="font-mono">6 days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Training Focus */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-sm font-mono">
-                <Target className="w-4 h-4 text-primary" />
-                TRAINING FOCUS
-              </Label>
-              <Select
-                value={trainingFocus}
-                onValueChange={(val) => setTrainingFocus(val as TrainingFocus)}
-              >
-                <SelectTrigger className="bg-background/50 font-mono">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="strength" className="font-mono">Strength</SelectItem>
-                  <SelectItem value="hypertrophy" className="font-mono">Hypertrophy</SelectItem>
-                  <SelectItem value="general" className="font-mono">General Fitness</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Coming Soon Alert */}
-            {showComingSoon && (
-              <Alert className="border-primary/50 bg-primary/5">
-                <Info className="h-4 w-4 text-primary" />
-                <AlertTitle className="font-mono text-sm">ADDITIONAL PLANS COMING SOON</AlertTitle>
-                <AlertDescription className="text-xs text-muted-foreground">
-                  Currently, only the 4-day Strength program is available. Your preferences will be saved and used when new programs launch.
-                </AlertDescription>
-              </Alert>
-            )}
+          <CardContent>
+            <Select
+              value={trainingFocus}
+              onValueChange={(val) => setTrainingFocus(val as TrainingFocus)}
+            >
+              <SelectTrigger className="bg-background/50 font-mono">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="strength" className="font-mono">Strength</SelectItem>
+                <SelectItem value="hypertrophy" className="font-mono">Hypertrophy</SelectItem>
+                <SelectItem value="general" className="font-mono">General Fitness</SelectItem>
+              </SelectContent>
+            </Select>
           </CardContent>
         </Card>
-
-        {/* Save Button - Floating when changes detected */}
-        {hasChanges && (
-          <Card className="bg-primary/10 border-primary/50 sticky bottom-20">
-            <CardContent className="py-3">
-              <Button 
-                className="w-full font-mono" 
-                onClick={handleSave}
-                disabled={isSaving}
-              >
-                <Save className="w-4 h-4 mr-2" />
-                {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
-              </Button>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Sign Out */}
         <Card className="bg-card/50 border-border/50">
@@ -294,6 +312,67 @@ export default function Profile() {
           </CardContent>
         </Card>
       </main>
+
+      {/* Save Button - Floating when changes detected */}
+      {hasChanges && (
+        <div className="fixed bottom-20 left-0 right-0 px-4">
+          <Card className="bg-primary/10 border-primary/50 max-w-md mx-auto">
+            <CardContent className="py-3">
+              <Button 
+                className="w-full font-mono" 
+                onClick={handleSave}
+                disabled={isSaving}
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Program Change Confirmation Dialog */}
+      <AlertDialog open={showProgramChangeDialog} onOpenChange={setShowProgramChangeDialog}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-mono">SWITCH PROGRAM?</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-4">
+              <p>
+                Switching to <strong>{pendingProgram && PROGRAM_TEMPLATES[pendingProgram].shortTitle}</strong> will 
+                complete your current block and start a new {pendingProgram && PROGRAM_TEMPLATES[pendingProgram].days}-day 
+                block next Monday.
+              </p>
+              
+              {pendingProgram && (
+                <div className="mt-4">
+                  <TrainingDayPicker
+                    selectedDays={pendingDays}
+                    onDaysChange={setPendingDays}
+                    templateKey={pendingProgram}
+                  />
+                </div>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="font-mono">CANCEL</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmProgramChange} 
+              disabled={isSwitching || pendingDays.length !== (pendingProgram ? PROGRAM_TEMPLATES[pendingProgram].days : 0)}
+              className="font-mono"
+            >
+              {isSwitching ? (
+                <>
+                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                  SWITCHING...
+                </>
+              ) : (
+                'CONFIRM SWITCH'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

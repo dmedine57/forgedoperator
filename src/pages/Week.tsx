@@ -140,6 +140,7 @@ export default function Week() {
             <TrainingDayPicker
               selectedDays={trainingBlock.training_days || [1, 2, 4, 5]}
               onDaysChange={handleDaysChange}
+              templateKey={(trainingBlock.template_key || 'ul_4') as 'ul_4' | 'fb_3'}
             />
           </div>
         )}

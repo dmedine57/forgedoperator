@@ -1,55 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, TrainingBlock, Workout, WorkoutItem, WorkoutLog } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
-
-// Seed data for "Strength Base (Upper/Lower)" block
-// Lower A
-const LOWER_A_EXERCISES = [
-  { name: 'Back Squat', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'No barbell: goblet squat or leg press.' },
-  { name: 'Romanian Deadlift', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: 'DB RDL ok.' },
-  { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: 'Band curl ok.' },
-  { name: 'Calf Raise', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
-  { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side + side plank 30s/side.' },
-];
-
-// Upper A
-const UPPER_A_EXERCISES = [
-  { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'DB bench ok.' },
-  { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
-  { name: 'DB Incline Press', sets: 3, reps: '8-10', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Row (cable or DB)', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
-  { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + triceps pressdown.' },
-];
-
-// Lower B
-const LOWER_B_EXERCISES = [
-  { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: 'If new to deadlift: trap bar or RDL.' },
-  { name: 'Front Squat or Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
-  { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Split Squat', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Hamstring Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null },
-  { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Hanging knee raise 10 + pallof press 12/side.' },
-];
-
-// Upper B
-const UPPER_B_EXERCISES = [
-  { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
-  { name: 'Barbell Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
-  { name: 'Dips or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null },
-  { name: 'Chest-supported Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null },
-  { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
-  { name: 'Arms Finisher', sets: 2, reps: '12-15', intensity: 'burn', rest_seconds: 60, notes: 'Hammer curl + overhead triceps extension.' },
-];
-
-// Workout titles in order: [0]=Lower A, [1]=Upper A, [2]=Lower B, [3]=Upper B
-const WORKOUT_TEMPLATES = [
-  { title: 'Lower A', exercises: LOWER_A_EXERCISES },
-  { title: 'Upper A', exercises: UPPER_A_EXERCISES },
-  { title: 'Lower B', exercises: LOWER_B_EXERCISES },
-  { title: 'Upper B', exercises: UPPER_B_EXERCISES },
-];
+import { 
+  TemplateKey, 
+  PROGRAM_TEMPLATES, 
+  WORKOUT_TEMPLATES, 
+  DEFAULT_TRAINING_DAYS,
+  getWorkoutLabels
+} from '@/lib/programTemplates';
 
 export interface WorkoutWithItems extends Workout {
   items: WorkoutItem[];
@@ -178,6 +136,10 @@ export function useTrainingData() {
   const updateTrainingDays = async (newDays: number[]) => {
     if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
 
+    // Get workout labels based on current template
+    const templateKey = (trainingBlock.template_key || 'ul_4') as TemplateKey;
+    const workoutLabels = getWorkoutLabels(templateKey);
+
     // Update training_blocks.training_days
     const { error: blockError } = await supabase
       .from('training_blocks')
@@ -187,12 +149,10 @@ export function useTrainingData() {
     if (blockError) return { error: blockError };
 
     // Reassign existing workouts by title mapping
-    const titleToNewDayIndex: Record<string, number> = {
-      'Lower A': newDays[0],
-      'Upper A': newDays[1],
-      'Lower B': newDays[2],
-      'Upper B': newDays[3],
-    };
+    const titleToNewDayIndex: Record<string, number> = {};
+    workoutLabels.forEach((label, i) => {
+      titleToNewDayIndex[label] = newDays[i];
+    });
 
     for (const workout of workouts) {
       const newDayIndex = titleToNewDayIndex[workout.title || ''];
@@ -216,12 +176,17 @@ export function useTrainingData() {
 
   // Create a new training block (for rollover or initial)
   const createTrainingBlock = async (
-    trainingDays: number[] = [1, 2, 4, 5],
+    templateKey: TemplateKey = 'ul_4',
+    trainingDays?: number[],
     startDate?: string
   ) => {
     if (!supabase || !user) return null;
 
     try {
+      const template = PROGRAM_TEMPLATES[templateKey];
+      const workoutTemplates = WORKOUT_TEMPLATES[templateKey];
+      const days = trainingDays || DEFAULT_TRAINING_DAYS[templateKey];
+      
       // Use provided start date or get next Monday
       const blockStartDate = startDate || getNextMonday();
       const endDate = calculateEndDate(blockStartDate, 4);
@@ -232,12 +197,13 @@ export function useTrainingData() {
         .insert({
           user_id: user.id,
           modality: 'lift',
-          title: 'Strength Base (Upper/Lower)',
+          title: template.title,
           start_date: blockStartDate,
           end_date: endDate,
           weeks: 4,
-          training_days: trainingDays,
-          status: 'active'
+          training_days: days,
+          status: 'active',
+          template_key: templateKey
         })
         .select()
         .single();
@@ -247,9 +213,9 @@ export function useTrainingData() {
       // Create workouts using training_days mapping
       const createdWorkouts: WorkoutWithItems[] = [];
 
-      for (let i = 0; i < WORKOUT_TEMPLATES.length; i++) {
-        const template = WORKOUT_TEMPLATES[i];
-        const dayIndex = trainingDays[i];
+      for (let i = 0; i < workoutTemplates.length; i++) {
+        const wTemplate = workoutTemplates[i];
+        const dayIndex = days[i];
 
         const { data: workout, error: workoutError } = await supabase
           .from('workouts')
@@ -257,7 +223,7 @@ export function useTrainingData() {
             block_id: block.id,
             user_id: user.id,
             day_index: dayIndex,
-            title: template.title
+            title: wTemplate.title
           })
           .select()
           .single();
@@ -265,7 +231,7 @@ export function useTrainingData() {
         if (workoutError) throw workoutError;
 
         // Insert exercises
-        const itemsToInsert = template.exercises.map((ex, index) => ({
+        const itemsToInsert = wTemplate.exercises.map((ex, index) => ({
           workout_id: workout.id,
           user_id: user.id,
           order_index: index,
@@ -308,9 +274,13 @@ export function useTrainingData() {
       .update({ status: 'completed' })
       .eq('id', completedBlock.id);
 
-    // Create new block with same training_days, starting next Monday
+    // Create new block with same template_key and training_days, starting next Monday
+    const templateKey = (completedBlock.template_key || 'ul_4') as TemplateKey;
+    const trainingDays = completedBlock.training_days || DEFAULT_TRAINING_DAYS[templateKey];
+    
     const result = await createTrainingBlock(
-      completedBlock.training_days || [1, 2, 4, 5],
+      templateKey,
+      trainingDays,
       getNextMonday()
     );
 
@@ -324,6 +294,30 @@ export function useTrainingData() {
     }
 
     return result;
+  };
+  
+  // Switch program template (creates new block)
+  const switchProgram = async (newTemplateKey: TemplateKey, trainingDays: number[]) => {
+    if (!supabase || !user) return { error: new Error('Not authenticated') };
+
+    // Mark current block as completed if exists
+    if (trainingBlock) {
+      await supabase
+        .from('training_blocks')
+        .update({ status: 'completed' })
+        .eq('id', trainingBlock.id);
+    }
+
+    // Create new block with new template
+    const result = await createTrainingBlock(newTemplateKey, trainingDays, getNextMonday());
+    
+    if (result) {
+      setTrainingBlock(result.block);
+      setWorkouts(result.workouts);
+      return { error: null, block: result.block };
+    }
+    
+    return { error: new Error('Failed to create new block') };
   };
 
   const fetchTrainingData = useCallback(async () => {
@@ -391,9 +385,11 @@ export function useTrainingData() {
           .order('created_at', { ascending: false })
           .limit(1);
 
-        // Create initial block (use training_days from last completed block if available)
-        const lastDays = completedBlocks?.[0]?.training_days || [1, 2, 4, 5];
-        const result = await createTrainingBlock(lastDays);
+        // Create initial block (use template_key and training_days from last completed block if available)
+        const lastBlock = completedBlocks?.[0];
+        const templateKey = (lastBlock?.template_key || 'ul_4') as TemplateKey;
+        const lastDays = lastBlock?.training_days || DEFAULT_TRAINING_DAYS[templateKey];
+        const result = await createTrainingBlock(templateKey, lastDays);
         
         if (result) {
           setTrainingBlock(result.block);
@@ -484,6 +480,7 @@ export function useTrainingData() {
     getDeloadInfo,
     updateDeloadSettings,
     weekOverride,
+    switchProgram,
     setTestWeekOverride,
     updateTrainingDays,
     newBlockBanner,

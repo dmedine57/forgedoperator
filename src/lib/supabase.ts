@@ -138,6 +138,7 @@ export interface TrainingBlock {
   training_days: number[];
   status: 'active' | 'completed';
   end_date: string | null;
+  template_key: string | null;
   created_at: string;
 }
 
