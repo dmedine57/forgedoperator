@@ -1,16 +1,39 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? "").trim();
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
+// DEV-only localStorage keys
+const DEV_SUPABASE_URL_KEY = 'DEV_SUPABASE_URL';
+const DEV_SUPABASE_ANON_KEY_KEY = 'DEV_SUPABASE_ANON_KEY';
 
-// Avoid crashing the app if env vars are missing/malformed
+function getDevConfig() {
+  if (typeof window === 'undefined') return { url: '', anonKey: '' };
+  return {
+    url: (localStorage.getItem(DEV_SUPABASE_URL_KEY) || '').trim(),
+    anonKey: (localStorage.getItem(DEV_SUPABASE_ANON_KEY_KEY) || '').trim(),
+  };
+}
+
+// Try env vars first, then fall back to localStorage (DEV only)
+const envUrl = (import.meta.env.VITE_SUPABASE_URL ?? "").trim();
+const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
+
+const devConfig = getDevConfig();
+const supabaseUrl = envUrl || devConfig.url;
+const supabaseAnonKey = envAnonKey || devConfig.anonKey;
+
+// Track which source we're using
+export const configSource: 'env' | 'localStorage' | 'none' = 
+  (envUrl && envAnonKey) ? 'env' : 
+  (devConfig.url && devConfig.anonKey) ? 'localStorage' : 
+  'none';
+
+// Avoid crashing the app if config is missing/malformed
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
     (supabaseUrl.startsWith("http://") || supabaseUrl.startsWith("https://")) &&
     supabaseAnonKey
 );
 
-export const supabase = isSupabaseConfigured
+export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 

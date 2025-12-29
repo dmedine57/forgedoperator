@@ -4,7 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured, configSource } from '@/lib/supabase';
+import DevSupabaseConfig from '@/components/DevSupabaseConfig';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
@@ -285,11 +286,15 @@ export default function Auth() {
       </p>
 
       {/* Debug Panel */}
-      <div className="fixed bottom-4 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
+      <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
         <p>Supabase configured: <span className={isSupabaseConfigured ? 'text-green-500' : 'text-red-500'}>{String(isSupabaseConfigured)}</span></p>
+        <p>Config source: <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-500' : 'text-red-500'}>{configSource}</span></p>
         <p>VITE_SUPABASE_URL present: <span className={Boolean(import.meta.env.VITE_SUPABASE_URL) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_URL))}</span></p>
         <p>VITE_SUPABASE_ANON_KEY present: <span className={Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY))}</span></p>
       </div>
+
+      {/* DEV Supabase Config Panel */}
+      <DevSupabaseConfig />
     </div>
   );
 }
