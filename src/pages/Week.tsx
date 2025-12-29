@@ -113,7 +113,7 @@ export default function Week() {
                         </CardTitle>
                         <CardDescription className="font-mono text-xs">
                           {workout
-                            ? `${workout.items?.length || 0} exercises`
+                            ? `${workout.items?.length || 0} tasks`
                             : 'Recovery / Optional'}
                         </CardDescription>
                       </div>
