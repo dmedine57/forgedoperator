@@ -1,16 +1,12 @@
-import { useState, useCallback } from 'react';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { useAuth } from '@/hooks/useAuth';
+import { useState, useCallback, useEffect } from 'react';
 import { 
   ConditioningType, 
   getConditioningTypeForDay, 
-  getNonLiftingDays,
-  CONDITIONING_TEMPLATES 
+  getNonLiftingDays 
 } from '@/lib/conditioningTemplates';
 
 export interface ConditioningLog {
   id: string;
-  user_id: string;
   day_index: number;
   conditioning_type: ConditioningType;
   status: 'completed' | 'skipped';
@@ -20,34 +16,36 @@ export interface ConditioningLog {
   week_start_date: string;
 }
 
-export function useConditioningData(trainingDays: number[]) {
-  const { user } = useAuth();
-  const [swappedTypes, setSwappedTypes] = useState<Record<number, ConditioningType>>({});
+const STORAGE_KEY_SWAPS = 'conditioning_swaps';
+const STORAGE_KEY_LOGS = 'conditioning_logs';
 
+export function useConditioningData(trainingDays: number[]) {
   const nonLiftingDays = getNonLiftingDays(trainingDays);
 
-  /**
-   * Get the conditioning type for a specific day (with swap override)
-   */
-  const getConditioningForDay = useCallback((dayIndex: number): ConditioningType | null => {
-    if (!nonLiftingDays.includes(dayIndex)) return null;
-    
-    // Check if user swapped this day
-    if (swappedTypes[dayIndex]) {
-      return swappedTypes[dayIndex];
+  // Load swapped types from localStorage
+  const [swappedTypes, setSwappedTypes] = useState<Record<string, ConditioningType>>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY_SWAPS);
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
     }
-    
-    return getConditioningTypeForDay(nonLiftingDays, dayIndex);
-  }, [nonLiftingDays, swappedTypes]);
+  });
+
+  // Persist swaps to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_SWAPS, JSON.stringify(swappedTypes));
+  }, [swappedTypes]);
 
   /**
-   * Swap the conditioning type for a specific day (local only, doesn't persist)
+   * Get the current week's start date (Sunday)
    */
-  const swapConditioningType = useCallback((dayIndex: number, newType: ConditioningType) => {
-    setSwappedTypes(prev => ({
-      ...prev,
-      [dayIndex]: newType
-    }));
+  const getWeekStartDate = useCallback((): string => {
+    const now = new Date();
+    const dayOfWeek = now.getDay();
+    const sunday = new Date(now);
+    sunday.setDate(now.getDate() - dayOfWeek);
+    return sunday.toISOString().split('T')[0];
   }, []);
 
   /**
@@ -58,19 +56,32 @@ export function useConditioningData(trainingDays: number[]) {
   }, [nonLiftingDays]);
 
   /**
-   * Get the current week's start date (Monday)
+   * Get the conditioning type for a specific day (with swap override)
    */
-  const getWeekStartDate = useCallback((): string => {
-    const now = new Date();
-    const dayOfWeek = now.getDay();
-    const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    return monday.toISOString().split('T')[0];
-  }, []);
+  const getConditioningForDay = useCallback((dayIndex: number): ConditioningType | null => {
+    if (!nonLiftingDays.includes(dayIndex)) return null;
+    
+    const weekStart = getWeekStartDate();
+    const swapKey = `${weekStart}-${dayIndex}`;
+    
+    if (swappedTypes[swapKey]) {
+      return swappedTypes[swapKey];
+    }
+    
+    return getConditioningTypeForDay(nonLiftingDays, dayIndex);
+  }, [nonLiftingDays, swappedTypes, getWeekStartDate]);
 
   /**
-   * Log a conditioning mission (complete or skip)
+   * Swap the conditioning type for a specific day (persists to localStorage per week)
+   */
+  const swapConditioningType = useCallback((dayIndex: number, newType: ConditioningType) => {
+    const weekStart = getWeekStartDate();
+    const swapKey = `${weekStart}-${dayIndex}`;
+    setSwappedTypes(prev => ({ ...prev, [swapKey]: newType }));
+  }, [getWeekStartDate]);
+
+  /**
+   * Log a conditioning mission (complete or skip) - uses localStorage
    */
   const logConditioningMission = useCallback(async (
     dayIndex: number,
@@ -79,73 +90,55 @@ export function useConditioningData(trainingDays: number[]) {
     durationMinutes?: number,
     notes?: string
   ): Promise<{ success: boolean; error?: string }> => {
-    if (!isSupabaseConfigured || !user) {
-      return { success: false, error: 'Not authenticated' };
+    try {
+      const weekStartDate = getWeekStartDate();
+      const logId = `${weekStartDate}-${dayIndex}`;
+
+      const newLog: ConditioningLog = {
+        id: logId,
+        day_index: dayIndex,
+        conditioning_type: conditioningType,
+        status,
+        duration_minutes: durationMinutes,
+        notes,
+        logged_at: new Date().toISOString(),
+        week_start_date: weekStartDate,
+      };
+
+      // Get existing logs from localStorage
+      const existingLogs: ConditioningLog[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY_LOGS) || '[]'
+      );
+      
+      // Remove any existing log for this week/day combo
+      const filteredLogs = existingLogs.filter(log => log.id !== logId);
+      filteredLogs.push(newLog);
+      
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(filteredLogs));
+      return { success: true };
+    } catch (error) {
+      console.error('Error logging conditioning mission:', error);
+      return { success: false, error: 'Failed to save log' };
     }
-
-    const weekStartDate = getWeekStartDate();
-
-    // Check for existing log this week for this day
-    const { data: existing } = await supabase
-      .from('conditioning_logs')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('day_index', dayIndex)
-      .eq('week_start_date', weekStartDate)
-      .single();
-
-    if (existing) {
-      // Update existing
-      const { error } = await supabase
-        .from('conditioning_logs')
-        .update({
-          conditioning_type: conditioningType,
-          status,
-          duration_minutes: durationMinutes || null,
-          notes: notes || null,
-          logged_at: new Date().toISOString()
-        })
-        .eq('id', existing.id);
-
-      if (error) return { success: false, error: error.message };
-    } else {
-      // Insert new
-      const { error } = await supabase
-        .from('conditioning_logs')
-        .insert({
-          user_id: user.id,
-          day_index: dayIndex,
-          conditioning_type: conditioningType,
-          status,
-          duration_minutes: durationMinutes || null,
-          notes: notes || null,
-          week_start_date: weekStartDate
-        });
-
-      if (error) return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  }, [user, getWeekStartDate]);
+  }, [getWeekStartDate]);
 
   /**
    * Get conditioning log for a specific day this week
    */
-  const getConditioningLogForDay = useCallback(async (dayIndex: number): Promise<ConditioningLog | null> => {
-    if (!isSupabaseConfigured || !user) return null;
+  const getConditioningLogForDay = useCallback((dayIndex: number): ConditioningLog | null => {
+    try {
+      const weekStartDate = getWeekStartDate();
+      const logId = `${weekStartDate}-${dayIndex}`;
 
-    const weekStartDate = getWeekStartDate();
-
-    const { data } = await supabase
-      .from('conditioning_logs')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('day_index', dayIndex)
-      .eq('week_start_date', weekStartDate)
-      .single();
-
-    return data as ConditioningLog | null;
-  }, [user, getWeekStartDate]);
+      const logs: ConditioningLog[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY_LOGS) || '[]'
+      );
+      
+      return logs.find(log => log.id === logId) || null;
+    } catch {
+      return null;
+    }
+  }, [getWeekStartDate]);
 
   return {
     nonLiftingDays,
