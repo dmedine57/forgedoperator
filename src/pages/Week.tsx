@@ -4,12 +4,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useRunningData } from '@/hooks/useRunningData';
+import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
+import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -25,6 +27,7 @@ export default function Week() {
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
+  const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
   const { getMostSevereWarning } = useFatigueWarnings();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
@@ -232,17 +235,20 @@ export default function Week() {
             const isToday = index === today;
             const runSession = isRunDay(index) ? getRunSessionForDayIndex(index) : null;
             const runTemplate = runSession ? RUN_TEMPLATES[runSession] : null;
-            // Only show conditioning if it's a conditioning day AND not a run day (run replaces conditioning)
-            const conditioningType = isConditioningDay(index) && !runSession ? getConditioningForDay(index) : null;
+            const bikeSession = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
+            const bikeTemplate = bikeSession ? BIKE_TEMPLATES[bikeSession] : null;
+            // Only show conditioning if it's a conditioning day AND not a run/bike day
+            const conditioningType = isConditioningDay(index) && !runSession && !bikeSession ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
             // Get fatigue warning for this day (but not today, that's shown above)
             const dayWarning = index !== today ? getMostSevereWarning(index) : null;
             
             // Cards to show for this day
-            const cards: Array<{ type: 'lift' | 'run' | 'conditioning'; data: any }> = [];
+            const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'conditioning'; data: any }> = [];
             if (workout) cards.push({ type: 'lift', data: workout });
             if (runTemplate) cards.push({ type: 'run', data: runTemplate });
+            if (bikeTemplate) cards.push({ type: 'bike', data: bikeTemplate });
             if (conditioning) cards.push({ type: 'conditioning', data: conditioning });
             
             // No content = rest day
@@ -284,6 +290,7 @@ export default function Week() {
                     onClick={() => {
                       if (card.type === 'lift') navigate(`/workout/${index}`);
                       else if (card.type === 'run') navigate(`/run/${index}`);
+                      else if (card.type === 'bike') navigate(`/bike/${index}`);
                       else navigate(`/conditioning/${index}`);
                     }}
                   >
@@ -295,6 +302,8 @@ export default function Week() {
                               ? 'bg-primary text-primary-foreground'
                               : card.type === 'run'
                               ? 'bg-green-600/20 text-green-400'
+                              : card.type === 'bike'
+                              ? 'bg-blue-600/20 text-blue-400'
                               : card.type === 'conditioning'
                               ? 'bg-accent/20 text-accent-foreground'
                               : 'bg-muted text-muted-foreground'
@@ -303,15 +312,15 @@ export default function Week() {
                             <CardTitle className="font-mono text-sm">
                               {card.type === 'lift' 
                                 ? card.data.title?.toUpperCase() 
-                                : card.type === 'run'
-                                ? card.data.title.toUpperCase()
-                                : card.data.title}
+                                : card.data.title.toUpperCase()}
                             </CardTitle>
                             <CardDescription className="font-mono text-xs">
                               {card.type === 'lift'
                                 ? `${card.data.items?.length || 0} tasks`
                                 : card.type === 'run'
                                 ? `Run Mission • ${card.data.duration}`
+                                : card.type === 'bike'
+                                ? `Bike Mission • ${card.data.duration}`
                                 : `Conditioning • ${card.data.duration}`}
                             </CardDescription>
                           </div>
@@ -321,6 +330,8 @@ export default function Week() {
                             <Dumbbell className="w-5 h-5 text-primary" />
                           ) : card.type === 'run' ? (
                             <Footprints className="w-5 h-5 text-green-500" />
+                          ) : card.type === 'bike' ? (
+                            <Bike className="w-5 h-5 text-blue-500" />
                           ) : (
                             <Zap className="w-5 h-5 text-accent" />
                           )}
