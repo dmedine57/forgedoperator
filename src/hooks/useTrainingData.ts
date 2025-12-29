@@ -3,41 +3,47 @@ import { supabase, TrainingBlock, Workout, WorkoutItem, WorkoutLog } from '@/lib
 import { useAuth } from '@/hooks/useAuth';
 
 // Seed data for "Strength Base (Upper/Lower)" block
-const UPPER_A_EXERCISES = [
-  { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7-8', rest_seconds: 180 },
-  { name: 'Barbell Row', sets: 4, reps: '6-8', intensity: 'RPE 7-8', rest_seconds: 180 },
-  { name: 'Overhead Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 120 },
-  { name: 'Pull-ups', sets: 3, reps: '6-10', intensity: 'RPE 7-8', rest_seconds: 120 },
-  { name: 'Dumbbell Curls', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 90 },
-  { name: 'Tricep Pushdowns', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 90 },
-];
-
-const UPPER_B_EXERCISES = [
-  { name: 'Incline Dumbbell Press', sets: 4, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 150 },
-  { name: 'Cable Rows', sets: 4, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 150 },
-  { name: 'Dumbbell Shoulder Press', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 120 },
-  { name: 'Lat Pulldown', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 120 },
-  { name: 'Hammer Curls', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 90 },
-  { name: 'Overhead Tricep Extension', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 90 },
-];
-
+// Lower A - Monday
 const LOWER_A_EXERCISES = [
-  { name: 'Back Squat', sets: 4, reps: '5-6', intensity: 'RPE 7-8', rest_seconds: 180 },
-  { name: 'Romanian Deadlift', sets: 4, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150 },
-  { name: 'Leg Press', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 120 },
-  { name: 'Leg Curl', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 90 },
-  { name: 'Calf Raises', sets: 4, reps: '12-15', intensity: 'RPE 7', rest_seconds: 60 },
+  { name: 'Back Squat', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'No barbell: goblet squat or leg press.' },
+  { name: 'Romanian Deadlift', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: 'DB RDL ok.' },
+  { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: 'Band curl ok.' },
+  { name: 'Calf Raise', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
+  { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side + side plank 30s/side.' },
 ];
 
+// Upper A - Tuesday
+const UPPER_A_EXERCISES = [
+  { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'DB bench ok.' },
+  { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
+  { name: 'DB Incline Press', sets: 3, reps: '8-10', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Row (cable or DB)', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + triceps pressdown.' },
+];
+
+// Lower B - Thursday
 const LOWER_B_EXERCISES = [
-  { name: 'Deadlift', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180 },
-  { name: 'Front Squat', sets: 3, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150 },
-  { name: 'Walking Lunges', sets: 3, reps: '10-12 each', intensity: 'RPE 7', rest_seconds: 120 },
-  { name: 'Hip Thrust', sets: 3, reps: '10-12', intensity: 'RPE 7', rest_seconds: 120 },
-  { name: 'Leg Extension', sets: 3, reps: '12-15', intensity: 'RPE 7', rest_seconds: 90 },
-  { name: 'Seated Calf Raises', sets: 4, reps: '12-15', intensity: 'RPE 7', rest_seconds: 60 },
+  { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: 'If new to deadlift: trap bar or RDL.' },
+  { name: 'Front Squat or Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
+  { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Split Squat', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Hamstring Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Hanging knee raise 10 + pallof press 12/side.' },
 ];
 
+// Upper B - Friday
+const UPPER_B_EXERCISES = [
+  { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null },
+  { name: 'Barbell Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null },
+  { name: 'Dips or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null },
+  { name: 'Chest-supported Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null },
+  { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Arms Finisher', sets: 2, reps: '12-15', intensity: 'burn', rest_seconds: 60, notes: 'Hammer curl + overhead triceps extension.' },
+];
+
+// Day indices: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
 const WORKOUT_TEMPLATES = [
   { day_index: 1, title: 'Lower A', exercises: LOWER_A_EXERCISES },
   { day_index: 2, title: 'Upper A', exercises: UPPER_A_EXERCISES },
@@ -167,7 +173,8 @@ export function useTrainingData() {
           sets: ex.sets,
           reps: ex.reps,
           intensity: ex.intensity,
-          rest_seconds: ex.rest_seconds
+          rest_seconds: ex.rest_seconds,
+          notes: ex.notes
         }));
 
         const { data: items, error: itemsError } = await supabase
