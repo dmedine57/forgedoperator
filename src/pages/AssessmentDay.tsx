@@ -24,33 +24,54 @@ const ASSESSMENT_CONFIGS: Record<string, {
   distance: number; 
   minTime: number; 
   maxTime: number;
+  allowsPausing?: boolean;
+  timeFormat: 'mm:ss' | 'hh:mm:ss';
 }> = {
-  assessment_3mi: { sessionType: 'assessment_3mi', distance: 3.0, minTime: 300, maxTime: 3600 },
-  assessment_1mi: { sessionType: 'assessment_1mi', distance: 1.0, minTime: 180, maxTime: 900 },
-  tt_5k: { sessionType: 'tt_5k', distance: 3.1, minTime: 600, maxTime: 3600 },
-  assessment_2mi: { sessionType: 'assessment_2mi', distance: 2.0, minTime: 240, maxTime: 1800 },
-  tt_10k: { sessionType: 'tt_10k', distance: 6.2, minTime: 1200, maxTime: 5400 },
-  tt_half: { sessionType: 'tt_half', distance: 13.1, minTime: 3600, maxTime: 14400 },
+  assessment_3mi: { sessionType: 'assessment_3mi', distance: 3.0, minTime: 300, maxTime: 3600, timeFormat: 'mm:ss' },
+  assessment_1mi: { sessionType: 'assessment_1mi', distance: 1.0, minTime: 180, maxTime: 900, timeFormat: 'mm:ss' },
+  tt_5k: { sessionType: 'tt_5k', distance: 3.1, minTime: 600, maxTime: 3600, timeFormat: 'mm:ss' },
+  assessment_2mi: { sessionType: 'assessment_2mi', distance: 2.0, minTime: 240, maxTime: 1800, timeFormat: 'mm:ss' },
+  tt_10k: { sessionType: 'tt_10k', distance: 6.2, minTime: 1200, maxTime: 5400, timeFormat: 'mm:ss' },
+  tt_half: { sessionType: 'tt_half', distance: 13.1, minTime: 3600, maxTime: 18000, timeFormat: 'hh:mm:ss', allowsPausing: true },
 };
 
 /**
- * Parse mm:ss time format to seconds
+ * Parse time format to seconds (supports mm:ss and hh:mm:ss)
  */
-function parseTimeToSeconds(timeStr: string): number | null {
-  const match = timeStr.match(/^(\d{1,2}):(\d{2})$/);
-  if (!match) return null;
-  
-  const minutes = parseInt(match[1], 10);
-  const seconds = parseInt(match[2], 10);
-  
-  if (seconds >= 60) return null;
-  return minutes * 60 + seconds;
+function parseTimeToSeconds(timeStr: string, format: 'mm:ss' | 'hh:mm:ss'): number | null {
+  if (format === 'hh:mm:ss') {
+    // Support both h:mm:ss and hh:mm:ss
+    const match = timeStr.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+    if (!match) return null;
+    
+    const hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const seconds = parseInt(match[3], 10);
+    
+    if (minutes >= 60 || seconds >= 60) return null;
+    return hours * 3600 + minutes * 60 + seconds;
+  } else {
+    const match = timeStr.match(/^(\d{1,3}):(\d{2})$/);
+    if (!match) return null;
+    
+    const minutes = parseInt(match[1], 10);
+    const seconds = parseInt(match[2], 10);
+    
+    if (seconds >= 60) return null;
+    return minutes * 60 + seconds;
+  }
 }
 
 /**
- * Format seconds to mm:ss
+ * Format seconds to time string
  */
-function formatSecondsToTime(totalSeconds: number): string {
+function formatSecondsToTime(totalSeconds: number, includeHours: boolean = false): string {
+  if (includeHours || totalSeconds >= 3600) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  }
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
@@ -102,9 +123,10 @@ export default function AssessmentDay() {
       return;
     }
     
-    const seconds = parseTimeToSeconds(value);
+    const timeFormat = config?.timeFormat || 'mm:ss';
+    const seconds = parseTimeToSeconds(value, timeFormat);
     if (seconds === null) {
-      setTimeError('Use format mm:ss (e.g., 24:30)');
+      setTimeError(timeFormat === 'hh:mm:ss' ? 'Use format h:mm:ss (e.g., 1:45:30)' : 'Use format mm:ss (e.g., 24:30)');
     } else if (config && seconds < config.minTime) {
       setTimeError('Time seems too fast');
     } else if (config && seconds > config.maxTime) {
@@ -144,12 +166,13 @@ export default function AssessmentDay() {
   }
 
   const handleComplete = async () => {
-    const seconds = parseTimeToSeconds(timeInput);
+    const timeFormat = config?.timeFormat || 'mm:ss';
+    const seconds = parseTimeToSeconds(timeInput, timeFormat);
     if (!seconds || timeError) {
       toast({
         variant: 'destructive',
         title: 'Invalid Time',
-        description: 'Please enter a valid time in mm:ss format.',
+        description: `Please enter a valid time in ${timeFormat} format.`,
       });
       return;
     }
@@ -237,7 +260,7 @@ export default function AssessmentDay() {
               {existingLog.time_seconds && (
                 <div className="flex items-center gap-2 text-lg font-mono font-bold text-green-400">
                   <Clock className="w-5 h-5" />
-                  <span>{formatSecondsToTime(existingLog.time_seconds)}</span>
+                  <span>{formatSecondsToTime(existingLog.time_seconds, config.timeFormat === 'hh:mm:ss')}</span>
                 </div>
               )}
               <div className="flex items-center gap-2 text-sm font-mono">
@@ -305,8 +328,13 @@ export default function AssessmentDay() {
             <div className={`${colorScheme.iconBg} rounded p-3 border ${colorScheme.border}`}>
               <p className={`text-xs font-mono ${colorScheme.text} mb-1`}>MISSION OBJECTIVE</p>
               <p className="text-sm font-mono text-foreground/80">
-                Complete {config.distance} {config.distance === 1 ? 'mile' : 'miles'} as fast as possible. Record your exact finish time.
+                Complete {config.distance} {config.distance === 1 ? 'mile' : 'miles'} and record your total elapsed time.
               </p>
+              {config.allowsPausing && (
+                <p className="text-xs font-mono text-muted-foreground mt-2 italic">
+                  Pausing is allowed. Enter your total elapsed time including any breaks.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -333,17 +361,22 @@ export default function AssessmentDay() {
               <div className="space-y-2">
                 <Label className="font-mono text-xs flex items-center gap-2">
                   <Clock className="w-4 h-4" />
-                  FINISH TIME (mm:ss) *
+                  TOTAL ELAPSED TIME ({config.timeFormat === 'hh:mm:ss' ? 'h:mm:ss' : 'mm:ss'}) *
                 </Label>
                 <Input
                   type="text"
-                  placeholder="e.g., 24:30"
+                  placeholder={config.timeFormat === 'hh:mm:ss' ? 'e.g., 1:45:30' : 'e.g., 24:30'}
                   value={timeInput}
                   onChange={(e) => validateTime(e.target.value)}
                   className={`font-mono text-lg ${timeError ? 'border-destructive' : ''}`}
                 />
                 {timeError && (
                   <p className="text-xs text-destructive font-mono">{timeError}</p>
+                )}
+                {config.allowsPausing && (
+                  <p className="text-xs text-muted-foreground font-mono">
+                    Include any pause time in your total.
+                  </p>
                 )}
               </div>
 
