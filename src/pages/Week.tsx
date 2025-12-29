@@ -5,7 +5,7 @@ import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
-import { RUN_TEMPLATES, isAssessmentWeek } from '@/lib/runTemplates';
+import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy } from 'lucide-react';
@@ -22,7 +22,7 @@ export default function Week() {
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
-  const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, checkAssessmentWeek } = useRunningData();
+  const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
@@ -49,7 +49,7 @@ export default function Week() {
   };
 
   const currentWeek = getCurrentWeekNumber();
-  const showAssessment = isAssessmentWeek(planKey, currentWeek);
+  const assessmentInfo = getAssessmentInfoForWeek(currentWeek);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -139,25 +139,32 @@ export default function Week() {
         )}
 
         {/* Assessment Week Banner */}
-        {showAssessment && runPlanEnabled && (
+        {assessmentInfo.hasAssessment && runPlanEnabled && (
           <Card 
-            className="bg-amber-950/40 border-amber-600/50 mb-4 cursor-pointer hover:bg-amber-950/60 transition-colors"
-            onClick={() => navigate('/assessment')}
+            className={`mb-4 cursor-pointer transition-colors ${
+              assessmentInfo.isRequired 
+                ? 'bg-amber-950/40 border-amber-600/50 hover:bg-amber-950/60' 
+                : 'bg-blue-950/40 border-blue-600/50 hover:bg-blue-950/60'
+            }`}
+            onClick={() => navigate(`/assessment/${assessmentInfo.assessmentType}`)}
           >
             <CardHeader className="py-3 px-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-500" />
+                  <Trophy className={`w-5 h-5 ${assessmentInfo.isRequired ? 'text-amber-500' : 'text-blue-400'}`} />
                   <div>
-                    <CardTitle className="font-mono text-sm text-amber-500">
-                      3-MILE ASSESSMENT AVAILABLE
+                    <CardTitle className={`font-mono text-sm ${assessmentInfo.isRequired ? 'text-amber-500' : 'text-blue-400'}`}>
+                      {assessmentInfo.assessmentType === 'assessment_3mi' && '3-MILE ASSESSMENT'}
+                      {assessmentInfo.assessmentType === 'assessment_1mi' && '1-MILE ASSESSMENT'}
+                      {assessmentInfo.assessmentType === 'tt_5k' && '5K TIME TRIAL'}
+                      {assessmentInfo.isRequired ? ' (REQUIRED)' : ' (OPTIONAL)'}
                     </CardTitle>
-                    <CardDescription className="text-xs text-amber-400/80 font-mono">
-                      Week {currentWeek} — Tap to log your timed 3-mile run
+                    <CardDescription className={`text-xs font-mono ${assessmentInfo.isRequired ? 'text-amber-400/80' : 'text-blue-300/80'}`}>
+                      Week {currentWeek} — Tap to log your timed run
                     </CardDescription>
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-amber-500" />
+                <ChevronRight className={`w-5 h-5 ${assessmentInfo.isRequired ? 'text-amber-500' : 'text-blue-400'}`} />
               </div>
             </CardHeader>
           </Card>

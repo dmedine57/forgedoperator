@@ -17,8 +17,7 @@ import {
   Target,
   Footprints,
   TrendingUp,
-  MapPin,
-  Trophy
+  MapPin
 } from 'lucide-react';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -257,18 +256,6 @@ export default function RunDay() {
               <p className="text-sm font-mono text-foreground/90">{template.instruction}</p>
             </div>
 
-            {/* Show assessment card for Tactical 3-Mile Week 4 */}
-            {currentPlan.hasAssessment && currentWeek % 4 === 0 && (
-              <div className="bg-amber-500/10 rounded p-3 border border-amber-500/30">
-                <div className="flex items-center gap-2 mb-2">
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <p className="text-xs font-mono text-amber-500 font-semibold">ASSESSMENT WEEK</p>
-                </div>
-                <p className="text-sm font-mono text-foreground/80">
-                  Consider running a 3-Mile Assessment this week to track your progress.
-                </p>
-              </div>
-            )}
           </CardContent>
         </Card>
 

@@ -10,7 +10,7 @@ import {
   getRunSessionForDay,
   getPlanPrescription,
   RUN_PLANS,
-  isAssessmentWeek,
+  getAssessmentInfo,
 } from '@/lib/runTemplates';
 
 const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
@@ -95,10 +95,10 @@ export function useRunningData() {
   }, [settings.planKey]);
 
   /**
-   * Check if assessment is available for current week
+   * Get assessment info for current week
    */
-  const checkAssessmentWeek = useCallback((weekNumber: number): boolean => {
-    return isAssessmentWeek(settings.planKey, weekNumber);
+  const getAssessmentInfoForWeek = useCallback((weekNumber: number) => {
+    return getAssessmentInfo(settings.planKey, weekNumber);
   }, [settings.planKey]);
 
   /**
@@ -278,7 +278,7 @@ export function useRunningData() {
     getRunHistory,
     getCurrentPlan,
     getPrescriptionForSession,
-    checkAssessmentWeek,
+    getAssessmentInfoForWeek,
     
     // Logging
     logRunSession,

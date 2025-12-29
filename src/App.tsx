@@ -69,7 +69,7 @@ function AppRouter() {
       <Route path="/workout/:dayIndex" element={<WorkoutDay />} />
       <Route path="/conditioning/:dayIndex" element={<ConditioningDay />} />
       <Route path="/run/:dayIndex" element={<RunDay />} />
-      <Route path="/assessment" element={<AssessmentDay />} />
+      <Route path="/assessment/:assessmentType" element={<AssessmentDay />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
