@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -6,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Shield, Crosshair, Check, Zap } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import type { SubscriptionPlan } from '@/lib/supabase';
 
 const PLANS = [
   {
@@ -36,6 +38,8 @@ const PLANS = [
 export default function Paywall() {
   const { user, signOut, refreshProfile } = useAuth();
   const [debugOpen, setDebugOpen] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const navigate = useNavigate();
 
   // Ensure subscription_status row exists on load
   useEffect(() => {
@@ -59,9 +63,31 @@ export default function Paywall() {
     ensureSubscriptionRow();
   }, [user, refreshProfile]);
 
-  const handleSelectPlan = (planId: string) => {
-    // Placeholder - would integrate with Stripe
-    console.log('Selected plan:', planId);
+  const handleSelectPlan = async (planId: string) => {
+    if (!supabase || !user || isProcessing) return;
+    
+    setIsProcessing(true);
+    
+    // DEV behavior: upsert subscription_status with active status and selected plan
+    const plan = planId as SubscriptionPlan;
+    
+    const { error } = await supabase
+      .from('subscription_status')
+      .upsert({
+        user_id: user.id,
+        status: 'active',
+        plan: plan,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
+
+    if (error) {
+      console.error('Failed to activate subscription:', error);
+      setIsProcessing(false);
+      return;
+    }
+
+    await refreshProfile();
+    navigate('/week');
   };
 
   return (
@@ -126,9 +152,10 @@ export default function Paywall() {
                 onClick={() => handleSelectPlan(plan.id)}
                 className="w-full font-mono"
                 variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
+                disabled={isProcessing}
               >
                 <Zap className="w-4 h-4 mr-2" />
-                SELECT
+                {isProcessing ? 'PROCESSING...' : 'SELECT'}
               </Button>
             </CardContent>
           </Card>
