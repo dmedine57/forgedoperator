@@ -9,6 +9,7 @@ import Onboarding from "./pages/Onboarding";
 import Paywall from "./pages/Paywall";
 import Week from "./pages/Week";
 import WorkoutDay from "./pages/WorkoutDay";
+import ConditioningDay from "./pages/ConditioningDay";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -64,6 +65,7 @@ function AppRouter() {
       <Route path="/" element={<Week />} />
       <Route path="/week" element={<Week />} />
       <Route path="/workout/:dayIndex" element={<WorkoutDay />} />
+      <Route path="/conditioning/:dayIndex" element={<ConditioningDay />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
+import { useConditioningData } from '@/hooks/useConditioningData';
+import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -16,6 +18,8 @@ export default function Week() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
+  const trainingDays = trainingBlock?.training_days || [];
+  const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
@@ -166,14 +170,25 @@ export default function Week() {
           {DAYS.map((day, index) => {
             const workout = getWorkoutForDay(index);
             const isToday = index === today;
+            const conditioningType = isConditioningDay(index) ? getConditioningForDay(index) : null;
+            const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
+            
+            // Determine card type: workout, conditioning, or neither (shouldn't happen with hybrid)
+            const hasContent = workout || conditioning;
             
             return (
               <Card
                 key={day}
                 className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
                   isToday ? 'ring-1 ring-primary/50' : ''
-                } ${!workout ? 'opacity-50' : ''}`}
-                onClick={() => navigate(`/workout/${index}`)}
+                }`}
+                onClick={() => {
+                  if (workout) {
+                    navigate(`/workout/${index}`);
+                  } else if (conditioning) {
+                    navigate(`/conditioning/${index}`);
+                  }
+                }}
               >
                 <CardHeader className="py-3 px-4">
                   <div className="flex items-center justify-between">
@@ -182,6 +197,8 @@ export default function Week() {
                         className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
                           isToday
                             ? 'bg-primary text-primary-foreground'
+                            : conditioning
+                            ? 'bg-accent/20 text-accent-foreground'
                             : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -189,11 +206,17 @@ export default function Week() {
                       </span>
                       <div>
                         <CardTitle className="font-mono text-sm">
-                          {workout ? workout.title?.toUpperCase() : 'REST DAY'}
+                          {workout 
+                            ? workout.title?.toUpperCase() 
+                            : conditioning 
+                            ? conditioning.title 
+                            : 'REST DAY'}
                         </CardTitle>
                         <CardDescription className="font-mono text-xs">
                           {workout
                             ? `${workout.items?.length || 0} tasks`
+                            : conditioning
+                            ? `Conditioning • ${conditioning.duration}`
                             : 'Recovery / Optional'}
                         </CardDescription>
                       </div>
@@ -201,6 +224,8 @@ export default function Week() {
                     <div className="flex items-center gap-2">
                       {workout ? (
                         <Dumbbell className="w-5 h-5 text-primary" />
+                      ) : conditioning ? (
+                        <Zap className="w-5 h-5 text-accent" />
                       ) : (
                         <Clock className="w-5 h-5 text-muted-foreground" />
                       )}
