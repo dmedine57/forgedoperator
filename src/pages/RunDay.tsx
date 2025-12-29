@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
+import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { RUN_TEMPLATES, RunSessionType, RUN_PLANS } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import { 
   ArrowLeft, 
   Play, 
@@ -48,9 +50,11 @@ export default function RunDay() {
     getPrescriptionForSession,
     getCurrentPlan 
   } = useRunningData();
+  const { getMostSevereWarning } = useFatigueWarnings();
 
   const dayNum = parseInt(dayIndex || '0');
   const dayName = DAYS[dayNum];
+  const fatigueWarning = getMostSevereWarning(dayNum);
   
   // Get run session for this day
   const sessionType = getRunSessionForDayIndex(dayNum);
@@ -209,6 +213,11 @@ export default function RunDay() {
       </header>
 
       <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
+        {/* Fatigue Warning */}
+        {fatigueWarning && !missionStarted && (
+          <FatigueWarningBanner warning={fatigueWarning} />
+        )}
+
         {/* Mission Briefing */}
         <Card className="bg-card/50 border-border/50">
           <CardHeader>

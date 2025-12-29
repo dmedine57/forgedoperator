@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useRunningData } from '@/hooks/useRunningData';
+import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
+import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -23,12 +25,13 @@ export default function Week() {
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
+  const { getMostSevereWarning } = useFatigueWarnings();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
   
   const deloadInfo = getDeloadInfo();
-
+  const todayWarning = getMostSevereWarning(today);
   const handleDaysChange = async (newDays: number[]) => {
     await updateTrainingDays(newDays);
     setShowDayPicker(false);
@@ -138,6 +141,13 @@ export default function Week() {
           </Card>
         )}
 
+        {/* Today's Fatigue Warning */}
+        {todayWarning && (
+          <div className="mb-4">
+            <FatigueWarningBanner warning={todayWarning} />
+          </div>
+        )}
+
         {/* Assessment Week Banner */}
         {assessmentInfo.hasAssessment && runPlanEnabled && (
           <Card 
@@ -157,6 +167,8 @@ export default function Week() {
                       {assessmentInfo.assessmentType === 'assessment_3mi' && '3-MILE ASSESSMENT'}
                       {assessmentInfo.assessmentType === 'assessment_1mi' && '1-MILE ASSESSMENT'}
                       {assessmentInfo.assessmentType === 'tt_5k' && '5K TIME TRIAL'}
+                      {assessmentInfo.assessmentType === 'tt_10k' && '10K TIME TRIAL'}
+                      {assessmentInfo.assessmentType === 'tt_half' && 'HALF MARATHON TIME TRIAL'}
                       {assessmentInfo.isRequired ? ' (REQUIRED)' : ' (OPTIONAL)'}
                     </CardTitle>
                     <CardDescription className={`text-xs font-mono ${assessmentInfo.isRequired ? 'text-amber-400/80' : 'text-blue-300/80'}`}>
@@ -224,6 +236,9 @@ export default function Week() {
             const conditioningType = isConditioningDay(index) && !runSession ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
+            // Get fatigue warning for this day (but not today, that's shown above)
+            const dayWarning = index !== today ? getMostSevereWarning(index) : null;
+            
             // Cards to show for this day
             const cards: Array<{ type: 'lift' | 'run' | 'conditioning'; data: any }> = [];
             if (workout) cards.push({ type: 'lift', data: workout });
@@ -254,6 +269,12 @@ export default function Week() {
 
             return (
               <div key={day} className="space-y-2">
+                {/* Compact fatigue warning for future days */}
+                {dayWarning && (
+                  <div className="flex items-center gap-2 px-3">
+                    <FatigueWarningBanner warning={dayWarning} compact />
+                  </div>
+                )}
                 {cards.map((card, cardIdx) => (
                   <Card
                     key={`${day}-${card.type}`}
