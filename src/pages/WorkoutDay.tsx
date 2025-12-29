@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData, WorkoutWithItems, getDeloadSets, getDeloadWeight } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
 import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
+import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { MissionDebrief } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ExerciseHistoryModal from '@/components/ExerciseHistoryModal';
 import MissionHistoryDrawer from '@/components/MissionHistoryDrawer';
+import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -42,8 +44,11 @@ export default function WorkoutDay() {
   const { workouts, loading, logWorkoutCompletion, getDeloadInfo } = useTrainingData();
   const { getSuggestedWeight, getLastExecution, getExerciseHistory, processProgression, loading: progressLoading } = useProgression();
   const { calculateMetrics, createDebrief, updateDebriefNotes } = useMissionDebriefs();
+  const { getMostSevereWarning } = useFatigueWarnings();
   
   const deloadInfo = getDeloadInfo();
+  const dayIndexNum = parseInt(dayIndex || '0', 10);
+  const fatigueWarning = getMostSevereWarning(dayIndexNum);
   
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -66,7 +71,6 @@ export default function WorkoutDay() {
     setHistoryModalOpen(true);
   }, []);
 
-  const dayIndexNum = parseInt(dayIndex || '0', 10);
 
   // Set workout when data loads
   useEffect(() => {
@@ -371,6 +375,13 @@ export default function WorkoutDay() {
 
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-6">
+        {/* Fatigue Warning */}
+        {fatigueWarning && !sessionStarted && (
+          <div className="mb-4">
+            <FatigueWarningBanner warning={fatigueWarning} />
+          </div>
+        )}
+
         {!sessionStarted ? (
           // Pre-session view
           <div className="space-y-4">
