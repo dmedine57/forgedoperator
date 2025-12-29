@@ -47,28 +47,31 @@ export default function WorkoutDay() {
 
   const dayIndexNum = parseInt(dayIndex || '0', 10);
 
+  // Set workout when data loads
   useEffect(() => {
     if (!loading && workouts.length > 0) {
       const found = workouts.find(w => w.day_index === dayIndexNum);
       setWorkout(found || null);
-      
-      // Initialize exercise inputs with suggested weights
-      if (found) {
-        const initialInputs: Record<string, ExerciseInputs> = {};
-        found.items.forEach(item => {
-          if (item.name) {
-            const suggested = getSuggestedWeight(item.name);
-            initialInputs[item.id] = {
-              weight: suggested > 0 ? suggested.toString() : '',
-              reps: '',
-              rpe: null
-            };
-          }
-        });
-        setExerciseInputs(initialInputs);
-      }
     }
-  }, [workouts, loading, dayIndexNum, getSuggestedWeight]);
+  }, [workouts, loading, dayIndexNum]);
+
+  // Initialize exercise inputs only once when workout is set and progression data is ready
+  useEffect(() => {
+    if (workout && !progressLoading && Object.keys(exerciseInputs).length === 0) {
+      const initialInputs: Record<string, ExerciseInputs> = {};
+      workout.items.forEach(item => {
+        if (item.name) {
+          const suggested = getSuggestedWeight(item.name);
+          initialInputs[item.id] = {
+            weight: suggested > 0 ? suggested.toString() : '',
+            reps: '',
+            rpe: null
+          };
+        }
+      });
+      setExerciseInputs(initialInputs);
+    }
+  }, [workout, progressLoading, getSuggestedWeight, exerciseInputs]);
 
   const handleStartSession = () => {
     setSessionStarted(true);
