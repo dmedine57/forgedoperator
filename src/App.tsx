@@ -29,6 +29,7 @@ function AppRouter() {
   if (!user) {
     return (
       <Routes>
+        <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
@@ -60,6 +61,9 @@ function AppRouter() {
     <Routes>
       <Route path="/" element={<Week />} />
       <Route path="/week" element={<Week />} />
+      <Route path="/paywall" element={<Navigate to="/" replace />} />
+      <Route path="/onboarding" element={<Navigate to="/" replace />} />
+      <Route path="/auth" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
