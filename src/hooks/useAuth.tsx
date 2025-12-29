@@ -58,6 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (subscriptionData) {
       setSubscription(subscriptionData);
+    } else {
+      // Auto-create inactive subscription_status row if none exists
+      const { data: newSub, error } = await supabase
+        .from('subscription_status')
+        .insert({ user_id: userId, status: 'inactive' })
+        .select()
+        .single();
+
+      if (!error && newSub) {
+        setSubscription(newSub);
+      }
     }
   };
 

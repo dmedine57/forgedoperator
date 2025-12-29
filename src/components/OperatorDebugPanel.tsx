@@ -172,6 +172,12 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
           <div className="space-y-2 pt-2">
             <p className="text-xs font-mono text-yellow-600 uppercase">Actions</p>
             
+            {!user && (
+              <p className="text-xs font-mono text-red-400 bg-red-950/50 p-2 rounded">
+                Log in to use debug actions
+              </p>
+            )}
+            
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant="outline"
