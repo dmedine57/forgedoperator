@@ -60,7 +60,7 @@ export default function Profile() {
       heightIn !== originalHeight ||
       weightLb !== originalWeight
     );
-  }, [liftingDays, trainingFocus, profile]);
+  }, [liftingDays, trainingFocus, heightIn, weightLb, profile]);
 
   const showComingSoon = liftingDays !== 4 || trainingFocus !== 'strength';
 
