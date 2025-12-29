@@ -30,6 +30,7 @@ const ASSESSMENT_CONFIGS: Record<string, {
   tt_5k: { sessionType: 'tt_5k', distance: 3.1, minTime: 600, maxTime: 3600 },
   assessment_2mi: { sessionType: 'assessment_2mi', distance: 2.0, minTime: 240, maxTime: 1800 },
   tt_10k: { sessionType: 'tt_10k', distance: 6.2, minTime: 1200, maxTime: 5400 },
+  tt_half: { sessionType: 'tt_half', distance: 13.1, minTime: 3600, maxTime: 14400 },
 };
 
 /**
