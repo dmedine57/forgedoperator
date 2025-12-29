@@ -63,9 +63,14 @@ export default function Profile() {
   } = useRunningData();
   const {
     bikePlanEnabled,
+    bikePlanKey,
     bikeDays,
+    daysPerWeek: bikeDaysPerWeek,
     hasSeenExplanation: bikeHasSeenExplanation,
+    currentWeekNumber: bikeCurrentWeekNumber,
     setBikePlanEnabled,
+    setBikePlanKey,
+    setDaysPerWeek: setBikeDaysPerWeek,
     setBikeDays,
     markExplanationSeen: markBikeExplanationSeen,
   } = useCyclingData();
