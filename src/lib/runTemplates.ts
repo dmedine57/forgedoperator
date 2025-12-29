@@ -4,7 +4,7 @@
  * Supports multiple plan types with week-specific prescriptions
  */
 
-export type RunSessionType = 'easy_run' | 'intervals' | 'long_run';
+export type RunSessionType = 'easy_run' | 'intervals' | 'long_run' | 'assessment_3mi';
 export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1';
 
 export interface RunTemplate {
@@ -14,6 +14,7 @@ export interface RunTemplate {
   rpe: string;
   instruction: string;
   structure?: string;
+  isAssessment?: boolean;
 }
 
 export interface RunPlanPrescription {
@@ -26,6 +27,7 @@ export interface RunPlanWeek {
   easy_run: RunPlanPrescription;
   intervals: RunPlanPrescription;
   long_run: RunPlanPrescription;
+  hasAssessment?: boolean;
 }
 
 export interface RunPlan {
@@ -54,6 +56,7 @@ export interface RunLog {
   distance_mi?: number;
   rpe?: number;
   notes?: string;
+  time_seconds?: number; // For timed assessments (mm:ss converted to seconds)
   created_at: string;
 }
 
@@ -81,6 +84,14 @@ export const RUN_TEMPLATES: Record<RunSessionType, RunTemplate> = {
     rpe: 'RPE 5–6',
     instruction: 'Steady aerobic effort. Build endurance. Pace should feel sustainable throughout.',
   },
+  assessment_3mi: {
+    type: 'assessment_3mi',
+    title: '3-Mile Assessment',
+    duration: '3 miles (timed)',
+    rpe: 'MAX EFFORT',
+    instruction: 'Run 3 miles as fast as possible. Record your time. This is your benchmark.',
+    isAssessment: true,
+  },
 };
 
 // Running Base plan - uses progression-based prescriptions
@@ -91,7 +102,7 @@ export const RUN_BASE_PLAN: RunPlan = {
   weeks: [], // Empty = uses progression logic instead of fixed weeks
 };
 
-// Tactical 3-Mile plan - fixed 4-week cycle
+// Tactical 3-Mile plan - fixed 4-week cycle with Week 4 assessment
 export const RUN_TAC_3MI_PLAN: RunPlan = {
   key: 'run_tac_3mi_v1',
   name: 'Tactical 3-Mile',
@@ -116,11 +127,12 @@ export const RUN_TAC_3MI_PLAN: RunPlan = {
       intervals: { duration: '24 min', structure: '6×60s hard / 120s easy', rpe: 'RPE 8–9' },
       long_run: { duration: '50 min', rpe: 'RPE 5–6' },
     },
-    // Week 4 (Deload / Assessment)
+    // Week 4 (Deload / Assessment Week)
     {
       easy_run: { duration: '20–25 min', rpe: 'RPE 4' },
       intervals: { duration: '18 min', structure: '6×30s hard / 90s easy', rpe: 'RPE 7–8' },
       long_run: { duration: '35–40 min', rpe: 'RPE 5' },
+      hasAssessment: true, // Flag for assessment availability
     },
   ],
 };
@@ -129,6 +141,17 @@ export const RUN_PLANS: Record<RunPlanKey, RunPlan> = {
   run_base_3: RUN_BASE_PLAN,
   run_tac_3mi_v1: RUN_TAC_3MI_PLAN,
 };
+
+/**
+ * Check if current week has assessment available
+ */
+export function isAssessmentWeek(planKey: RunPlanKey, weekNumber: number): boolean {
+  const plan = RUN_PLANS[planKey];
+  if (!plan || plan.weeks.length === 0 || !plan.hasAssessment) return false;
+  
+  const weekIndex = (weekNumber - 1) % plan.weeks.length;
+  return plan.weeks[weekIndex]?.hasAssessment === true;
+}
 
 /**
  * Get prescription for a session based on plan and week
@@ -159,6 +182,7 @@ export const DEFAULT_RUN_PROGRESS: Record<RunSessionType, { duration_min: number
   easy_run: { duration_min: 20 },
   intervals: { duration_min: 20, reps: 6 },
   long_run: { duration_min: 30 },
+  assessment_3mi: { duration_min: 25 }, // ~25 min is a reasonable 3-mile time
 };
 
 // Progression caps
@@ -166,6 +190,7 @@ export const PROGRESSION_CAPS: Record<RunSessionType, { max_duration: number; ma
   easy_run: { max_duration: 45 },
   intervals: { max_duration: 30, max_reps: 12 },
   long_run: { max_duration: 75 },
+  assessment_3mi: { max_duration: 60 }, // No real cap for assessment
 };
 
 /**

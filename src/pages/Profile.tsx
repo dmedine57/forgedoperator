@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { 
   Select,
   SelectContent,
@@ -51,10 +52,12 @@ export default function Profile() {
     runDays, 
     hasSeenExplanation,
     planKey,
+    liftPlanEnabled,
     setRunPlanEnabled,
     setRunDays,
     markExplanationSeen,
-    setRunPlanKey 
+    setRunPlanKey,
+    setLiftPlanEnabled 
   } = useRunningData();
   const { toast } = useToast();
   
@@ -207,18 +210,52 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Program Selection */}
-        <ProgramPicker
-          selectedProgram={selectedProgram}
-          onProgramChange={handleProgramChange}
-        />
+        {/* Strength Plan Toggle */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-mono text-lg">
+              <Dumbbell className="w-5 h-5 text-primary" />
+              STRENGTH PLAN
+            </CardTitle>
+            <CardDescription className="font-mono text-xs">
+              Show lifting missions on your schedule
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="lift-plan-toggle" className="font-mono text-sm">
+                Enable Lifting
+              </Label>
+              <Switch
+                id="lift-plan-toggle"
+                checked={liftPlanEnabled}
+                onCheckedChange={setLiftPlanEnabled}
+              />
+            </div>
+            {!liftPlanEnabled && (
+              <p className="text-xs text-muted-foreground font-mono mt-2">
+                Your lifting history and progress are preserved.
+              </p>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* Training Days */}
-        <TrainingDayPicker
-          selectedDays={currentTrainingDays}
-          onDaysChange={handleDaysChange}
-          templateKey={currentTemplateKey}
-        />
+        {/* Program Selection - only show if lifting enabled */}
+        {liftPlanEnabled && (
+          <ProgramPicker
+            selectedProgram={selectedProgram}
+            onProgramChange={handleProgramChange}
+          />
+        )}
+
+        {/* Training Days - only show if lifting enabled */}
+        {liftPlanEnabled && (
+          <TrainingDayPicker
+            selectedDays={currentTrainingDays}
+            onDaysChange={handleDaysChange}
+            templateKey={currentTemplateKey}
+          />
+        )}
 
         {/* Run Plan Settings */}
         <RunPlanSettings
