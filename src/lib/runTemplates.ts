@@ -1,9 +1,11 @@
 /**
- * Running Base v1 Templates and Progression Logic
+ * Running Plans v1 Templates and Progression Logic
  * 3-day/week running program that overlays on conditioning days
+ * Supports multiple plan types with week-specific prescriptions
  */
 
 export type RunSessionType = 'easy_run' | 'intervals' | 'long_run';
+export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1';
 
 export interface RunTemplate {
   type: RunSessionType;
@@ -14,12 +16,32 @@ export interface RunTemplate {
   structure?: string;
 }
 
+export interface RunPlanPrescription {
+  duration: string;
+  structure?: string;
+  rpe?: string;
+}
+
+export interface RunPlanWeek {
+  easy_run: RunPlanPrescription;
+  intervals: RunPlanPrescription;
+  long_run: RunPlanPrescription;
+}
+
+export interface RunPlan {
+  key: RunPlanKey;
+  name: string;
+  description: string;
+  weeks: RunPlanWeek[];
+  hasAssessment?: boolean;
+}
+
 export interface RunProgress {
   session_type: RunSessionType;
   last_duration_min?: number;
-  last_reps?: number; // for intervals
+  last_reps?: number;
   suggested_duration_min: number;
-  suggested_reps?: number; // for intervals
+  suggested_reps?: number;
   completions_since_increase: number;
   updated_at: string;
 }
@@ -35,7 +57,7 @@ export interface RunLog {
   created_at: string;
 }
 
-// Run session templates - assigned in order of selected days
+// Base templates (used as fallback and for titles/instructions)
 export const RUN_TEMPLATES: Record<RunSessionType, RunTemplate> = {
   easy_run: {
     type: 'easy_run',
@@ -60,6 +82,74 @@ export const RUN_TEMPLATES: Record<RunSessionType, RunTemplate> = {
     instruction: 'Steady aerobic effort. Build endurance. Pace should feel sustainable throughout.',
   },
 };
+
+// Running Base plan - uses progression-based prescriptions
+export const RUN_BASE_PLAN: RunPlan = {
+  key: 'run_base_3',
+  name: 'Running Base',
+  description: 'Progressive aerobic foundation with auto-adjusting targets',
+  weeks: [], // Empty = uses progression logic instead of fixed weeks
+};
+
+// Tactical 3-Mile plan - fixed 4-week cycle
+export const RUN_TAC_3MI_PLAN: RunPlan = {
+  key: 'run_tac_3mi_v1',
+  name: 'Tactical 3-Mile',
+  description: '4-week cycle preparing for 3-mile assessment',
+  hasAssessment: true,
+  weeks: [
+    // Week 1
+    {
+      easy_run: { duration: '25 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '20 min', structure: '8×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '40 min', rpe: 'RPE 5–6' },
+    },
+    // Week 2
+    {
+      easy_run: { duration: '30 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '22 min', structure: '10×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '45 min', rpe: 'RPE 5–6' },
+    },
+    // Week 3
+    {
+      easy_run: { duration: '30–35 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '24 min', structure: '6×60s hard / 120s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '50 min', rpe: 'RPE 5–6' },
+    },
+    // Week 4 (Deload / Assessment)
+    {
+      easy_run: { duration: '20–25 min', rpe: 'RPE 4' },
+      intervals: { duration: '18 min', structure: '6×30s hard / 90s easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '35–40 min', rpe: 'RPE 5' },
+    },
+  ],
+};
+
+export const RUN_PLANS: Record<RunPlanKey, RunPlan> = {
+  run_base_3: RUN_BASE_PLAN,
+  run_tac_3mi_v1: RUN_TAC_3MI_PLAN,
+};
+
+/**
+ * Get prescription for a session based on plan and week
+ */
+export function getPlanPrescription(
+  planKey: RunPlanKey,
+  sessionType: RunSessionType,
+  weekNumber: number
+): RunPlanPrescription | null {
+  const plan = RUN_PLANS[planKey];
+  
+  if (!plan || plan.weeks.length === 0) {
+    return null; // Use default progression logic
+  }
+  
+  // Cycle through weeks (1-indexed to 0-indexed, modulo for cycling)
+  const weekIndex = (weekNumber - 1) % plan.weeks.length;
+  const week = plan.weeks[weekIndex];
+  
+  return week?.[sessionType] || null;
+}
 
 // Order for assigning to selected run days
 export const RUN_SESSION_ORDER: RunSessionType[] = ['easy_run', 'intervals', 'long_run'];

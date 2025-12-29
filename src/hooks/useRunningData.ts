@@ -3,10 +3,13 @@ import {
   RunSessionType,
   RunProgress,
   RunLog,
+  RunPlanKey,
   RUN_SESSION_ORDER,
   DEFAULT_RUN_PROGRESS,
   calculateNextProgression,
   getRunSessionForDay,
+  getPlanPrescription,
+  RUN_PLANS,
 } from '@/lib/runTemplates';
 
 const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
@@ -17,12 +20,14 @@ export interface RunPlanSettings {
   enabled: boolean;
   runDays: number[]; // exactly 3 days (Sun=0..Sat=6)
   hasSeenExplanation: boolean;
+  planKey: RunPlanKey;
 }
 
 const DEFAULT_SETTINGS: RunPlanSettings = {
   enabled: false,
   runDays: [],
   hasSeenExplanation: false,
+  planKey: 'run_base_3',
 };
 
 export function useRunningData() {
@@ -61,6 +66,30 @@ export function useRunningData() {
   const markExplanationSeen = useCallback(() => {
     setSettings(prev => ({ ...prev, hasSeenExplanation: true }));
   }, []);
+
+  /**
+   * Set run plan key
+   */
+  const setRunPlanKey = useCallback((planKey: RunPlanKey) => {
+    setSettings(prev => ({ ...prev, planKey }));
+  }, []);
+
+  /**
+   * Get current plan info
+   */
+  const getCurrentPlan = useCallback(() => {
+    return RUN_PLANS[settings.planKey] || RUN_PLANS['run_base_3'];
+  }, [settings.planKey]);
+
+  /**
+   * Get prescription for a session type based on current plan and week
+   */
+  const getPrescriptionForSession = useCallback((
+    sessionType: RunSessionType,
+    weekNumber: number
+  ) => {
+    return getPlanPrescription(settings.planKey, sessionType, weekNumber);
+  }, [settings.planKey]);
 
   /**
    * Check if a day is a run day
@@ -216,11 +245,13 @@ export function useRunningData() {
     runPlanEnabled: settings.enabled,
     runDays: settings.runDays,
     hasSeenExplanation: settings.hasSeenExplanation,
+    planKey: settings.planKey,
     
     // Actions
     setRunPlanEnabled,
     setRunDays,
     markExplanationSeen,
+    setRunPlanKey,
     
     // Query helpers
     isRunDay,
@@ -228,6 +259,8 @@ export function useRunningData() {
     getRunProgress,
     getRunLogForToday,
     getRunHistory,
+    getCurrentPlan,
+    getPrescriptionForSession,
     
     // Logging
     logRunSession,
