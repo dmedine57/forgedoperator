@@ -10,6 +10,7 @@ import {
   getRunSessionForDay,
   getPlanPrescription,
   RUN_PLANS,
+  isAssessmentWeek,
 } from '@/lib/runTemplates';
 
 const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
@@ -21,6 +22,7 @@ export interface RunPlanSettings {
   runDays: number[]; // exactly 3 days (Sun=0..Sat=6)
   hasSeenExplanation: boolean;
   planKey: RunPlanKey;
+  liftPlanEnabled: boolean; // New: controls whether lifting sessions show
 }
 
 const DEFAULT_SETTINGS: RunPlanSettings = {
@@ -28,6 +30,7 @@ const DEFAULT_SETTINGS: RunPlanSettings = {
   runDays: [],
   hasSeenExplanation: false,
   planKey: 'run_base_3',
+  liftPlanEnabled: true,
 };
 
 export function useRunningData() {
@@ -92,8 +95,18 @@ export function useRunningData() {
   }, [settings.planKey]);
 
   /**
-   * Check if a day is a run day
+   * Check if assessment is available for current week
    */
+  const checkAssessmentWeek = useCallback((weekNumber: number): boolean => {
+    return isAssessmentWeek(settings.planKey, weekNumber);
+  }, [settings.planKey]);
+
+  /**
+   * Set lift plan enabled
+   */
+  const setLiftPlanEnabled = useCallback((enabled: boolean) => {
+    setSettings(prev => ({ ...prev, liftPlanEnabled: enabled }));
+  }, []);
   const isRunDay = useCallback((dayIndex: number): boolean => {
     return settings.enabled && settings.runDays.includes(dayIndex);
   }, [settings.enabled, settings.runDays]);
@@ -140,14 +153,15 @@ export function useRunningData() {
   }, []);
 
   /**
-   * Log a run session
+   * Log a run session (including assessments)
    */
   const logRunSession = useCallback(async (
     sessionType: RunSessionType,
     durationMin?: number,
     distanceMi?: number,
     rpe?: number,
-    notes?: string
+    notes?: string,
+    timeSeconds?: number // For timed assessments
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const today = new Date().toISOString().split('T')[0];
@@ -161,6 +175,7 @@ export function useRunningData() {
         distance_mi: distanceMi,
         rpe,
         notes,
+        time_seconds: timeSeconds,
         created_at: new Date().toISOString(),
       };
 
@@ -246,12 +261,14 @@ export function useRunningData() {
     runDays: settings.runDays,
     hasSeenExplanation: settings.hasSeenExplanation,
     planKey: settings.planKey,
+    liftPlanEnabled: settings.liftPlanEnabled,
     
     // Actions
     setRunPlanEnabled,
     setRunDays,
     markExplanationSeen,
     setRunPlanKey,
+    setLiftPlanEnabled,
     
     // Query helpers
     isRunDay,
@@ -261,6 +278,7 @@ export function useRunningData() {
     getRunHistory,
     getCurrentPlan,
     getPrescriptionForSession,
+    checkAssessmentWeek,
     
     // Logging
     logRunSession,

@@ -5,10 +5,10 @@ import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
-import { RUN_TEMPLATES } from '@/lib/runTemplates';
+import { RUN_TEMPLATES, isAssessmentWeek } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -22,7 +22,7 @@ export default function Week() {
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
-  const { runPlanEnabled, isRunDay, getRunSessionForDayIndex } = useRunningData();
+  const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, checkAssessmentWeek } = useRunningData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
@@ -35,8 +35,21 @@ export default function Week() {
   };
 
   const getWorkoutForDay = (dayIndex: number) => {
+    if (!liftPlanEnabled) return null; // Don't show lifting if disabled
     return workouts.find(w => w.day_index === dayIndex);
   };
+
+  // Calculate current week for assessment check
+  const getCurrentWeekNumber = () => {
+    if (!trainingBlock?.start_date) return 1;
+    const start = new Date(trainingBlock.start_date);
+    const today = new Date();
+    const diffDays = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.floor(diffDays / 7) + 1;
+  };
+
+  const currentWeek = getCurrentWeekNumber();
+  const showAssessment = isAssessmentWeek(planKey, currentWeek);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -120,6 +133,31 @@ export default function Week() {
                     Reduce load and volume. Focus on crisp reps. Recover capacity.
                   </CardDescription>
                 </div>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
+
+        {/* Assessment Week Banner */}
+        {showAssessment && runPlanEnabled && (
+          <Card 
+            className="bg-amber-950/40 border-amber-600/50 mb-4 cursor-pointer hover:bg-amber-950/60 transition-colors"
+            onClick={() => navigate('/assessment')}
+          >
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-amber-500" />
+                  <div>
+                    <CardTitle className="font-mono text-sm text-amber-500">
+                      3-MILE ASSESSMENT AVAILABLE
+                    </CardTitle>
+                    <CardDescription className="text-xs text-amber-400/80 font-mono">
+                      Week {currentWeek} — Tap to log your timed 3-mile run
+                    </CardDescription>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-amber-500" />
               </div>
             </CardHeader>
           </Card>
