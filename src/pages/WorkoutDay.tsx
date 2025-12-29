@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData, WorkoutWithItems } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import ExerciseHistoryModal from '@/components/ExerciseHistoryModal';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -34,7 +35,7 @@ export default function WorkoutDay() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { workouts, loading, logWorkoutCompletion } = useTrainingData();
-  const { getSuggestedWeight, getLastExecution, processProgression, loading: progressLoading } = useProgression();
+  const { getSuggestedWeight, getLastExecution, getExerciseHistory, processProgression, loading: progressLoading } = useProgression();
   
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -45,6 +46,13 @@ export default function WorkoutDay() {
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [progressionResults, setProgressionResults] = useState<Array<{exerciseName: string; outcome: string}>>([]);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<string>('');
+
+  const openHistory = useCallback((exerciseName: string) => {
+    setSelectedExercise(exerciseName);
+    setHistoryModalOpen(true);
+  }, []);
 
   const dayIndexNum = parseInt(dayIndex || '0', 10);
 
@@ -311,10 +319,13 @@ export default function WorkoutDay() {
                               </div>
                             )}
                             {lastExec && lastExec.last_weight && (
-                              <div className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
+                              <button
+                                onClick={() => item.name && openHistory(item.name)}
+                                className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
+                              >
                                 <History className="w-3 h-3" />
                                 <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
-                              </div>
+                              </button>
                             )}
                           </div>
                         </div>
@@ -394,10 +405,13 @@ export default function WorkoutDay() {
                             </div>
                           )}
                           {lastExec && lastExec.last_weight && (
-                            <div className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
+                            <button
+                              onClick={() => item.name && openHistory(item.name)}
+                              className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
+                            >
                               <History className="w-3 h-3" />
                               <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
-                            </div>
+                            </button>
                           )}
                         </div>
 
@@ -498,6 +512,14 @@ export default function WorkoutDay() {
           </div>
         )}
       </main>
+
+      {/* Exercise History Modal */}
+      <ExerciseHistoryModal
+        isOpen={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
+        exerciseName={selectedExercise}
+        fetchHistory={getExerciseHistory}
+      />
     </div>
   );
 }
