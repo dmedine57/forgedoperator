@@ -21,6 +21,13 @@ import {
 import { Bike, Info, Check, AlertCircle } from 'lucide-react';
 import { BikePlanKey, BIKE_PLANS } from '@/lib/cyclingTemplates';
 
+const PLAN_OPTIONS: { key: BikePlanKey; label: string }[] = [
+  { key: 'bike_base_2', label: 'Cycling Base (ongoing)' },
+  { key: 'bike_century_12w_v1', label: '12-Week Century Plan' },
+  { key: 'bike_40k_tt_v1', label: '40K Time Trial (8 weeks)' },
+  { key: 'bike_sportive_50mi_v1', label: '50-Mile Sportive (10 weeks)' },
+];
+
 const DAYS = [
   { index: 0, short: 'S', name: 'Sun' },
   { index: 1, short: 'M', name: 'Mon' },
@@ -33,6 +40,8 @@ const DAYS = [
 
 const SESSION_LABELS_2DAY = ['Quality Ride', 'Long Ride'];
 const SESSION_LABELS_3DAY = ['Endurance', 'Quality', 'Long'];
+const TT_SESSION_LABELS_2DAY = ['Threshold', 'Tempo'];
+const TT_SESSION_LABELS_3DAY = ['Endurance', 'Threshold', 'Tempo'];
 
 interface BikePlanSettingsProps {
   enabled: boolean;
@@ -69,7 +78,10 @@ export default function BikePlanSettings({
   const [pendingPlanKey, setPendingPlanKey] = useState<BikePlanKey>(planKey);
 
   const currentPlan = BIKE_PLANS[planKey];
-  const sessionLabels = daysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY;
+  const isTTPlan = planKey === 'bike_40k_tt_v1';
+  const sessionLabels = isTTPlan 
+    ? (daysPerWeek === 3 ? TT_SESSION_LABELS_3DAY : TT_SESSION_LABELS_2DAY)
+    : (daysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY);
 
   const handleToggle = (checked: boolean) => {
     if (checked) {
@@ -146,7 +158,10 @@ export default function BikePlanSettings({
     setShowExplanation(true);
   };
 
-  const pendingSessionLabels = pendingDaysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY;
+  const pendingIsTTPlan = pendingPlanKey === 'bike_40k_tt_v1';
+  const pendingSessionLabels = pendingIsTTPlan
+    ? (pendingDaysPerWeek === 3 ? TT_SESSION_LABELS_3DAY : TT_SESSION_LABELS_2DAY)
+    : (pendingDaysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY);
 
   return (
     <>
@@ -177,12 +192,11 @@ export default function BikePlanSettings({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="bike_base_2" className="font-mono">
-                  Cycling Base (ongoing)
-                </SelectItem>
-                <SelectItem value="bike_century_12w_v1" className="font-mono">
-                  12-Week Century Plan
-                </SelectItem>
+                {PLAN_OPTIONS.map(option => (
+                  <SelectItem key={option.key} value={option.key} className="font-mono">
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

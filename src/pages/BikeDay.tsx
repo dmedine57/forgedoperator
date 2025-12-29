@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { BIKE_TEMPLATES, BikeSessionType, CENTURY_PLAN_WEEKS, WeeklyBikePrescription } from '@/lib/cyclingTemplates';
+import { BIKE_TEMPLATES, BikeSessionType, WeeklyBikePrescription, isTimedEventSession, getEventDistanceInfo } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -86,13 +86,20 @@ export default function BikeDay() {
   const existingLog = sessionType ? getBikeLogForToday(sessionType) : null;
 
   // Check if this is a TT or Event session
-  const isTimedSession = sessionType === 'bike_tt_20min' || sessionType === 'bike_century_event';
-  const isCenturyEvent = sessionType === 'bike_century_event';
+  const isTimedSession = sessionType ? isTimedEventSession(sessionType) : false;
+  const eventDistanceInfo = sessionType ? getEventDistanceInfo(sessionType) : null;
+  const isLongEvent = sessionType === 'bike_century_event' || sessionType === 'bike_sportive_50mi';
+  const is40kTT = sessionType === 'bike_tt_40k';
 
   // Form state
   const [missionStarted, setMissionStarted] = useState(false);
   const [durationMin, setDurationMin] = useState<string>('');
-  const [distanceMi, setDistanceMi] = useState<string>(isCenturyEvent ? '100' : '');
+  const [distanceMi, setDistanceMi] = useState<string>(
+    eventDistanceInfo?.distance_mi?.toString() || ''
+  );
+  const [distanceKm, setDistanceKm] = useState<string>(
+    eventDistanceInfo?.distance_km?.toString() || ''
+  );
   const [timeInput, setTimeInput] = useState<string>('');
   const [rpe, setRpe] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
@@ -155,7 +162,7 @@ export default function BikeDay() {
   const validateTimeInput = (): boolean => {
     if (!isTimedSession) return true;
     
-    const format = isCenturyEvent ? 'h:mm:ss' : 'mm:ss';
+    const format = isLongEvent ? 'h:mm:ss' : 'mm:ss';
     const seconds = parseTimeToSeconds(timeInput, format);
     
     if (!seconds) {
@@ -165,13 +172,23 @@ export default function BikeDay() {
     
     // Validate reasonable ranges
     if (sessionType === 'bike_tt_20min') {
-      if (seconds < 600 || seconds > 3600) { // 10 min to 1 hour
+      if (seconds < 600 || seconds > 3600) {
         setTimeError('Time should be between 10:00 and 60:00');
+        return false;
+      }
+    } else if (sessionType === 'bike_tt_40k') {
+      if (seconds < 2400 || seconds > 7200) { // 40 min to 2 hours
+        setTimeError('Time should be between 40:00 and 2:00:00');
         return false;
       }
     } else if (sessionType === 'bike_century_event') {
       if (seconds < 10800 || seconds > 43200) { // 3 hours to 12 hours
         setTimeError('Time should be between 3:00:00 and 12:00:00');
+        return false;
+      }
+    } else if (sessionType === 'bike_sportive_50mi') {
+      if (seconds < 5400 || seconds > 21600) { // 1.5 hours to 6 hours
+        setTimeError('Time should be between 1:30:00 and 6:00:00');
         return false;
       }
     }
@@ -191,7 +208,7 @@ export default function BikeDay() {
     let durationMinValue: number | undefined;
     
     if (isTimedSession && timeInput) {
-      const format = isCenturyEvent ? 'h:mm:ss' : 'mm:ss';
+      const format = isLongEvent ? 'h:mm:ss' : 'mm:ss';
       timeSeconds = parseTimeToSeconds(timeInput, format) || undefined;
       durationMinValue = timeSeconds ? Math.round(timeSeconds / 60) : undefined;
     } else if (durationMin) {
@@ -405,11 +422,11 @@ export default function BikeDay() {
                 <div className="space-y-2">
                   <Label className="font-mono text-xs flex items-center gap-2">
                     <Timer className="w-4 h-4" />
-                    TOTAL ELAPSED TIME ({isCenturyEvent ? 'h:mm:ss' : 'mm:ss'})
+                    TOTAL ELAPSED TIME ({isLongEvent ? 'h:mm:ss' : 'mm:ss'})
                   </Label>
                   <Input
                     type="text"
-                    placeholder={isCenturyEvent ? 'e.g., 5:30:00' : 'e.g., 20:00'}
+                    placeholder={isLongEvent ? 'e.g., 5:30:00' : 'e.g., 20:00'}
                     value={timeInput}
                     onChange={(e) => {
                       setTimeInput(e.target.value);
@@ -444,16 +461,16 @@ export default function BikeDay() {
               <div className="space-y-2">
                 <Label className="font-mono text-xs flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  DISTANCE (miles{!isCenturyEvent && ', optional'})
+                  DISTANCE ({eventDistanceInfo?.unit === 'km' ? 'km' : 'miles'}{!eventDistanceInfo && ', optional'})
                 </Label>
                 <Input
                   type="number"
                   step="0.1"
-                  placeholder={isCenturyEvent ? '100' : 'e.g., 12.5'}
-                  value={distanceMi}
-                  onChange={(e) => setDistanceMi(e.target.value)}
+                  placeholder={eventDistanceInfo ? (eventDistanceInfo.distance_mi?.toString() || eventDistanceInfo.distance_km?.toString() || '') : 'e.g., 12.5'}
+                  value={eventDistanceInfo?.unit === 'km' ? distanceKm : distanceMi}
+                  onChange={(e) => eventDistanceInfo?.unit === 'km' ? setDistanceKm(e.target.value) : setDistanceMi(e.target.value)}
                   className="font-mono"
-                  disabled={isCenturyEvent}
+                  disabled={!!eventDistanceInfo}
                 />
               </div>
 
