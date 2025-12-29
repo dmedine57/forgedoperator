@@ -17,7 +17,8 @@ import {
   Clock, 
   Target,
   TrendingUp,
-  History
+  History,
+  Flame
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -295,12 +296,18 @@ export default function WorkoutDay() {
                               <span className="text-xs text-muted-foreground">{item.rest_seconds}s rest</span>
                             )}
                           </div>
-                          {/* Suggested Load & Last Execution */}
+                          {/* Suggested Load, Streak & Last Execution */}
                           <div className="flex flex-wrap gap-3 mt-2">
                             {suggested > 0 && (
                               <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                                 <TrendingUp className="w-3 h-3" />
                                 <span>Suggested: {suggested} lb</span>
+                              </div>
+                            )}
+                            {lastExec && lastExec.streak_success > 0 && (
+                              <div className="flex items-center gap-1 text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">
+                                <Flame className="w-3 h-3" />
+                                <span>Streak: {lastExec.streak_success}/2</span>
                               </div>
                             )}
                             {lastExec && lastExec.last_weight && (
@@ -372,12 +379,18 @@ export default function WorkoutDay() {
                           </div>
                         </div>
 
-                        {/* Suggested & Last Execution */}
+                        {/* Suggested, Streak & Last Execution */}
                         <div className="flex flex-wrap gap-2">
                           {suggested > 0 && (
                             <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                               <TrendingUp className="w-3 h-3" />
                               <span>Suggested: {suggested} lb</span>
+                            </div>
+                          )}
+                          {lastExec && lastExec.streak_success > 0 && (
+                            <div className="flex items-center gap-1 text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">
+                              <Flame className="w-3 h-3" />
+                              <span>Streak: {lastExec.streak_success}/2</span>
                             </div>
                           )}
                           {lastExec && lastExec.last_weight && (
