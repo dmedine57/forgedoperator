@@ -1,0 +1,235 @@
+import { useState, useCallback, useEffect } from 'react';
+import {
+  RunSessionType,
+  RunProgress,
+  RunLog,
+  RUN_SESSION_ORDER,
+  DEFAULT_RUN_PROGRESS,
+  calculateNextProgression,
+  getRunSessionForDay,
+} from '@/lib/runTemplates';
+
+const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
+const STORAGE_KEY_RUN_LOGS = 'run_logs';
+const STORAGE_KEY_RUN_PROGRESS = 'run_progress';
+
+export interface RunPlanSettings {
+  enabled: boolean;
+  runDays: number[]; // exactly 3 days (Sun=0..Sat=6)
+  hasSeenExplanation: boolean;
+}
+
+const DEFAULT_SETTINGS: RunPlanSettings = {
+  enabled: false,
+  runDays: [],
+  hasSeenExplanation: false,
+};
+
+export function useRunningData() {
+  // Load settings from localStorage
+  const [settings, setSettings] = useState<RunPlanSettings>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY_RUN_PLAN);
+      return stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
+
+  // Persist settings to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(settings));
+  }, [settings]);
+
+  /**
+   * Enable/disable run plan
+   */
+  const setRunPlanEnabled = useCallback((enabled: boolean) => {
+    setSettings(prev => ({ ...prev, enabled }));
+  }, []);
+
+  /**
+   * Set run days (exactly 3)
+   */
+  const setRunDays = useCallback((runDays: number[]) => {
+    setSettings(prev => ({ ...prev, runDays }));
+  }, []);
+
+  /**
+   * Mark explanation as seen
+   */
+  const markExplanationSeen = useCallback(() => {
+    setSettings(prev => ({ ...prev, hasSeenExplanation: true }));
+  }, []);
+
+  /**
+   * Check if a day is a run day
+   */
+  const isRunDay = useCallback((dayIndex: number): boolean => {
+    return settings.enabled && settings.runDays.includes(dayIndex);
+  }, [settings.enabled, settings.runDays]);
+
+  /**
+   * Get the run session type for a specific day
+   */
+  const getRunSessionForDayIndex = useCallback((dayIndex: number): RunSessionType | null => {
+    if (!settings.enabled) return null;
+    return getRunSessionForDay(settings.runDays, dayIndex);
+  }, [settings.enabled, settings.runDays]);
+
+  /**
+   * Get run progress for a session type
+   */
+  const getRunProgress = useCallback((sessionType: RunSessionType): RunProgress => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY_RUN_PROGRESS);
+      const progressMap: Record<string, RunProgress> = stored ? JSON.parse(stored) : {};
+      
+      if (progressMap[sessionType]) {
+        return progressMap[sessionType];
+      }
+
+      // Return default progress
+      const defaults = DEFAULT_RUN_PROGRESS[sessionType];
+      return {
+        session_type: sessionType,
+        suggested_duration_min: defaults.duration_min,
+        suggested_reps: defaults.reps,
+        completions_since_increase: 0,
+        updated_at: new Date().toISOString(),
+      };
+    } catch {
+      const defaults = DEFAULT_RUN_PROGRESS[sessionType];
+      return {
+        session_type: sessionType,
+        suggested_duration_min: defaults.duration_min,
+        suggested_reps: defaults.reps,
+        completions_since_increase: 0,
+        updated_at: new Date().toISOString(),
+      };
+    }
+  }, []);
+
+  /**
+   * Log a run session
+   */
+  const logRunSession = useCallback(async (
+    sessionType: RunSessionType,
+    durationMin?: number,
+    distanceMi?: number,
+    rpe?: number,
+    notes?: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      const logId = `${today}-${sessionType}`;
+
+      const newLog: RunLog = {
+        id: logId,
+        session_date: today,
+        session_type: sessionType,
+        duration_min: durationMin,
+        distance_mi: distanceMi,
+        rpe,
+        notes,
+        created_at: new Date().toISOString(),
+      };
+
+      // Save log
+      const existingLogs: RunLog[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
+      );
+      const filteredLogs = existingLogs.filter(log => log.id !== logId);
+      filteredLogs.push(newLog);
+      localStorage.setItem(STORAGE_KEY_RUN_LOGS, JSON.stringify(filteredLogs));
+
+      // Update progress
+      const currentProgress = getRunProgress(sessionType);
+      const nextValues = calculateNextProgression(sessionType, currentProgress);
+      
+      // Check if we should reset completions counter (progression happened)
+      const progressionHappened = 
+        nextValues.suggested_duration_min > currentProgress.suggested_duration_min ||
+        (nextValues.suggested_reps && nextValues.suggested_reps > (currentProgress.suggested_reps || 0));
+
+      const updatedProgress: RunProgress = {
+        session_type: sessionType,
+        last_duration_min: durationMin,
+        last_reps: sessionType === 'intervals' ? currentProgress.suggested_reps : undefined,
+        suggested_duration_min: nextValues.suggested_duration_min,
+        suggested_reps: nextValues.suggested_reps,
+        completions_since_increase: progressionHappened ? 0 : currentProgress.completions_since_increase + 1,
+        updated_at: new Date().toISOString(),
+      };
+
+      // Save progress
+      const stored = localStorage.getItem(STORAGE_KEY_RUN_PROGRESS);
+      const progressMap: Record<string, RunProgress> = stored ? JSON.parse(stored) : {};
+      progressMap[sessionType] = updatedProgress;
+      localStorage.setItem(STORAGE_KEY_RUN_PROGRESS, JSON.stringify(progressMap));
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error logging run session:', error);
+      return { success: false, error: 'Failed to save log' };
+    }
+  }, [getRunProgress]);
+
+  /**
+   * Get today's run log if exists
+   */
+  const getRunLogForToday = useCallback((sessionType: RunSessionType): RunLog | null => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      const logId = `${today}-${sessionType}`;
+
+      const logs: RunLog[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
+      );
+      
+      return logs.find(log => log.id === logId) || null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  /**
+   * Get run history for a session type
+   */
+  const getRunHistory = useCallback((sessionType: RunSessionType, limit: number = 5): RunLog[] => {
+    try {
+      const logs: RunLog[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
+      );
+      
+      return logs
+        .filter(log => log.session_type === sessionType)
+        .sort((a, b) => new Date(b.session_date).getTime() - new Date(a.session_date).getTime())
+        .slice(0, limit);
+    } catch {
+      return [];
+    }
+  }, []);
+
+  return {
+    // Settings
+    runPlanEnabled: settings.enabled,
+    runDays: settings.runDays,
+    hasSeenExplanation: settings.hasSeenExplanation,
+    
+    // Actions
+    setRunPlanEnabled,
+    setRunDays,
+    markExplanationSeen,
+    
+    // Query helpers
+    isRunDay,
+    getRunSessionForDayIndex,
+    getRunProgress,
+    getRunLogForToday,
+    getRunHistory,
+    
+    // Logging
+    logRunSession,
+  };
+}

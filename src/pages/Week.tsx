@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
+import { useRunningData } from '@/hooks/useRunningData';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
+import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -20,6 +22,7 @@ export default function Week() {
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
+  const { runPlanEnabled, isRunDay, getRunSessionForDayIndex } = useRunningData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
@@ -170,70 +173,98 @@ export default function Week() {
           {DAYS.map((day, index) => {
             const workout = getWorkoutForDay(index);
             const isToday = index === today;
-            const conditioningType = isConditioningDay(index) ? getConditioningForDay(index) : null;
+            const runSession = isRunDay(index) ? getRunSessionForDayIndex(index) : null;
+            const runTemplate = runSession ? RUN_TEMPLATES[runSession] : null;
+            // Only show conditioning if it's a conditioning day AND not a run day (run replaces conditioning)
+            const conditioningType = isConditioningDay(index) && !runSession ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
-            // Determine card type: workout, conditioning, or neither (shouldn't happen with hybrid)
-            const hasContent = workout || conditioning;
+            // Cards to show for this day
+            const cards: Array<{ type: 'lift' | 'run' | 'conditioning'; data: any }> = [];
+            if (workout) cards.push({ type: 'lift', data: workout });
+            if (runTemplate) cards.push({ type: 'run', data: runTemplate });
+            if (conditioning) cards.push({ type: 'conditioning', data: conditioning });
             
-            return (
-              <Card
-                key={day}
-                className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
-                  isToday ? 'ring-1 ring-primary/50' : ''
-                }`}
-                onClick={() => {
-                  if (workout) {
-                    navigate(`/workout/${index}`);
-                  } else if (conditioning) {
-                    navigate(`/conditioning/${index}`);
-                  }
-                }}
-              >
-                <CardHeader className="py-3 px-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
-                          isToday
-                            ? 'bg-primary text-primary-foreground'
-                            : conditioning
-                            ? 'bg-accent/20 text-accent-foreground'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
-                      >
-                        {day}
-                      </span>
-                      <div>
-                        <CardTitle className="font-mono text-sm">
-                          {workout 
-                            ? workout.title?.toUpperCase() 
-                            : conditioning 
-                            ? conditioning.title 
-                            : 'REST DAY'}
-                        </CardTitle>
-                        <CardDescription className="font-mono text-xs">
-                          {workout
-                            ? `${workout.items?.length || 0} tasks`
-                            : conditioning
-                            ? `Conditioning • ${conditioning.duration}`
-                            : 'Recovery / Optional'}
-                        </CardDescription>
+            // No content = rest day
+            if (cards.length === 0) {
+              return (
+                <Card key={day} className="bg-card/50 border-border/50">
+                  <CardHeader className="py-3 px-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
+                          isToday ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                        }`}>{day}</span>
+                        <div>
+                          <CardTitle className="font-mono text-sm">REST DAY</CardTitle>
+                          <CardDescription className="font-mono text-xs">Recovery / Optional</CardDescription>
+                        </div>
                       </div>
+                      <Clock className="w-5 h-5 text-muted-foreground" />
                     </div>
-                    <div className="flex items-center gap-2">
-                      {workout ? (
-                        <Dumbbell className="w-5 h-5 text-primary" />
-                      ) : conditioning ? (
-                        <Zap className="w-5 h-5 text-accent" />
-                      ) : (
-                        <Clock className="w-5 h-5 text-muted-foreground" />
-                      )}
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
+                  </CardHeader>
+                </Card>
+              );
+            }
+
+            return (
+              <div key={day} className="space-y-2">
+                {cards.map((card, cardIdx) => (
+                  <Card
+                    key={`${day}-${card.type}`}
+                    className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
+                      isToday ? 'ring-1 ring-primary/50' : ''
+                    }`}
+                    onClick={() => {
+                      if (card.type === 'lift') navigate(`/workout/${index}`);
+                      else if (card.type === 'run') navigate(`/run/${index}`);
+                      else navigate(`/conditioning/${index}`);
+                    }}
+                  >
+                    <CardHeader className="py-3 px-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <span className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
+                            isToday
+                              ? 'bg-primary text-primary-foreground'
+                              : card.type === 'run'
+                              ? 'bg-green-600/20 text-green-400'
+                              : card.type === 'conditioning'
+                              ? 'bg-accent/20 text-accent-foreground'
+                              : 'bg-muted text-muted-foreground'
+                          }`}>{cardIdx === 0 ? day : ''}</span>
+                          <div>
+                            <CardTitle className="font-mono text-sm">
+                              {card.type === 'lift' 
+                                ? card.data.title?.toUpperCase() 
+                                : card.type === 'run'
+                                ? card.data.title.toUpperCase()
+                                : card.data.title}
+                            </CardTitle>
+                            <CardDescription className="font-mono text-xs">
+                              {card.type === 'lift'
+                                ? `${card.data.items?.length || 0} tasks`
+                                : card.type === 'run'
+                                ? `Run Mission • ${card.data.duration}`
+                                : `Conditioning • ${card.data.duration}`}
+                            </CardDescription>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {card.type === 'lift' ? (
+                            <Dumbbell className="w-5 h-5 text-primary" />
+                          ) : card.type === 'run' ? (
+                            <Footprints className="w-5 h-5 text-green-500" />
+                          ) : (
+                            <Zap className="w-5 h-5 text-accent" />
+                          )}
+                          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                      </div>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
             );
           })}
         </div>
