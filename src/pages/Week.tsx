@@ -141,7 +141,7 @@ export default function Week() {
             <Calendar className="w-5 h-5 text-primary" />
             <span className="text-[10px] font-mono text-primary">WEEK</span>
           </Button>
-          <Button variant="ghost" className="flex flex-col items-center gap-1 h-auto py-2" onClick={signOut}>
+          <Button variant="ghost" className="flex flex-col items-center gap-1 h-auto py-2" onClick={() => navigate('/profile')}>
             <User className="w-5 h-5 text-muted-foreground" />
             <span className="text-[10px] font-mono text-muted-foreground">PROFILE</span>
           </Button>

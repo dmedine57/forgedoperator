@@ -42,12 +42,16 @@ export type AppRole = "admin" | "operator";
 export type SubscriptionPlan = "monthly" | "quarterly" | "yearly";
 export type SubscriptionStatus = "active" | "inactive" | "cancelled" | "past_due";
 
+export type TrainingFocus = 'strength' | 'hypertrophy' | 'general';
+
 export interface Profile {
   id: string;
   email: string | null;
   full_name: string | null;
   avatar_url: string | null;
   onboarding_complete: boolean;
+  lifting_days_per_week: number | null;
+  training_focus: TrainingFocus | null;
   created_at: string;
   updated_at: string;
 }
