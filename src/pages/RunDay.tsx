@@ -1,0 +1,332 @@
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useRunningData } from '@/hooks/useRunningData';
+import { useTrainingData } from '@/hooks/useTrainingData';
+import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  ArrowLeft, 
+  Play, 
+  Check, 
+  Clock, 
+  Target,
+  Footprints,
+  TrendingUp,
+  MapPin
+} from 'lucide-react';
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export default function RunDay() {
+  const navigate = useNavigate();
+  const { dayIndex } = useParams();
+  const { toast } = useToast();
+  const { trainingBlock } = useTrainingData();
+  const { 
+    getRunSessionForDayIndex, 
+    getRunProgress, 
+    getRunLogForToday,
+    logRunSession,
+    isRunDay 
+  } = useRunningData();
+
+  const dayNum = parseInt(dayIndex || '0');
+  const dayName = DAYS[dayNum];
+  
+  // Get run session for this day
+  const sessionType = getRunSessionForDayIndex(dayNum);
+  const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
+  const progress = sessionType ? getRunProgress(sessionType) : null;
+  const existingLog = sessionType ? getRunLogForToday(sessionType) : null;
+
+  // Form state
+  const [missionStarted, setMissionStarted] = useState(false);
+  const [durationMin, setDurationMin] = useState<string>(
+    progress?.suggested_duration_min?.toString() || ''
+  );
+  const [distanceMi, setDistanceMi] = useState<string>('');
+  const [rpe, setRpe] = useState<string>('');
+  const [notes, setNotes] = useState<string>('');
+  const [isLogging, setIsLogging] = useState(false);
+
+  // If not a run day, redirect
+  if (!isRunDay(dayNum) || !template || !sessionType) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardHeader>
+            <CardTitle className="font-mono">NO RUN MISSION</CardTitle>
+            <CardDescription>
+              This day is not scheduled for a run mission.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => navigate('/week')} className="w-full">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Week
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const handleComplete = async () => {
+    setIsLogging(true);
+    
+    const result = await logRunSession(
+      sessionType,
+      durationMin ? parseInt(durationMin) : undefined,
+      distanceMi ? parseFloat(distanceMi) : undefined,
+      rpe ? parseInt(rpe) : undefined,
+      notes || undefined
+    );
+
+    setIsLogging(false);
+
+    if (result.success) {
+      toast({
+        title: 'Run Mission Complete',
+        description: `${template.title} logged successfully.`,
+      });
+      navigate('/week');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.error || 'Failed to log run.',
+      });
+    }
+  };
+
+  // Already completed today
+  if (existingLog) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+          <div className="container mx-auto px-4 py-3 flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={() => navigate('/week')}>
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-lg font-mono font-bold">{dayName.toUpperCase()}</h1>
+              <p className="text-xs font-mono text-muted-foreground">RUN MISSION</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 container mx-auto px-4 py-6">
+          <Card className="bg-green-950/40 border-green-600/50">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-green-600/20 flex items-center justify-center">
+                  <Check className="w-6 h-6 text-green-500" />
+                </div>
+                <div>
+                  <CardTitle className="font-mono text-green-500">MISSION COMPLETE</CardTitle>
+                  <CardDescription className="font-mono text-green-400/80">
+                    {template.title} logged today
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {existingLog.duration_min && (
+                <div className="flex items-center gap-2 text-sm font-mono">
+                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <span>{existingLog.duration_min} min</span>
+                </div>
+              )}
+              {existingLog.distance_mi && (
+                <div className="flex items-center gap-2 text-sm font-mono">
+                  <MapPin className="w-4 h-4 text-muted-foreground" />
+                  <span>{existingLog.distance_mi} mi</span>
+                </div>
+              )}
+              {existingLog.rpe && (
+                <div className="flex items-center gap-2 text-sm font-mono">
+                  <Target className="w-4 h-4 text-muted-foreground" />
+                  <span>RPE {existingLog.rpe}</span>
+                </div>
+              )}
+              {existingLog.notes && (
+                <p className="text-sm text-muted-foreground italic">{existingLog.notes}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Button 
+            variant="outline" 
+            className="w-full mt-6 font-mono"
+            onClick={() => navigate('/week')}
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            BACK TO WEEK
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-3 flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/week')}>
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-lg font-mono font-bold">{dayName.toUpperCase()}</h1>
+            <p className="text-xs font-mono text-muted-foreground">RUN MISSION</p>
+          </div>
+          <Footprints className="w-6 h-6 text-primary" />
+        </div>
+      </header>
+
+      <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
+        {/* Mission Briefing */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded bg-primary/20 flex items-center justify-center">
+                <Footprints className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="font-mono">{template.title.toUpperCase()}</CardTitle>
+                <CardDescription className="font-mono text-xs">
+                  {template.duration} • {template.rpe}
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="bg-background/50 rounded p-3">
+              <p className="text-sm font-mono text-foreground/90">{template.instruction}</p>
+            </div>
+            
+            {template.structure && (
+              <div className="bg-accent/10 rounded p-3 border border-accent/20">
+                <p className="text-xs font-mono text-muted-foreground mb-1">STRUCTURE</p>
+                <p className="text-sm font-mono text-accent-foreground">{template.structure}</p>
+              </div>
+            )}
+
+            {/* Suggested targets */}
+            {progress && (
+              <div className="bg-primary/5 rounded p-3 border border-primary/20">
+                <p className="text-xs font-mono text-muted-foreground mb-2">TODAY'S TARGET</p>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span className="font-mono text-sm">{progress.suggested_duration_min} min</span>
+                  </div>
+                  {sessionType === 'intervals' && progress.suggested_reps && (
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                      <span className="font-mono text-sm">{progress.suggested_reps} rounds</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Mission Controls */}
+        {!missionStarted ? (
+          <Button 
+            className="w-full font-mono py-6 text-lg"
+            onClick={() => setMissionStarted(true)}
+          >
+            <Play className="w-5 h-5 mr-2" />
+            START RUN MISSION
+          </Button>
+        ) : (
+          <Card className="bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="font-mono text-sm">MISSION LOG</CardTitle>
+              <CardDescription className="font-mono text-xs">
+                Record your run details
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Duration */}
+              <div className="space-y-2">
+                <Label className="font-mono text-xs flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  DURATION (min)
+                </Label>
+                <Input
+                  type="number"
+                  placeholder={progress?.suggested_duration_min?.toString() || '20'}
+                  value={durationMin}
+                  onChange={(e) => setDurationMin(e.target.value)}
+                  className="font-mono"
+                />
+              </div>
+
+              {/* Distance (optional) */}
+              <div className="space-y-2">
+                <Label className="font-mono text-xs flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  DISTANCE (mi) - Optional
+                </Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  placeholder="e.g., 3.5"
+                  value={distanceMi}
+                  onChange={(e) => setDistanceMi(e.target.value)}
+                  className="font-mono"
+                />
+              </div>
+
+              {/* RPE */}
+              <div className="space-y-2">
+                <Label className="font-mono text-xs flex items-center gap-2">
+                  <Target className="w-4 h-4" />
+                  RPE (1-10) - Optional
+                </Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  placeholder="e.g., 6"
+                  value={rpe}
+                  onChange={(e) => setRpe(e.target.value)}
+                  className="font-mono"
+                />
+              </div>
+
+              {/* Notes */}
+              <div className="space-y-2">
+                <Label className="font-mono text-xs">AFTER ACTION NOTES</Label>
+                <Textarea
+                  placeholder="How did it feel? Any observations..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="font-mono min-h-[80px]"
+                />
+              </div>
+
+              <Button 
+                className="w-full font-mono py-6"
+                onClick={handleComplete}
+                disabled={isLogging}
+              >
+                <Check className="w-5 h-5 mr-2" />
+                {isLogging ? 'LOGGING...' : 'MISSION COMPLETE'}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </main>
+    </div>
+  );
+}

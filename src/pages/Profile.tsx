@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, TrainingFocus } from '@/lib/supabase';
 import { useTrainingData } from '@/hooks/useTrainingData';
+import { useRunningData } from '@/hooks/useRunningData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
+import RunPlanSettings from '@/components/RunPlanSettings';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
@@ -44,6 +46,14 @@ export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, signOut, refreshProfile } = useAuth();
   const { trainingBlock, switchProgram, updateTrainingDays } = useTrainingData();
+  const { 
+    runPlanEnabled, 
+    runDays, 
+    hasSeenExplanation,
+    setRunPlanEnabled,
+    setRunDays,
+    markExplanationSeen 
+  } = useRunningData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -206,6 +216,16 @@ export default function Profile() {
           selectedDays={currentTrainingDays}
           onDaysChange={handleDaysChange}
           templateKey={currentTemplateKey}
+        />
+
+        {/* Run Plan Settings */}
+        <RunPlanSettings
+          enabled={runPlanEnabled}
+          runDays={runDays}
+          hasSeenExplanation={hasSeenExplanation}
+          onEnabledChange={setRunPlanEnabled}
+          onRunDaysChange={setRunDays}
+          onExplanationSeen={markExplanationSeen}
         />
 
         {/* Body Stats Card */}
