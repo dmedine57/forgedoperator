@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, LogOut, User, Calendar, Dumbbell } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell } from 'lucide-react';
+import DebugLogoTrigger from '@/components/DebugLogoTrigger';
+import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -19,18 +22,22 @@ const SCHEDULE = [
 export default function Week() {
   const { user, profile, signOut } = useAuth();
   const today = new Date().getDay();
+  const [debugOpen, setDebugOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Debug Panel */}
+      <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
+
       {/* Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <DebugLogoTrigger onTrigger={() => setDebugOpen(true)}>
             <div className="relative">
               <Shield className="w-8 h-8 text-primary" />
               <Crosshair className="w-4 h-4 text-accent absolute -bottom-0.5 -right-0.5" />
             </div>
-            <div>
+            <div className="text-left">
               <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
                 FORGED OPERATOR
               </h1>
@@ -38,9 +45,9 @@ export default function Week() {
                 WEEKLY OPERATIONS
               </p>
             </div>
-          </div>
+          </DebugLogoTrigger>
           
-          <Button 
+          <Button
             variant="ghost" 
             size="icon"
             className="text-muted-foreground"

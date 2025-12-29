@@ -1,7 +1,11 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Crosshair, Check, Zap } from 'lucide-react';
+import DebugLogoTrigger from '@/components/DebugLogoTrigger';
+import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 
 const PLANS = [
   {
@@ -30,7 +34,30 @@ const PLANS = [
 ];
 
 export default function Paywall() {
-  const { signOut } = useAuth();
+  const { user, signOut, refreshProfile } = useAuth();
+  const [debugOpen, setDebugOpen] = useState(false);
+
+  // Ensure subscription_status row exists on load
+  useEffect(() => {
+    const ensureSubscriptionRow = async () => {
+      if (!supabase || !user) return;
+
+      const { data: existing } = await supabase
+        .from('subscription_status')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!existing) {
+        await supabase
+          .from('subscription_status')
+          .insert({ user_id: user.id, status: 'inactive' });
+        await refreshProfile();
+      }
+    };
+
+    ensureSubscriptionRow();
+  }, [user, refreshProfile]);
 
   const handleSelectPlan = (planId: string) => {
     // Placeholder - would integrate with Stripe
@@ -42,13 +69,16 @@ export default function Paywall() {
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
 
-      {/* Logo */}
-      <div className="flex items-center gap-3 mb-4 z-10">
+      {/* Debug Panel */}
+      <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
+
+      {/* Logo with debug trigger */}
+      <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mb-4 z-10">
         <div className="relative">
           <Shield className="w-10 h-10 text-primary" />
           <Crosshair className="w-5 h-5 text-accent absolute -bottom-1 -right-1" />
         </div>
-        <div>
+        <div className="text-left">
           <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
             UNLOCK ACCESS
           </h1>
@@ -56,7 +86,7 @@ export default function Paywall() {
             CHOOSE YOUR PLAN
           </p>
         </div>
-      </div>
+      </DebugLogoTrigger>
 
       <p className="text-sm font-mono text-muted-foreground mb-6 z-10 text-center max-w-md">
         Subscribe to access your personalized training programs and start your tactical fitness journey.
@@ -112,6 +142,15 @@ export default function Paywall() {
       >
         Sign out
       </Button>
+
+      {/* DEV-only debug button */}
+      <button
+        type="button"
+        onClick={() => setDebugOpen(true)}
+        className="mt-4 text-[10px] font-mono text-yellow-600/50 hover:text-yellow-600 z-10 underline"
+      >
+        [DEV] Open Debug Panel
+      </button>
     </div>
   );
 }
