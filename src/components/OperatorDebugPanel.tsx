@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase, configSource } from '@/lib/supabase';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertTriangle, X, Bug } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+interface OperatorDebugPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPanelProps) {
+  const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const handleSetSubscriptionActive = async () => {
+    setIsLoading('sub-active');
+    const { error } = await updateSubscriptionStatus('active');
+    setIsLoading(null);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Success', description: 'Subscription set to active' });
+    }
+  };
+
+  const handleSetSubscriptionInactive = async () => {
+    setIsLoading('sub-inactive');
+    const { error } = await updateSubscriptionStatus('inactive');
+    setIsLoading(null);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Success', description: 'Subscription set to inactive' });
+    }
+  };
+
+  const handleResetOnboarding = async () => {
+    setIsLoading('onboarding');
+    const { error } = await updateOnboardingComplete(false);
+    setIsLoading(null);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Success', description: 'Onboarding reset to false' });
+    }
+  };
+
+  const handleCreateWeekSchedule = async () => {
+    if (!supabase || !user) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Not authenticated' });
+      return;
+    }
+
+    setIsLoading('schedule');
+
+    // Check if schedule exists
+    const { data: existing } = await supabase
+      .from('week_schedules')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (existing) {
+      toast({ title: 'Info', description: 'Week schedule already exists' });
+      setIsLoading(null);
+      return;
+    }
+
+    // Create placeholder schedule
+    const today = new Date();
+    const weekStart = new Date(today.setDate(today.getDate() - today.getDay()));
+    
+    const { error } = await supabase
+      .from('week_schedules')
+      .insert({
+        user_id: user.id,
+        week_start: weekStart.toISOString().split('T')[0],
+        schedule_data: {
+          days: [
+            { day: 'Sunday', workout: null },
+            { day: 'Monday', workout: { type: 'strength', title: 'Upper Body Focus' } },
+            { day: 'Tuesday', workout: { type: 'cardio', title: 'HIIT Session' } },
+            { day: 'Wednesday', workout: null },
+            { day: 'Thursday', workout: { type: 'strength', title: 'Lower Body Focus' } },
+            { day: 'Friday', workout: { type: 'hybrid', title: 'Full Body Circuit' } },
+            { day: 'Saturday', workout: null },
+          ]
+        }
+      });
+
+    setIsLoading(null);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Success', description: 'Placeholder week schedule created' });
+    }
+  };
+
+  const handleRefresh = async () => {
+    setIsLoading('refresh');
+    await refreshProfile();
+    setIsLoading(null);
+    toast({ title: 'Refreshed', description: 'Profile data refreshed' });
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-sm overflow-auto p-4">
+      <Card className="max-w-lg mx-auto bg-yellow-950/90 border-yellow-600/50">
+        <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardTitle className="flex items-center gap-2 text-yellow-500 font-mono text-lg">
+            <Bug className="w-5 h-5" />
+            OPERATOR DEBUG PANEL
+          </CardTitle>
+          <Button variant="ghost" size="icon" onClick={onClose} className="text-yellow-500 hover:bg-yellow-900">
+            <X className="w-5 h-5" />
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Warning */}
+          <div className="flex items-center gap-2 text-yellow-500 text-xs font-mono bg-yellow-900/50 p-2 rounded">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>DEV ONLY - NOT FOR PRODUCTION</span>
+          </div>
+
+          {/* Status Display */}
+          <div className="space-y-2 font-mono text-sm">
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">Auth Status</span>
+              <span className={user ? 'text-green-500' : 'text-red-500'}>
+                {user ? 'AUTHENTICATED' : 'NOT AUTHENTICATED'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">User ID</span>
+              <span className="text-yellow-200 text-xs truncate max-w-[200px]">
+                {user?.id || 'N/A'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">onboarding_complete</span>
+              <span className={profile?.onboarding_complete ? 'text-green-500' : 'text-red-500'}>
+                {profile?.onboarding_complete?.toString() ?? 'NULL'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">Subscription Status</span>
+              <span className={subscription?.status === 'active' ? 'text-green-500' : 'text-red-500'}>
+                {subscription?.status?.toUpperCase() ?? 'NONE'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">Subscription Plan</span>
+              <span className="text-yellow-200">
+                {subscription?.plan?.toUpperCase() ?? 'N/A'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">Config Source</span>
+              <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-400' : 'text-red-500'}>
+                {configSource.toUpperCase()}
+              </span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-mono text-yellow-600 uppercase">Actions</p>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSetSubscriptionActive}
+                disabled={!user || isLoading === 'sub-active'}
+                className="text-xs font-mono border-green-600/50 text-green-500 hover:bg-green-950"
+              >
+                {isLoading === 'sub-active' ? 'SETTING...' : 'SET SUB ACTIVE'}
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSetSubscriptionInactive}
+                disabled={!user || isLoading === 'sub-inactive'}
+                className="text-xs font-mono border-red-600/50 text-red-500 hover:bg-red-950"
+              >
+                {isLoading === 'sub-inactive' ? 'SETTING...' : 'SET SUB INACTIVE'}
+              </Button>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleResetOnboarding}
+              disabled={!user || isLoading === 'onboarding'}
+              className="w-full text-xs font-mono border-orange-600/50 text-orange-500 hover:bg-orange-950"
+            >
+              {isLoading === 'onboarding' ? 'RESETTING...' : 'RESET ONBOARDING'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCreateWeekSchedule}
+              disabled={!user || isLoading === 'schedule'}
+              className="w-full text-xs font-mono border-blue-600/50 text-blue-500 hover:bg-blue-950"
+            >
+              {isLoading === 'schedule' ? 'CREATING...' : 'CREATE PLACEHOLDER WEEK SCHEDULE'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isLoading === 'refresh'}
+              className="w-full text-xs font-mono border-yellow-600/50 text-yellow-500 hover:bg-yellow-950"
+            >
+              {isLoading === 'refresh' ? 'REFRESHING...' : 'REFRESH PROFILE DATA'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

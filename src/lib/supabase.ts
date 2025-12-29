@@ -39,6 +39,9 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 
 export type AppRole = "admin" | "operator";
 
+export type SubscriptionPlan = "monthly" | "quarterly" | "yearly";
+export type SubscriptionStatus = "active" | "inactive" | "cancelled" | "past_due";
+
 export interface Profile {
   id: string;
   email: string | null;
@@ -53,6 +56,19 @@ export interface UserRole {
   id: string;
   user_id: string;
   role: AppRole;
+}
+
+export interface SubscriptionRecord {
+  id: string;
+  user_id: string;
+  status: SubscriptionStatus;
+  plan: SubscriptionPlan | null;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface OperatorProfile {
@@ -77,6 +93,15 @@ export interface Mission {
   created_by: string | null;
   start_date: string | null;
   end_date: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WeekSchedule {
+  id: string;
+  user_id: string;
+  week_start: string;
+  schedule_data: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 }

@@ -1,0 +1,117 @@
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Shield, Crosshair, Check, Zap } from 'lucide-react';
+
+const PLANS = [
+  {
+    id: 'monthly',
+    name: 'Monthly',
+    price: '$7',
+    period: '/month',
+    features: ['Full workout access', 'Weekly schedules', 'Progress tracking'],
+  },
+  {
+    id: 'quarterly',
+    name: '3 Months',
+    price: '$15',
+    period: '/3 months',
+    badge: 'SAVE 28%',
+    features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support'],
+  },
+  {
+    id: 'yearly',
+    name: 'Annual',
+    price: '$74',
+    period: '/year',
+    badge: 'BEST VALUE',
+    features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support', 'Exclusive content'],
+  },
+];
+
+export default function Paywall() {
+  const { signOut } = useAuth();
+
+  const handleSelectPlan = (planId: string) => {
+    // Placeholder - would integrate with Stripe
+    console.log('Selected plan:', planId);
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      {/* Background grid effect */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
+
+      {/* Logo */}
+      <div className="flex items-center gap-3 mb-4 z-10">
+        <div className="relative">
+          <Shield className="w-10 h-10 text-primary" />
+          <Crosshair className="w-5 h-5 text-accent absolute -bottom-1 -right-1" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
+            UNLOCK ACCESS
+          </h1>
+          <p className="text-xs font-mono text-muted-foreground tracking-[0.2em]">
+            CHOOSE YOUR PLAN
+          </p>
+        </div>
+      </div>
+
+      <p className="text-sm font-mono text-muted-foreground mb-6 z-10 text-center max-w-md">
+        Subscribe to access your personalized training programs and start your tactical fitness journey.
+      </p>
+
+      {/* Plans */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl z-10 mb-6">
+        {PLANS.map((plan) => (
+          <Card
+            key={plan.id}
+            className={`bg-card/80 backdrop-blur-sm border-border/50 relative ${
+              plan.badge === 'BEST VALUE' ? 'border-primary/50 ring-1 ring-primary/30' : ''
+            }`}
+          >
+            {plan.badge && (
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-3 py-0.5 rounded font-mono text-xs">
+                {plan.badge}
+              </div>
+            )}
+            <CardHeader className="text-center pb-2">
+              <CardTitle className="font-mono text-lg">{plan.name.toUpperCase()}</CardTitle>
+              <CardDescription className="font-mono">
+                <span className="text-2xl font-bold text-foreground">{plan.price}</span>
+                <span className="text-muted-foreground">{plan.period}</span>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ul className="space-y-2">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2 text-sm font-mono text-muted-foreground">
+                    <Check className="w-4 h-4 text-primary shrink-0" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                onClick={() => handleSelectPlan(plan.id)}
+                className="w-full font-mono"
+                variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
+              >
+                <Zap className="w-4 h-4 mr-2" />
+                SELECT
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Button 
+        variant="ghost" 
+        onClick={signOut}
+        className="text-xs font-mono text-muted-foreground z-10"
+      >
+        Sign out
+      </Button>
+    </div>
+  );
+}
