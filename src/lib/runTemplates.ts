@@ -4,8 +4,8 @@
  * Supports multiple plan types with week-specific prescriptions
  */
 
-export type RunSessionType = 'easy_run' | 'intervals' | 'long_run' | 'assessment_3mi';
-export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1';
+export type RunSessionType = 'easy_run' | 'intervals' | 'long_run' | 'assessment_3mi' | 'assessment_1mi' | 'tt_5k';
+export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1' | 'run_5k_v1';
 
 export interface RunTemplate {
   type: RunSessionType;
@@ -28,6 +28,8 @@ export interface RunPlanWeek {
   intervals: RunPlanPrescription;
   long_run: RunPlanPrescription;
   hasAssessment?: boolean;
+  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k';
+  assessmentRequired?: boolean;
 }
 
 export interface RunPlan {
@@ -92,6 +94,22 @@ export const RUN_TEMPLATES: Record<RunSessionType, RunTemplate> = {
     instruction: 'Run 3 miles as fast as possible. Record your time. This is your benchmark.',
     isAssessment: true,
   },
+  assessment_1mi: {
+    type: 'assessment_1mi',
+    title: '1-Mile Assessment',
+    duration: '1 mile (timed)',
+    rpe: 'MAX EFFORT',
+    instruction: 'Run 1 mile as fast as possible. Record your time. Use this to gauge your current speed.',
+    isAssessment: true,
+  },
+  tt_5k: {
+    type: 'tt_5k',
+    title: '5K Time Trial',
+    duration: '5K / 3.1 miles (timed)',
+    rpe: 'MAX EFFORT',
+    instruction: 'Run 5K (3.1 miles) as fast as possible. This is your culminating test. Leave nothing behind.',
+    isAssessment: true,
+  },
 };
 
 // Running Base plan - uses progression-based prescriptions
@@ -132,7 +150,73 @@ export const RUN_TAC_3MI_PLAN: RunPlan = {
       easy_run: { duration: '20–25 min', rpe: 'RPE 4' },
       intervals: { duration: '18 min', structure: '6×30s hard / 90s easy', rpe: 'RPE 7–8' },
       long_run: { duration: '35–40 min', rpe: 'RPE 5' },
-      hasAssessment: true, // Flag for assessment availability
+      hasAssessment: true,
+      assessmentType: 'assessment_3mi',
+      assessmentRequired: true,
+    },
+  ],
+};
+
+// 5K Plan v1 - 8-week progressive build to 5K time trial
+export const RUN_5K_PLAN: RunPlan = {
+  key: 'run_5k_v1',
+  name: '5K Plan (8 weeks)',
+  description: '8-week progressive build to 5K time trial',
+  hasAssessment: true,
+  weeks: [
+    // Week 1
+    {
+      easy_run: { duration: '25 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '20 min', structure: '8×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '40 min', rpe: 'RPE 5–6' },
+    },
+    // Week 2
+    {
+      easy_run: { duration: '30 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '22 min', structure: '10×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '45 min', rpe: 'RPE 5–6' },
+    },
+    // Week 3
+    {
+      easy_run: { duration: '30–35 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '24 min', structure: '6×60s hard / 120s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '50 min', rpe: 'RPE 5–6' },
+    },
+    // Week 4 (Optional 1-Mile Assessment)
+    {
+      easy_run: { duration: '25 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '20 min', structure: '8×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '40 min', rpe: 'RPE 5–6' },
+      hasAssessment: true,
+      assessmentType: 'assessment_1mi',
+      assessmentRequired: false, // Optional
+    },
+    // Week 5
+    {
+      easy_run: { duration: '35 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '25 min', structure: '5×2:00 hard / 2:00 easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '55 min', rpe: 'RPE 5–6' },
+    },
+    // Week 6
+    {
+      easy_run: { duration: '35–40 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '28 min', structure: '6×2:00 hard / 2:00 easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '60 min', rpe: 'RPE 5–6' },
+    },
+    // Week 7
+    {
+      easy_run: { duration: '30–35 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '24 min', structure: '8×60s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '50 min', rpe: 'RPE 5–6' },
+    },
+    // Week 8 (Required 5K Time Trial)
+    {
+      easy_run: { duration: '20–25 min', rpe: 'RPE 4' },
+      intervals: { duration: '18 min', structure: '6×30s hard / 90s easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '35–40 min', rpe: 'RPE 5' },
+      hasAssessment: true,
+      assessmentType: 'tt_5k',
+      assessmentRequired: true,
     },
   ],
 };
@@ -140,7 +224,35 @@ export const RUN_TAC_3MI_PLAN: RunPlan = {
 export const RUN_PLANS: Record<RunPlanKey, RunPlan> = {
   run_base_3: RUN_BASE_PLAN,
   run_tac_3mi_v1: RUN_TAC_3MI_PLAN,
+  run_5k_v1: RUN_5K_PLAN,
 };
+
+/**
+ * Get assessment info for current week
+ */
+export function getAssessmentInfo(planKey: RunPlanKey, weekNumber: number): {
+  hasAssessment: boolean;
+  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k';
+  isRequired: boolean;
+} {
+  const plan = RUN_PLANS[planKey];
+  if (!plan || plan.weeks.length === 0 || !plan.hasAssessment) {
+    return { hasAssessment: false, isRequired: false };
+  }
+  
+  const weekIndex = (weekNumber - 1) % plan.weeks.length;
+  const week = plan.weeks[weekIndex];
+  
+  if (!week?.hasAssessment) {
+    return { hasAssessment: false, isRequired: false };
+  }
+  
+  return {
+    hasAssessment: true,
+    assessmentType: week.assessmentType,
+    isRequired: week.assessmentRequired ?? false,
+  };
+}
 
 /**
  * Check if current week has assessment available
@@ -182,7 +294,9 @@ export const DEFAULT_RUN_PROGRESS: Record<RunSessionType, { duration_min: number
   easy_run: { duration_min: 20 },
   intervals: { duration_min: 20, reps: 6 },
   long_run: { duration_min: 30 },
-  assessment_3mi: { duration_min: 25 }, // ~25 min is a reasonable 3-mile time
+  assessment_3mi: { duration_min: 25 },
+  assessment_1mi: { duration_min: 8 },
+  tt_5k: { duration_min: 30 },
 };
 
 // Progression caps
@@ -190,7 +304,9 @@ export const PROGRESSION_CAPS: Record<RunSessionType, { max_duration: number; ma
   easy_run: { max_duration: 45 },
   intervals: { max_duration: 30, max_reps: 12 },
   long_run: { max_duration: 75 },
-  assessment_3mi: { max_duration: 60 }, // No real cap for assessment
+  assessment_3mi: { max_duration: 60 },
+  assessment_1mi: { max_duration: 20 },
+  tt_5k: { max_duration: 60 },
 };
 
 /**

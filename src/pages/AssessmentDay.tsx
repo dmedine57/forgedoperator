@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
-import { RUN_TEMPLATES } from '@/lib/runTemplates';
+import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -15,9 +15,20 @@ import {
   Check, 
   Clock, 
   Trophy,
-  MapPin,
-  Target
+  MapPin
 } from 'lucide-react';
+
+// Assessment type configs
+const ASSESSMENT_CONFIGS: Record<string, { 
+  sessionType: RunSessionType; 
+  distance: number; 
+  minTime: number; 
+  maxTime: number;
+}> = {
+  assessment_3mi: { sessionType: 'assessment_3mi', distance: 3.0, minTime: 300, maxTime: 3600 },
+  assessment_1mi: { sessionType: 'assessment_1mi', distance: 1.0, minTime: 180, maxTime: 900 },
+  tt_5k: { sessionType: 'tt_5k', distance: 3.1, minTime: 600, maxTime: 3600 },
+};
 
 /**
  * Parse mm:ss time format to seconds
@@ -44,18 +55,20 @@ function formatSecondsToTime(totalSeconds: number): string {
 
 export default function AssessmentDay() {
   const navigate = useNavigate();
+  const { assessmentType } = useParams<{ assessmentType: string }>();
   const { toast } = useToast();
   const { trainingBlock } = useTrainingData();
   const { 
     logRunSession, 
     getRunLogForToday,
-    checkAssessmentWeek,
-    planKey,
+    getAssessmentInfoForWeek,
     runPlanEnabled
   } = useRunningData();
 
-  const template = RUN_TEMPLATES['assessment_3mi'];
-  const existingLog = getRunLogForToday('assessment_3mi');
+  // Get config for this assessment type
+  const config = assessmentType ? ASSESSMENT_CONFIGS[assessmentType] : null;
+  const template = config ? RUN_TEMPLATES[config.sessionType] : null;
+  const existingLog = config ? getRunLogForToday(config.sessionType) : null;
   
   // Calculate current week
   const getCurrentWeekNumber = () => {
@@ -67,7 +80,9 @@ export default function AssessmentDay() {
   };
   
   const currentWeek = getCurrentWeekNumber();
-  const isValidAssessmentWeek = checkAssessmentWeek(currentWeek);
+  const assessmentInfo = getAssessmentInfoForWeek(currentWeek);
+  const isValidAssessment = assessmentInfo.hasAssessment && 
+    assessmentInfo.assessmentType === assessmentType;
 
   // Form state
   const [missionStarted, setMissionStarted] = useState(false);
@@ -87,17 +102,17 @@ export default function AssessmentDay() {
     const seconds = parseTimeToSeconds(value);
     if (seconds === null) {
       setTimeError('Use format mm:ss (e.g., 24:30)');
-    } else if (seconds < 300) { // Less than 5 minutes is unrealistic
+    } else if (config && seconds < config.minTime) {
       setTimeError('Time seems too fast');
-    } else if (seconds > 3600) { // More than 60 minutes
+    } else if (config && seconds > config.maxTime) {
       setTimeError('Time seems too slow');
     } else {
       setTimeError('');
     }
   };
 
-  // If not assessment week or run plan disabled, show message
-  if (!runPlanEnabled || !isValidAssessmentWeek) {
+  // If not valid assessment or run plan disabled, show message
+  if (!runPlanEnabled || !isValidAssessment || !config || !template) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
         <Card className="max-w-md w-full">
@@ -109,7 +124,7 @@ export default function AssessmentDay() {
                 <CardDescription>
                   {!runPlanEnabled 
                     ? 'Enable Run Plan in your profile to access assessments.'
-                    : 'The 3-Mile Assessment is only available during Week 4 of the Tactical 3-Mile plan.'}
+                    : 'This assessment is not available for the current week or plan.'}
                 </CardDescription>
               </div>
             </div>
@@ -142,9 +157,9 @@ export default function AssessmentDay() {
     const durationMin = Math.round(seconds / 60);
     
     const result = await logRunSession(
-      'assessment_3mi',
+      config.sessionType,
       durationMin,
-      3.0, // Always 3 miles
+      config.distance,
       undefined, // No RPE for max effort
       notes || undefined,
       seconds // Store exact time in seconds
@@ -155,7 +170,7 @@ export default function AssessmentDay() {
     if (result.success) {
       toast({
         title: 'Assessment Complete!',
-        description: `3-Mile time: ${formatSecondsToTime(seconds)} logged.`,
+        description: `${template.title} time: ${formatSecondsToTime(seconds)} logged.`,
       });
       navigate('/week');
     } else {
@@ -165,6 +180,23 @@ export default function AssessmentDay() {
         description: result.error || 'Failed to log assessment.',
       });
     }
+  };
+
+  // Color scheme based on required vs optional
+  const colorScheme = assessmentInfo.isRequired ? {
+    bg: 'bg-amber-950/40',
+    border: 'border-amber-600/50',
+    text: 'text-amber-500',
+    subtext: 'text-amber-400/80',
+    iconBg: 'bg-amber-500/20',
+    btn: 'bg-amber-600 hover:bg-amber-700',
+  } : {
+    bg: 'bg-blue-950/40',
+    border: 'border-blue-600/50',
+    text: 'text-blue-400',
+    subtext: 'text-blue-300/80',
+    iconBg: 'bg-blue-500/20',
+    btn: 'bg-blue-600 hover:bg-blue-700',
   };
 
   // Already completed today
@@ -177,7 +209,7 @@ export default function AssessmentDay() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div className="flex-1">
-              <h1 className="text-lg font-mono font-bold">3-MILE ASSESSMENT</h1>
+              <h1 className="text-lg font-mono font-bold">{template.title.toUpperCase()}</h1>
               <p className="text-xs font-mono text-muted-foreground">WEEK {currentWeek}</p>
             </div>
           </div>
@@ -193,7 +225,7 @@ export default function AssessmentDay() {
                 <div>
                   <CardTitle className="font-mono text-green-500">ASSESSMENT COMPLETE</CardTitle>
                   <CardDescription className="font-mono text-green-400/80">
-                    3-Mile Assessment logged today
+                    {template.title} logged today
                   </CardDescription>
                 </div>
               </div>
@@ -207,7 +239,7 @@ export default function AssessmentDay() {
               )}
               <div className="flex items-center gap-2 text-sm font-mono">
                 <MapPin className="w-4 h-4 text-muted-foreground" />
-                <span>3.0 miles</span>
+                <span>{config.distance} miles</span>
               </div>
               {existingLog.notes && (
                 <p className="text-sm text-muted-foreground italic">{existingLog.notes}</p>
@@ -237,24 +269,26 @@ export default function AssessmentDay() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
-            <h1 className="text-lg font-mono font-bold">3-MILE ASSESSMENT</h1>
-            <p className="text-xs font-mono text-muted-foreground">WEEK {currentWeek} • TACTICAL 3-MILE</p>
+            <h1 className="text-lg font-mono font-bold">{template.title.toUpperCase()}</h1>
+            <p className="text-xs font-mono text-muted-foreground">
+              WEEK {currentWeek} • {assessmentInfo.isRequired ? 'REQUIRED' : 'OPTIONAL'}
+            </p>
           </div>
-          <Trophy className="w-6 h-6 text-amber-500" />
+          <Trophy className={`w-6 h-6 ${colorScheme.text}`} />
         </div>
       </header>
 
       <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
         {/* Mission Briefing */}
-        <Card className="bg-amber-950/30 border-amber-600/50">
+        <Card className={`${colorScheme.bg} ${colorScheme.border}`}>
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded bg-amber-500/20 flex items-center justify-center">
-                <Trophy className="w-6 h-6 text-amber-500" />
+              <div className={`w-12 h-12 rounded ${colorScheme.iconBg} flex items-center justify-center`}>
+                <Trophy className={`w-6 h-6 ${colorScheme.text}`} />
               </div>
               <div>
-                <CardTitle className="font-mono text-amber-400">{template.title.toUpperCase()}</CardTitle>
-                <CardDescription className="font-mono text-xs text-amber-300/80">
+                <CardTitle className={`font-mono ${colorScheme.text}`}>{template.title.toUpperCase()}</CardTitle>
+                <CardDescription className={`font-mono text-xs ${colorScheme.subtext}`}>
                   {template.duration} • {template.rpe}
                 </CardDescription>
               </div>
@@ -265,10 +299,10 @@ export default function AssessmentDay() {
               <p className="text-sm font-mono text-foreground/90">{template.instruction}</p>
             </div>
             
-            <div className="bg-amber-500/10 rounded p-3 border border-amber-500/20">
-              <p className="text-xs font-mono text-amber-400 mb-1">MISSION OBJECTIVE</p>
+            <div className={`${colorScheme.iconBg} rounded p-3 border ${colorScheme.border}`}>
+              <p className={`text-xs font-mono ${colorScheme.text} mb-1`}>MISSION OBJECTIVE</p>
               <p className="text-sm font-mono text-foreground/80">
-                Complete 3 miles as fast as possible. Record your exact finish time.
+                Complete {config.distance} {config.distance === 1 ? 'mile' : 'miles'} as fast as possible. Record your exact finish time.
               </p>
             </div>
           </CardContent>
@@ -277,7 +311,7 @@ export default function AssessmentDay() {
         {/* Mission Controls */}
         {!missionStarted ? (
           <Button 
-            className="w-full font-mono py-6 text-lg bg-amber-600 hover:bg-amber-700"
+            className={`w-full font-mono py-6 text-lg ${colorScheme.btn}`}
             onClick={() => setMissionStarted(true)}
           >
             <Play className="w-5 h-5 mr-2" />
@@ -288,7 +322,7 @@ export default function AssessmentDay() {
             <CardHeader>
               <CardTitle className="font-mono text-sm">MISSION DEBRIEF</CardTitle>
               <CardDescription className="font-mono text-xs">
-                Record your 3-mile time
+                Record your {template.title.toLowerCase()} time
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -317,7 +351,7 @@ export default function AssessmentDay() {
                   DISTANCE
                 </Label>
                 <div className="bg-muted/50 rounded p-3 font-mono text-sm">
-                  3.0 miles (fixed)
+                  {config.distance} {config.distance === 1 ? 'mile' : 'miles'} (fixed)
                 </div>
               </div>
 
@@ -333,7 +367,7 @@ export default function AssessmentDay() {
               </div>
 
               <Button 
-                className="w-full font-mono py-6 bg-amber-600 hover:bg-amber-700"
+                className={`w-full font-mono py-6 ${colorScheme.btn}`}
                 onClick={handleComplete}
                 disabled={isLogging || !!timeError || !timeInput}
               >
