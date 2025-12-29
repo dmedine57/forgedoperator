@@ -105,3 +105,46 @@ export interface WeekSchedule {
   created_at: string;
   updated_at: string;
 }
+
+// Phase 2: Training types
+export interface TrainingBlock {
+  id: string;
+  user_id: string;
+  modality: string;
+  title: string | null;
+  start_date: string | null;
+  weeks: number;
+  created_at: string;
+}
+
+export interface Workout {
+  id: string;
+  block_id: string;
+  user_id: string;
+  day_index: number;
+  title: string | null;
+  created_at: string;
+}
+
+export interface WorkoutItem {
+  id: string;
+  workout_id: string;
+  user_id: string;
+  order_index: number;
+  item_type: string;
+  name: string | null;
+  sets: number | null;
+  reps: string | null;
+  intensity: string | null;
+  rest_seconds: number | null;
+  notes: string | null;
+}
+
+export interface WorkoutLog {
+  id: string;
+  workout_id: string;
+  user_id: string;
+  completed_at: string;
+  rpe: number | null;
+  notes: string | null;
+}

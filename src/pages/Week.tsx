@@ -1,28 +1,25 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useTrainingData } from '@/hooks/useTrainingData';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// Placeholder schedule data
-const SCHEDULE = [
-  { day: 'Sun', workout: null },
-  { day: 'Mon', workout: { type: 'strength', title: 'Upper Body' } },
-  { day: 'Tue', workout: { type: 'cardio', title: 'HIIT' } },
-  { day: 'Wed', workout: null },
-  { day: 'Thu', workout: { type: 'strength', title: 'Lower Body' } },
-  { day: 'Fri', workout: { type: 'hybrid', title: 'Full Body' } },
-  { day: 'Sat', workout: null },
-];
-
 export default function Week() {
-  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const { workouts, trainingBlock, loading } = useTrainingData();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
+
+  const getWorkoutForDay = (dayIndex: number) => {
+    return workouts.find(w => w.day_index === dayIndex);
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -42,7 +39,7 @@ export default function Week() {
                 FORGED OPERATOR
               </h1>
               <p className="text-[10px] font-mono text-muted-foreground tracking-[0.2em]">
-                WEEKLY OPERATIONS
+                {trainingBlock?.title?.toUpperCase() || 'WEEKLY OPERATIONS'}
               </p>
             </div>
           </DebugLogoTrigger>
@@ -63,6 +60,9 @@ export default function Week() {
         <div className="flex items-center gap-2 mb-6">
           <Calendar className="w-5 h-5 text-primary" />
           <h2 className="text-xl font-mono font-bold">THIS WEEK</h2>
+          {loading && (
+            <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
+          )}
         </div>
 
         {/* Days Grid */}
@@ -83,43 +83,54 @@ export default function Week() {
 
         {/* Workout Cards */}
         <div className="space-y-3">
-          {SCHEDULE.map((item, index) => (
-            <Card
-              key={item.day}
-              className={`bg-card/50 border-border/50 transition-all ${
-                index === today ? 'ring-1 ring-primary/50' : ''
-              } ${!item.workout ? 'opacity-50' : ''}`}
-            >
-              <CardHeader className="py-3 px-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
-                        index === today
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {item.day}
-                    </span>
-                    <div>
-                      <CardTitle className="font-mono text-sm">
-                        {item.workout ? item.workout.title.toUpperCase() : 'REST DAY'}
-                      </CardTitle>
-                      <CardDescription className="font-mono text-xs">
-                        {item.workout
-                          ? item.workout.type.toUpperCase()
-                          : 'Recovery & mobility'}
-                      </CardDescription>
+          {DAYS.map((day, index) => {
+            const workout = getWorkoutForDay(index);
+            const isToday = index === today;
+            
+            return (
+              <Card
+                key={day}
+                className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
+                  isToday ? 'ring-1 ring-primary/50' : ''
+                } ${!workout ? 'opacity-50' : ''}`}
+                onClick={() => navigate(`/workout/${index}`)}
+              >
+                <CardHeader className="py-3 px-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
+                          isToday
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {day}
+                      </span>
+                      <div>
+                        <CardTitle className="font-mono text-sm">
+                          {workout ? workout.title?.toUpperCase() : 'REST DAY'}
+                        </CardTitle>
+                        <CardDescription className="font-mono text-xs">
+                          {workout
+                            ? `${workout.items?.length || 0} exercises`
+                            : 'Recovery / Optional'}
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {workout ? (
+                        <Dumbbell className="w-5 h-5 text-primary" />
+                      ) : (
+                        <Clock className="w-5 h-5 text-muted-foreground" />
+                      )}
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </div>
                   </div>
-                  {item.workout && (
-                    <Dumbbell className="w-5 h-5 text-primary" />
-                  )}
-                </div>
-              </CardHeader>
-            </Card>
-          ))}
+                </CardHeader>
+              </Card>
+            );
+          })}
         </div>
       </main>
 

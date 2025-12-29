@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useTrainingData } from '@/hooks/useTrainingData';
 import { supabase, configSource } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, X, Bug } from 'lucide-react';
+import { AlertTriangle, X, Bug, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface OperatorDebugPanelProps {
@@ -15,6 +16,7 @@ interface OperatorDebugPanelProps {
 export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPanelProps) {
   const navigate = useNavigate();
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
+  const { resetTrainingData, refetch: refetchTraining } = useTrainingData();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
 
@@ -224,6 +226,26 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
               className="w-full text-xs font-mono border-blue-600/50 text-blue-500 hover:bg-blue-950"
             >
               {isLoading === 'schedule' ? 'CREATING...' : 'CREATE PLACEHOLDER WEEK SCHEDULE'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                setIsLoading('reset-training');
+                const { error } = await resetTrainingData();
+                if (error) {
+                  toast({ variant: 'destructive', title: 'Error', description: error.message });
+                } else {
+                  toast({ title: 'Success', description: 'Training data reset. Refresh the page to re-create.' });
+                }
+                setIsLoading(null);
+              }}
+              disabled={!user || isLoading === 'reset-training'}
+              className="w-full text-xs font-mono border-red-600/50 text-red-500 hover:bg-red-950"
+            >
+              <Trash2 className="w-3 h-3 mr-1" />
+              {isLoading === 'reset-training' ? 'RESETTING...' : 'RESET TRAINING DATA'}
             </Button>
 
             <Button
