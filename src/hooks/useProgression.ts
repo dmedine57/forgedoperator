@@ -2,12 +2,17 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase, ExerciseProgress } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 
-// Determine if exercise is upper or lower body for weight increment
-const LOWER_BODY_KEYWORDS = ['squat', 'deadlift', 'lunge', 'leg', 'hip', 'calf', 'hamstring', 'thrust'];
+// Determine if exercise is upper or lower body for percent increment
+const LOWER_BODY_KEYWORDS = ['squat', 'deadlift', 'rdl', 'leg press', 'lunge', 'split squat', 'hip thrust', 'hamstring', 'calf'];
 
 function isLowerBodyExercise(name: string): boolean {
   const lower = name.toLowerCase();
   return LOWER_BODY_KEYWORDS.some(keyword => lower.includes(keyword));
+}
+
+// Round UP to the next 5 lb increment
+function roundToNext5(weight: number): number {
+  return Math.ceil(weight / 5) * 5;
 }
 
 // Parse rep range like "6-8" into {low, high}
@@ -119,28 +124,31 @@ export function useProgression() {
 
       if (repRange && perf.reps !== null) {
         const isLower = isLowerBodyExercise(perf.exerciseName);
-        const increment = isLower ? 10 : 5;
+        const percentIncrease = isLower ? 0.05 : 0.025; // Lower: +5%, Upper: +2.5%
 
         // Success: hit top of range with RPE <= 8 (or no RPE recorded)
         if (perf.reps >= repRange.high && (perf.rpe === null || perf.rpe <= 8)) {
           streak += 1;
           if (streak >= 2) {
-            suggestedWeight = (perf.weight || suggestedWeight) + increment;
+            const currentWeight = perf.weight || suggestedWeight;
+            const newWeight = currentWeight * (1 + percentIncrease);
+            suggestedWeight = roundToNext5(newWeight);
             streak = 0;
             outcome = 'increase';
           } else {
             outcome = 'hold';
           }
         }
-        // Hold: hit minimum but RPE >= 9
+        // Partial: hit minimum but RPE >= 9 - hold weight
         else if (perf.reps >= repRange.low && perf.rpe !== null && perf.rpe >= 9) {
           streak = 0;
           outcome = 'hold';
         }
-        // Decrease: didn't hit minimum reps
+        // Fail: didn't hit minimum reps - decrease by 5%
         else if (perf.reps < repRange.low) {
           const currentWeight = perf.weight || suggestedWeight;
-          suggestedWeight = Math.round(currentWeight * 0.95);
+          const newWeight = currentWeight * 0.95;
+          suggestedWeight = roundToNext5(newWeight);
           streak = 0;
           outcome = 'decrease';
         }
