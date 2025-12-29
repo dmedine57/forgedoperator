@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { TemplateKey, getWorkoutLabels, getRequiredDays } from '@/lib/programTemplates';
 
 const DAYS = [
   { index: 0, short: 'Sun', full: 'Sunday' },
@@ -14,17 +15,23 @@ const DAYS = [
   { index: 6, short: 'Sat', full: 'Saturday' },
 ];
 
-// Workout mapping for 4-day Upper/Lower split
-const WORKOUT_LABELS = ['Lower A', 'Upper A', 'Lower B', 'Upper B'];
-
 interface TrainingDayPickerProps {
   selectedDays: number[];
   onDaysChange: (days: number[]) => void;
+  templateKey: TemplateKey;
   disabled?: boolean;
 }
 
-export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled }: TrainingDayPickerProps) {
+export default function TrainingDayPicker({ 
+  selectedDays, 
+  onDaysChange, 
+  templateKey,
+  disabled 
+}: TrainingDayPickerProps) {
   const [localDays, setLocalDays] = useState<number[]>(selectedDays);
+  
+  const requiredDays = getRequiredDays(templateKey);
+  const workoutLabels = getWorkoutLabels(templateKey);
 
   useEffect(() => {
     setLocalDays(selectedDays);
@@ -38,8 +45,8 @@ export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled
       // Remove day
       newDays = localDays.filter(d => d !== dayIndex);
     } else {
-      // Add day (if we have less than 4)
-      if (localDays.length >= 4) {
+      // Add day (if we have less than required)
+      if (localDays.length >= requiredDays) {
         // Replace the first selected day with new one
         newDays = [...localDays.slice(1), dayIndex];
       } else {
@@ -53,13 +60,13 @@ export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled
   };
 
   const handleSave = () => {
-    if (localDays.length === 4) {
+    if (localDays.length === requiredDays) {
       onDaysChange(localDays);
     }
   };
 
   const hasChanges = JSON.stringify(localDays.sort()) !== JSON.stringify([...selectedDays].sort());
-  const isValid = localDays.length === 4;
+  const isValid = localDays.length === requiredDays;
 
   return (
     <Card className="bg-card/50 border-border/50">
@@ -69,7 +76,7 @@ export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled
           <CardTitle className="font-mono text-sm">TRAINING DAYS</CardTitle>
         </div>
         <CardDescription className="text-xs font-mono">
-          Select exactly 4 days for your Upper/Lower split
+          Select exactly {requiredDays} days for your program
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -106,15 +113,18 @@ export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled
         {/* Workout mapping preview */}
         {localDays.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-mono text-muted-foreground">WORKOUT MAPPING:</p>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="text-xs font-mono text-muted-foreground">MISSION MAPPING:</p>
+            <div className={cn(
+              "grid gap-2",
+              requiredDays === 3 ? "grid-cols-3" : "grid-cols-2"
+            )}>
               {localDays.map((dayIndex, i) => (
                 <div
                   key={i}
                   className="flex items-center justify-between bg-muted/30 rounded px-2 py-1 text-xs font-mono"
                 >
                   <span className="text-muted-foreground">{DAYS[dayIndex].short}</span>
-                  <span className="text-primary">{WORKOUT_LABELS[i] || '—'}</span>
+                  <span className="text-primary">{workoutLabels[i] || '—'}</span>
                 </div>
               ))}
             </div>
@@ -127,7 +137,7 @@ export default function TrainingDayPicker({ selectedDays, onDaysChange, disabled
             "text-xs font-mono",
             isValid ? "text-green-500" : "text-amber-500"
           )}>
-            {localDays.length}/4 DAYS SELECTED
+            {localDays.length}/{requiredDays} DAYS SELECTED
           </span>
           {hasChanges && isValid && (
             <Button
