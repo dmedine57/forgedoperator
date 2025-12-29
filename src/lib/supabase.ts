@@ -1,16 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? "";
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL ?? "").trim();
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
 
-console.log("SUPABASE ENV CHECK", {
-  urlPresent: Boolean(import.meta.env.VITE_SUPABASE_URL),
-  keyPresent: Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY),
-});
+// Avoid crashing the app if env vars are missing/malformed
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+    (supabaseUrl.startsWith("http://") || supabaseUrl.startsWith("https://")) &&
+    supabaseAnonKey
+);
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-
-export const supabase = isSupabaseConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
+export const supabase = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
 
 export type AppRole = "admin" | "operator";
 
