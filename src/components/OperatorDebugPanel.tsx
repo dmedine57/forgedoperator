@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useProgression } from '@/hooks/useProgression';
+import { useMissionDebriefs } from '@/hooks/useMissionDebriefs';
 import { supabase, configSource } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, X, Bug, Trash2, TrendingUp } from 'lucide-react';
+import { AlertTriangle, X, Bug, Trash2, TrendingUp, Activity } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface OperatorDebugPanelProps {
@@ -19,6 +20,7 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
   const { user, profile, subscription, updateOnboardingComplete, updateSubscriptionStatus, refreshProfile } = useAuth();
   const { resetTrainingData, refetch: refetchTraining } = useTrainingData();
   const { resetProgressionData } = useProgression();
+  const { resetMissionHistory } = useMissionDebriefs();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState<string | null>(null);
 
@@ -268,6 +270,26 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
             >
               <TrendingUp className="w-3 h-3 mr-1" />
               {isLoading === 'reset-progression' ? 'RESETTING...' : 'RESET PROGRESSION DATA'}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                setIsLoading('reset-mission-history');
+                const { error } = await resetMissionHistory();
+                if (error) {
+                  toast({ variant: 'destructive', title: 'Error', description: error.message });
+                } else {
+                  toast({ title: 'Success', description: 'Mission history reset.' });
+                }
+                setIsLoading(null);
+              }}
+              disabled={!user || isLoading === 'reset-mission-history'}
+              className="w-full text-xs font-mono border-purple-600/50 text-purple-500 hover:bg-purple-950"
+            >
+              <Activity className="w-3 h-3 mr-1" />
+              {isLoading === 'reset-mission-history' ? 'RESETTING...' : 'RESET MISSION HISTORY'}
             </Button>
 
             <Button

@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData, WorkoutWithItems } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
+import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
+import { MissionDebrief } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ExerciseHistoryModal from '@/components/ExerciseHistoryModal';
+import MissionHistoryDrawer from '@/components/MissionHistoryDrawer';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -19,7 +22,8 @@ import {
   Target,
   TrendingUp,
   History,
-  Flame
+  Flame,
+  Activity
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -36,6 +40,7 @@ export default function WorkoutDay() {
   const { toast } = useToast();
   const { workouts, loading, logWorkoutCompletion } = useTrainingData();
   const { getSuggestedWeight, getLastExecution, getExerciseHistory, processProgression, loading: progressLoading } = useProgression();
+  const { calculateMetrics, createDebrief, updateDebriefNotes } = useMissionDebriefs();
   
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -43,11 +48,15 @@ export default function WorkoutDay() {
   const [exerciseInputs, setExerciseInputs] = useState<Record<string, ExerciseInputs>>({});
   const [sessionRpe, setSessionRpe] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
+  const [debriefNotes, setDebriefNotes] = useState('');
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [progressionResults, setProgressionResults] = useState<Array<{exerciseName: string; outcome: string}>>([]);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string>('');
+  const [missionHistoryOpen, setMissionHistoryOpen] = useState(false);
+  const [currentDebrief, setCurrentDebrief] = useState<MissionDebrief | null>(null);
+  const [debriefMetrics, setDebriefMetrics] = useState<DebriefMetrics | null>(null);
 
   const openHistory = useCallback((exerciseName: string) => {
     setSelectedExercise(exerciseName);
@@ -142,9 +151,27 @@ export default function WorkoutDay() {
     // Process progression
     const results = await processProgression(logData.id, performances);
     setProgressionResults(results.map(r => ({ exerciseName: r.exerciseName, outcome: r.outcome })));
+
+    // Calculate and save mission debrief metrics
+    const perfData = performances.map(p => ({ weight: p.weight, reps: p.reps, rpe: p.rpe }));
+    const metrics = calculateMetrics(perfData);
+    setDebriefMetrics(metrics);
+
+    const { data: debrief } = await createDebrief(
+      logData.id,
+      workout.title || 'Workout',
+      metrics
+    );
+    setCurrentDebrief(debrief);
     
     setIsSubmitting(false);
     setShowSummary(true);
+  };
+
+  const handleSaveDebriefNotes = async () => {
+    if (!currentDebrief || !debriefNotes.trim()) return;
+    await updateDebriefNotes(currentDebrief.id, debriefNotes);
+    toast({ title: 'Notes Saved', description: 'After action notes recorded.' });
   };
 
   if (loading || progressLoading) {
@@ -182,10 +209,15 @@ export default function WorkoutDay() {
     );
   }
 
-  // Summary screen
+  // Summary screen - Mission Debrief
   if (showSummary) {
     const increases = progressionResults.filter(r => r.outcome === 'increase').length;
     const decreases = progressionResults.filter(r => r.outcome === 'decrease').length;
+
+    const formatVolume = (vol: number) => {
+      if (vol >= 1000) return `${(vol / 1000).toFixed(1)}k`;
+      return vol.toLocaleString();
+    };
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -195,54 +227,113 @@ export default function WorkoutDay() {
             <h1 className="text-lg font-mono font-bold">MISSION DEBRIEF</h1>
           </div>
         </header>
-        <main className="flex-1 container mx-auto px-4 py-8">
+        <main className="flex-1 container mx-auto px-4 py-6">
           <Card className="bg-card/50 border-border/50 max-w-md mx-auto">
-            <CardHeader>
+            <CardHeader className="pb-2">
               <CardTitle className="font-mono text-center text-green-500">
-                <CheckCircle2 className="w-16 h-16 mx-auto mb-4" />
+                <CheckCircle2 className="w-12 h-12 mx-auto mb-2" />
                 MISSION COMPLETE
               </CardTitle>
-              <CardDescription className="text-center">
-                {workout.title} completed
+              <CardDescription className="text-center font-mono">
+                {workout.title?.toUpperCase()}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="bg-muted/50 rounded p-3">
-                  <p className="text-2xl font-mono font-bold text-primary">{workout.items.length}</p>
-                  <p className="text-xs text-muted-foreground">TASKS</p>
+              {/* Execution Summary */}
+              <div className="bg-muted/30 rounded-lg p-3">
+                <p className="text-xs font-mono text-muted-foreground mb-2 flex items-center gap-1">
+                  <Activity className="w-3 h-3" />
+                  EXECUTION SUMMARY
+                </p>
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  <div>
+                    <p className="text-xl font-mono font-bold text-primary">
+                      {debriefMetrics ? formatVolume(debriefMetrics.totalVolume) : '-'}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">VOLUME (lb)</p>
+                  </div>
+                  <div>
+                    <p className="text-xl font-mono font-bold">{debriefMetrics?.totalReps || 0}</p>
+                    <p className="text-[10px] text-muted-foreground">TOTAL REPS</p>
+                  </div>
+                  <div>
+                    <p className="text-xl font-mono font-bold">{debriefMetrics?.totalExercises || 0}</p>
+                    <p className="text-[10px] text-muted-foreground">TASKS</p>
+                  </div>
+                  <div>
+                    <p className="text-xl font-mono font-bold">
+                      {debriefMetrics?.avgRpe !== null ? debriefMetrics?.avgRpe : '-'}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">AVG RPE</p>
+                  </div>
                 </div>
-                {increases > 0 && (
-                  <div className="bg-green-950/50 rounded p-3">
-                    <p className="text-2xl font-mono font-bold text-green-500">{increases}</p>
-                    <p className="text-xs text-green-400">LOAD ↑</p>
-                  </div>
-                )}
-                {decreases > 0 && (
-                  <div className="bg-red-950/50 rounded p-3">
-                    <p className="text-2xl font-mono font-bold text-red-500">{decreases}</p>
-                    <p className="text-xs text-red-400">LOAD ↓</p>
-                  </div>
-                )}
-                {sessionRpe && (
-                  <div className="bg-muted/50 rounded p-3">
-                    <p className="text-2xl font-mono font-bold text-primary">{sessionRpe}</p>
-                    <p className="text-xs text-muted-foreground">RPE</p>
-                  </div>
-                )}
               </div>
-              {notes && (
-                <div className="bg-muted/50 rounded p-3">
-                  <p className="text-xs text-muted-foreground mb-1">AFTER ACTION NOTES</p>
-                  <p className="text-sm">{notes}</p>
+
+              {/* Load Changes */}
+              {(increases > 0 || decreases > 0) && (
+                <div className="grid grid-cols-2 gap-2">
+                  {increases > 0 && (
+                    <div className="bg-green-950/30 border border-green-600/30 rounded p-2 text-center">
+                      <p className="text-lg font-mono font-bold text-green-500">{increases}</p>
+                      <p className="text-[10px] text-green-400">LOAD INCREASED ↑</p>
+                    </div>
+                  )}
+                  {decreases > 0 && (
+                    <div className="bg-red-950/30 border border-red-600/30 rounded p-2 text-center">
+                      <p className="text-lg font-mono font-bold text-red-500">{decreases}</p>
+                      <p className="text-[10px] text-red-400">LOAD DECREASED ↓</p>
+                    </div>
+                  )}
                 </div>
               )}
-              <Button className="w-full" onClick={() => navigate('/week')}>
-                RETURN TO WEEK
-              </Button>
+
+              {/* After Action Notes */}
+              <div className="space-y-2">
+                <Label className="text-xs font-mono text-muted-foreground flex items-center gap-1">
+                  AFTER ACTION NOTES
+                </Label>
+                <Textarea
+                  value={debriefNotes}
+                  onChange={(e) => setDebriefNotes(e.target.value)}
+                  placeholder="Record observations, adjustments, or notes for next time..."
+                  className="bg-background/50 font-mono text-sm resize-none"
+                  rows={3}
+                />
+                {debriefNotes.trim() && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSaveDebriefNotes}
+                    className="w-full text-xs font-mono"
+                  >
+                    SAVE NOTES
+                  </Button>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="space-y-2 pt-2">
+                <Button
+                  variant="outline"
+                  className="w-full font-mono"
+                  onClick={() => setMissionHistoryOpen(true)}
+                >
+                  <History className="w-4 h-4 mr-2" />
+                  VIEW MISSION HISTORY
+                </Button>
+                <Button className="w-full font-mono" onClick={() => navigate('/week')}>
+                  RETURN TO WEEK
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </main>
+
+        <MissionHistoryDrawer
+          isOpen={missionHistoryOpen}
+          onClose={() => setMissionHistoryOpen(false)}
+          workoutTitle={workout.title || ''}
+        />
       </div>
     );
   }
