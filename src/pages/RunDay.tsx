@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
-import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
+import { RUN_TEMPLATES, RunSessionType, RUN_PLANS } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -17,10 +17,22 @@ import {
   Target,
   Footprints,
   TrendingUp,
-  MapPin
+  MapPin,
+  Trophy
 } from 'lucide-react';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * Calculate current week number based on a start date
+ */
+function getCurrentWeekNumber(startDate?: string): number {
+  if (!startDate) return 1;
+  const start = new Date(startDate);
+  const today = new Date();
+  const diffDays = Math.floor((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  return Math.floor(diffDays / 7) + 1;
+}
 
 export default function RunDay() {
   const navigate = useNavigate();
@@ -32,7 +44,10 @@ export default function RunDay() {
     getRunProgress, 
     getRunLogForToday,
     logRunSession,
-    isRunDay 
+    isRunDay,
+    planKey,
+    getPrescriptionForSession,
+    getCurrentPlan 
   } = useRunningData();
 
   const dayNum = parseInt(dayIndex || '0');
@@ -43,6 +58,11 @@ export default function RunDay() {
   const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getRunProgress(sessionType) : null;
   const existingLog = sessionType ? getRunLogForToday(sessionType) : null;
+  
+  // Get plan-specific prescription
+  const currentWeek = getCurrentWeekNumber(trainingBlock?.start_date);
+  const prescription = sessionType ? getPrescriptionForSession(sessionType, currentWeek) : null;
+  const currentPlan = getCurrentPlan();
 
   // Form state
   const [missionStarted, setMissionStarted] = useState(false);
@@ -200,39 +220,53 @@ export default function RunDay() {
               <div>
                 <CardTitle className="font-mono">{template.title.toUpperCase()}</CardTitle>
                 <CardDescription className="font-mono text-xs">
-                  {template.duration} • {template.rpe}
+                  {currentPlan.name} • Week {currentWeek}
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Plan-specific prescription or default */}
+            <div className="bg-primary/5 rounded p-3 border border-primary/20">
+              <p className="text-xs font-mono text-muted-foreground mb-2">TODAY'S PRESCRIPTION</p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span className="font-mono text-sm">
+                    {prescription?.duration || template.duration}
+                  </span>
+                </div>
+                {(prescription?.structure || template.structure) && (
+                  <div className="flex items-start gap-2">
+                    <TrendingUp className="w-4 h-4 text-primary mt-0.5" />
+                    <span className="font-mono text-sm">
+                      {prescription?.structure || template.structure}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-primary" />
+                  <span className="font-mono text-sm">
+                    {prescription?.rpe || template.rpe}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             <div className="bg-background/50 rounded p-3">
               <p className="text-sm font-mono text-foreground/90">{template.instruction}</p>
             </div>
-            
-            {template.structure && (
-              <div className="bg-accent/10 rounded p-3 border border-accent/20">
-                <p className="text-xs font-mono text-muted-foreground mb-1">STRUCTURE</p>
-                <p className="text-sm font-mono text-accent-foreground">{template.structure}</p>
-              </div>
-            )}
 
-            {/* Suggested targets */}
-            {progress && (
-              <div className="bg-primary/5 rounded p-3 border border-primary/20">
-                <p className="text-xs font-mono text-muted-foreground mb-2">TODAY'S TARGET</p>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span className="font-mono text-sm">{progress.suggested_duration_min} min</span>
-                  </div>
-                  {sessionType === 'intervals' && progress.suggested_reps && (
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-primary" />
-                      <span className="font-mono text-sm">{progress.suggested_reps} rounds</span>
-                    </div>
-                  )}
+            {/* Show assessment card for Tactical 3-Mile Week 4 */}
+            {currentPlan.hasAssessment && currentWeek % 4 === 0 && (
+              <div className="bg-amber-500/10 rounded p-3 border border-amber-500/30">
+                <div className="flex items-center gap-2 mb-2">
+                  <Trophy className="w-4 h-4 text-amber-500" />
+                  <p className="text-xs font-mono text-amber-500 font-semibold">ASSESSMENT WEEK</p>
                 </div>
+                <p className="text-sm font-mono text-foreground/80">
+                  Consider running a 3-Mile Assessment this week to track your progress.
+                </p>
               </div>
             )}
           </CardContent>

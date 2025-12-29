@@ -50,9 +50,11 @@ export default function Profile() {
     runPlanEnabled, 
     runDays, 
     hasSeenExplanation,
+    planKey,
     setRunPlanEnabled,
     setRunDays,
-    markExplanationSeen 
+    markExplanationSeen,
+    setRunPlanKey 
   } = useRunningData();
   const { toast } = useToast();
   
@@ -223,9 +225,11 @@ export default function Profile() {
           enabled={runPlanEnabled}
           runDays={runDays}
           hasSeenExplanation={hasSeenExplanation}
+          planKey={planKey}
           onEnabledChange={setRunPlanEnabled}
           onRunDaysChange={setRunDays}
           onExplanationSeen={markExplanationSeen}
+          onPlanKeyChange={setRunPlanKey}
         />
 
         {/* Body Stats Card */}

@@ -11,7 +11,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Footprints, Info, Check } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Footprints, Info, Check, AlertTriangle } from 'lucide-react';
+import { RunPlanKey, RUN_PLANS } from '@/lib/runTemplates';
 
 const DAYS = [
   { index: 0, short: 'S', name: 'Sun' },
@@ -27,22 +35,28 @@ interface RunPlanSettingsProps {
   enabled: boolean;
   runDays: number[];
   hasSeenExplanation: boolean;
+  planKey: RunPlanKey;
   onEnabledChange: (enabled: boolean) => void;
   onRunDaysChange: (days: number[]) => void;
   onExplanationSeen: () => void;
+  onPlanKeyChange: (planKey: RunPlanKey) => void;
 }
 
 export default function RunPlanSettings({
   enabled,
   runDays,
   hasSeenExplanation,
+  planKey,
   onEnabledChange,
   onRunDaysChange,
   onExplanationSeen,
+  onPlanKeyChange,
 }: RunPlanSettingsProps) {
   const [showExplanation, setShowExplanation] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const [showPlanChangeModal, setShowPlanChangeModal] = useState(false);
   const [pendingDays, setPendingDays] = useState<number[]>(runDays);
+  const [pendingPlanKey, setPendingPlanKey] = useState<RunPlanKey>(planKey);
 
   const handleToggle = (checked: boolean) => {
     if (checked) {
@@ -92,6 +106,20 @@ export default function RunPlanSettings({
     setShowExplanation(true);
   };
 
+  const handlePlanChange = (newPlanKey: RunPlanKey) => {
+    if (newPlanKey !== planKey) {
+      setPendingPlanKey(newPlanKey);
+      setShowPlanChangeModal(true);
+    }
+  };
+
+  const confirmPlanChange = () => {
+    onPlanKeyChange(pendingPlanKey);
+    setShowPlanChangeModal(false);
+  };
+
+  const currentPlan = RUN_PLANS[planKey];
+
   return (
     <>
       <Card className="bg-card/50 border-border/50">
@@ -115,7 +143,7 @@ export default function RunPlanSettings({
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <Label htmlFor="run-plan-toggle" className="font-mono text-sm">
-              Enable Running Base
+              Enable Run Plan
             </Label>
             <Switch
               id="run-plan-toggle"
@@ -124,35 +152,60 @@ export default function RunPlanSettings({
             />
           </div>
 
-          {enabled && runDays.length === 3 && (
-            <div className="bg-primary/5 rounded p-3 border border-primary/20">
-              <p className="text-xs font-mono text-muted-foreground mb-2">RUN DAYS</p>
-              <div className="flex gap-2">
-                {DAYS.map(day => (
-                  <span
-                    key={day.index}
-                    className={`w-8 h-8 rounded flex items-center justify-center font-mono text-xs ${
-                      runDays.includes(day.index)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted/30 text-muted-foreground'
-                    }`}
-                  >
-                    {day.short}
-                  </span>
-                ))}
+          {enabled && (
+            <>
+              {/* Plan Selector */}
+              <div className="space-y-2">
+                <Label className="font-mono text-xs text-muted-foreground">RUN PLAN</Label>
+                <Select value={planKey} onValueChange={(v) => handlePlanChange(v as RunPlanKey)}>
+                  <SelectTrigger className="font-mono">
+                    <SelectValue placeholder="Select plan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.values(RUN_PLANS).map((plan) => (
+                      <SelectItem key={plan.key} value={plan.key} className="font-mono">
+                        <span>{plan.name}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground font-mono">
+                  {currentPlan.description}
+                </p>
               </div>
-              <Button
-                variant="link"
-                size="sm"
-                className="font-mono text-xs px-0 mt-2"
-                onClick={() => {
-                  setPendingDays(runDays);
-                  setShowDayPicker(true);
-                }}
-              >
-                Change run days
-              </Button>
-            </div>
+
+              {/* Run Days Display */}
+              {runDays.length === 3 && (
+                <div className="bg-primary/5 rounded p-3 border border-primary/20">
+                  <p className="text-xs font-mono text-muted-foreground mb-2">RUN DAYS</p>
+                  <div className="flex gap-2">
+                    {DAYS.map(day => (
+                      <span
+                        key={day.index}
+                        className={`w-8 h-8 rounded flex items-center justify-center font-mono text-xs ${
+                          runDays.includes(day.index)
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted/30 text-muted-foreground'
+                        }`}
+                      >
+                        {day.short}
+                      </span>
+                    ))}
+                  </div>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="font-mono text-xs px-0 mt-2"
+                    onClick={() => {
+                      setPendingDays(runDays);
+                      setShowDayPicker(true);
+                    }}
+                  >
+                    Change run days
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
@@ -259,6 +312,43 @@ export default function RunPlanSettings({
               className="font-mono"
             >
               SAVE RUN DAYS
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Plan Change Confirmation Modal */}
+      <Dialog open={showPlanChangeModal} onOpenChange={setShowPlanChangeModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-mono flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              CHANGE RUN PLAN
+            </DialogTitle>
+            <DialogDescription asChild>
+              <div className="space-y-3 pt-2">
+                <p className="text-sm">
+                  Switching to <span className="font-semibold">{RUN_PLANS[pendingPlanKey]?.name}</span>
+                </p>
+                <ul className="space-y-2">
+                  <li className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                    <span>This updates future Run Missions</span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm">
+                    <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                    <span>Your run history and trends remain saved</span>
+                  </li>
+                </ul>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowPlanChangeModal(false)} className="font-mono">
+              CANCEL
+            </Button>
+            <Button onClick={confirmPlanChange} className="font-mono">
+              CONFIRM
             </Button>
           </DialogFooter>
         </DialogContent>
