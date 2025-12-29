@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { useTrainingData } from './useTrainingData';
 import { useRunningData } from './useRunningData';
+import { useCyclingData } from './useCyclingData';
 import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
+import { BIKE_TEMPLATES, BikeSessionType } from '@/lib/cyclingTemplates';
 
 /**
  * Strain scores for different mission types
@@ -23,6 +25,10 @@ const STRAIN_SCORES = {
   tt_5k: 4,
   tt_10k: 4,
   tt_half: 4,
+  
+  // Cycling
+  endurance_ride: 2,
+  intervals_ride: 3,
 };
 
 export interface DayStrain {
@@ -69,6 +75,7 @@ function isLowerBodyExercise(name: string): boolean {
 export function useFatigueWarnings() {
   const { workouts, trainingBlock } = useTrainingData();
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled } = useRunningData();
+  const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
   
   const trainingDays = trainingBlock?.training_days || [];
 
@@ -104,6 +111,21 @@ export function useFatigueWarnings() {
         const sessionType = getRunSessionForDayIndex(dayIndex);
         if (sessionType && STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES]) {
           const template = RUN_TEMPLATES[sessionType];
+          const strain = STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES];
+          
+          contributors.push({
+            type: sessionType,
+            label: template?.title || sessionType,
+            strain,
+          });
+        }
+      }
+      
+      // Check for bike session
+      if (bikePlanEnabled && isBikeDay(dayIndex)) {
+        const sessionType = getBikeSessionForDayIndex(dayIndex);
+        if (sessionType && STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES]) {
+          const template = BIKE_TEMPLATES[sessionType];
           const strain = STRAIN_SCORES[sessionType as keyof typeof STRAIN_SCORES];
           
           contributors.push({

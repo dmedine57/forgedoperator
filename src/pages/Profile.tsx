@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase, TrainingFocus } from '@/lib/supabase';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
+import { useCyclingData } from '@/hooks/useCyclingData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
 import RunPlanSettings from '@/components/RunPlanSettings';
+import BikePlanSettings from '@/components/BikePlanSettings';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
@@ -59,6 +61,14 @@ export default function Profile() {
     setRunPlanKey,
     setLiftPlanEnabled 
   } = useRunningData();
+  const {
+    bikePlanEnabled,
+    bikeDays,
+    hasSeenExplanation: bikeHasSeenExplanation,
+    setBikePlanEnabled,
+    setBikeDays,
+    markExplanationSeen: markBikeExplanationSeen,
+  } = useCyclingData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -267,6 +277,16 @@ export default function Profile() {
           onRunDaysChange={setRunDays}
           onExplanationSeen={markExplanationSeen}
           onPlanKeyChange={setRunPlanKey}
+        />
+
+        {/* Bike Plan Settings */}
+        <BikePlanSettings
+          enabled={bikePlanEnabled}
+          bikeDays={bikeDays}
+          hasSeenExplanation={bikeHasSeenExplanation}
+          onEnabledChange={setBikePlanEnabled}
+          onBikeDaysChange={setBikeDays}
+          onExplanationSeen={markBikeExplanationSeen}
         />
 
         {/* Body Stats Card */}

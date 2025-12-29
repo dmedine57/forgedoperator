@@ -11,6 +11,7 @@ import Week from "./pages/Week";
 import WorkoutDay from "./pages/WorkoutDay";
 import ConditioningDay from "./pages/ConditioningDay";
 import RunDay from "./pages/RunDay";
+import BikeDay from "./pages/BikeDay";
 import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
@@ -69,6 +70,7 @@ function AppRouter() {
       <Route path="/workout/:dayIndex" element={<WorkoutDay />} />
       <Route path="/conditioning/:dayIndex" element={<ConditioningDay />} />
       <Route path="/run/:dayIndex" element={<RunDay />} />
+      <Route path="/bike/:dayIndex" element={<BikeDay />} />
       <Route path="/assessment/:assessmentType" element={<AssessmentDay />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
