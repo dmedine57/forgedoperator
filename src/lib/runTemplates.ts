@@ -4,8 +4,8 @@
  * Supports multiple plan types with week-specific prescriptions
  */
 
-export type RunSessionType = 'easy_run' | 'intervals' | 'long_run' | 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k';
-export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1' | 'run_5k_v1' | 'run_10k_v1';
+export type RunSessionType = 'easy_run' | 'intervals' | 'long_run' | 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k' | 'tt_half';
+export type RunPlanKey = 'run_base_3' | 'run_tac_3mi_v1' | 'run_5k_v1' | 'run_10k_v1' | 'run_half_v1';
 
 export interface RunTemplate {
   type: RunSessionType;
@@ -28,7 +28,7 @@ export interface RunPlanWeek {
   intervals: RunPlanPrescription;
   long_run: RunPlanPrescription;
   hasAssessment?: boolean;
-  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k';
+  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k' | 'tt_half';
   assessmentRequired?: boolean;
 }
 
@@ -124,6 +124,14 @@ export const RUN_TEMPLATES: Record<RunSessionType, RunTemplate> = {
     duration: '10K / 6.2 miles (timed)',
     rpe: 'MAX EFFORT',
     instruction: 'Run 10K (6.2 miles) as fast as possible. This is your culminating endurance test. Pace smart, finish strong.',
+    isAssessment: true,
+  },
+  tt_half: {
+    type: 'tt_half',
+    title: 'Half Marathon Time Trial',
+    duration: '13.1 miles (timed)',
+    rpe: 'MAX EFFORT',
+    instruction: 'Run 13.1 miles as fast as possible. This is your ultimate endurance test. Pace conservatively early, finish strong.',
     isAssessment: true,
   },
 };
@@ -313,11 +321,103 @@ export const RUN_10K_PLAN: RunPlan = {
   ],
 };
 
+// Half Marathon Plan v1 - 12-week progressive build to half marathon
+export const RUN_HALF_PLAN: RunPlan = {
+  key: 'run_half_v1',
+  name: 'Half Marathon (12 weeks)',
+  description: '12-week progressive build to half marathon',
+  hasAssessment: true,
+  weeks: [
+    // Week 1
+    {
+      easy_run: { duration: '30 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '20 min', structure: '8×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '50 min', rpe: 'RPE 5–6' },
+    },
+    // Week 2
+    {
+      easy_run: { duration: '35 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '22 min', structure: '10×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '55 min', rpe: 'RPE 5–6' },
+    },
+    // Week 3
+    {
+      easy_run: { duration: '40 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '24 min', structure: '6×60s hard / 120s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '60 min', rpe: 'RPE 5–6' },
+    },
+    // Week 4 (Optional 5K TT)
+    {
+      easy_run: { duration: '30 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '20 min', structure: '8×30s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '50 min', rpe: 'RPE 5–6' },
+      hasAssessment: true,
+      assessmentType: 'tt_5k',
+      assessmentRequired: false,
+    },
+    // Week 5
+    {
+      easy_run: { duration: '45 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '25 min', structure: '4×3:00 hard / 2:00 easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '65 min', rpe: 'RPE 5–6' },
+    },
+    // Week 6
+    {
+      easy_run: { duration: '45 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '28 min', structure: '5×3:00 hard / 2:00 easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '70 min', rpe: 'RPE 5–6' },
+    },
+    // Week 7
+    {
+      easy_run: { duration: '50 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '30 min', structure: '3×8:00 tempo / 3:00 easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '75 min', rpe: 'RPE 5–6' },
+    },
+    // Week 8 (Optional 10K TT)
+    {
+      easy_run: { duration: '40 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '26 min', structure: '6×90s hard / 2:00 easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '65 min', rpe: 'RPE 5–6' },
+      hasAssessment: true,
+      assessmentType: 'tt_10k',
+      assessmentRequired: false,
+    },
+    // Week 9
+    {
+      easy_run: { duration: '55 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '35 min', structure: '2×12:00 tempo / 4:00 easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '80 min', rpe: 'RPE 5–6' },
+    },
+    // Week 10
+    {
+      easy_run: { duration: '50 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '30 min', structure: '3×6:00 tempo / 3:00 easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '85 min', rpe: 'RPE 5–6' },
+    },
+    // Week 11 (Taper)
+    {
+      easy_run: { duration: '40 min', rpe: 'RPE 4–5' },
+      intervals: { duration: '22 min', structure: '6×60s hard / 90s easy', rpe: 'RPE 8–9' },
+      long_run: { duration: '70 min', rpe: 'RPE 5' },
+    },
+    // Week 12 (Required Half Marathon TT)
+    {
+      easy_run: { duration: '25 min', rpe: 'RPE 4' },
+      intervals: { duration: '18 min', structure: '6×30s hard / 90s easy', rpe: 'RPE 7–8' },
+      long_run: { duration: '30 min', rpe: 'RPE 4' },
+      hasAssessment: true,
+      assessmentType: 'tt_half',
+      assessmentRequired: true,
+    },
+  ],
+};
+
 export const RUN_PLANS: Record<RunPlanKey, RunPlan> = {
   run_base_3: RUN_BASE_PLAN,
   run_tac_3mi_v1: RUN_TAC_3MI_PLAN,
   run_5k_v1: RUN_5K_PLAN,
   run_10k_v1: RUN_10K_PLAN,
+  run_half_v1: RUN_HALF_PLAN,
 };
 
 /**
@@ -325,7 +425,7 @@ export const RUN_PLANS: Record<RunPlanKey, RunPlan> = {
  */
 export function getAssessmentInfo(planKey: RunPlanKey, weekNumber: number): {
   hasAssessment: boolean;
-  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k';
+  assessmentType?: 'assessment_3mi' | 'assessment_1mi' | 'tt_5k' | 'assessment_2mi' | 'tt_10k' | 'tt_half';
   isRequired: boolean;
 } {
   const plan = RUN_PLANS[planKey];
@@ -392,6 +492,7 @@ export const DEFAULT_RUN_PROGRESS: Record<RunSessionType, { duration_min: number
   tt_5k: { duration_min: 30 },
   assessment_2mi: { duration_min: 15 },
   tt_10k: { duration_min: 55 },
+  tt_half: { duration_min: 120 },
 };
 
 // Progression caps
@@ -404,6 +505,7 @@ export const PROGRESSION_CAPS: Record<RunSessionType, { max_duration: number; ma
   tt_5k: { max_duration: 60 },
   assessment_2mi: { max_duration: 30 },
   tt_10k: { max_duration: 90 },
+  tt_half: { max_duration: 180 },
 };
 
 /**
