@@ -93,6 +93,21 @@ export function useProgression() {
     return progressData.get(exerciseName) || null;
   };
 
+  const getExerciseHistory = async (exerciseName: string, limit = 10) => {
+    if (!supabase || !user) return [];
+
+    const { data, error } = await supabase
+      .from('exercise_logs')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('exercise_name', exerciseName)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error || !data) return [];
+    return data;
+  };
+
   const processProgression = async (
     workoutLogId: string,
     performances: ExercisePerformance[]
@@ -205,6 +220,7 @@ export function useProgression() {
     loading,
     getSuggestedWeight,
     getLastExecution,
+    getExerciseHistory,
     processProgression,
     resetProgressionData,
     refetch: fetchProgress
