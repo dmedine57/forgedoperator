@@ -13,13 +13,15 @@ interface ExerciseHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   exerciseName: string;
-  fetchHistory: (name: string, limit?: number) => Promise<ExerciseLog[]>;
+  slotKey?: string;
+  fetchHistory: (name: string, slotKey?: string, limit?: number) => Promise<ExerciseLog[]>;
 }
 
 export default function ExerciseHistoryModal({
   isOpen,
   onClose,
   exerciseName,
+  slotKey,
   fetchHistory,
 }: ExerciseHistoryModalProps) {
   const [history, setHistory] = useState<ExerciseLog[]>([]);
@@ -28,12 +30,12 @@ export default function ExerciseHistoryModal({
   useEffect(() => {
     if (isOpen && exerciseName) {
       setLoading(true);
-      fetchHistory(exerciseName, 10).then((data) => {
+      fetchHistory(exerciseName, slotKey, 10).then((data) => {
         setHistory(data);
         setLoading(false);
       });
     }
-  }, [isOpen, exerciseName, fetchHistory]);
+  }, [isOpen, exerciseName, slotKey, fetchHistory]);
 
   const getTrend = (current: ExerciseLog, previous: ExerciseLog | null) => {
     if (!previous || current.weight === null || previous.weight === null) return null;

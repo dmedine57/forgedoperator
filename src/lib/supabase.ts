@@ -159,6 +159,8 @@ export interface TrainingBlock {
   status: 'active' | 'completed';
   end_date: string | null;
   template_key: string | null;
+  variant_cycle: number; // 0-indexed, increments every 2 blocks for exercise variant rotation
+  block_sequence: number; // Sequential block number for variant rotation tracking
   created_at: string;
 }
 
@@ -183,6 +185,7 @@ export interface WorkoutItem {
   intensity: string | null;
   rest_seconds: number | null;
   notes: string | null;
+  slot_key: string | null; // Movement slot key for variant rotation
 }
 
 export interface WorkoutLog {

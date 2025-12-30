@@ -18,13 +18,14 @@ import TrendsCard from '@/components/TrendsCard';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import TrialReminderBanner from '@/components/TrialReminderBanner';
+import VariantUpdateBanner from '@/components/VariantUpdateBanner';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function Week() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner } = useTrainingData();
+  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
@@ -104,6 +105,11 @@ export default function Week() {
             <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
           )}
         </div>
+
+        {/* Variant Update Banner */}
+        {variantUpdateBanner && (
+          <VariantUpdateBanner onDismiss={dismissVariantUpdateBanner} />
+        )}
 
         {/* New Block Banner */}
         {newBlockBanner && (
