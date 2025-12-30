@@ -19,6 +19,16 @@ export interface CrossFitExercise {
   limitedOption?: string;
 }
 
+export interface CrossFitTimerConfig {
+  timer_type: 'amrap' | 'for_time' | 'intervals' | 'emom' | null;
+  duration_sec?: number;
+  interval_work_sec?: number;
+  interval_rest_sec?: number;
+  interval_rounds?: number;
+  emom_minutes?: number;
+  emom_total_minutes?: number;
+}
+
 export interface CrossFitMetcon {
   name: string;
   timeFrame: string;
@@ -27,6 +37,7 @@ export interface CrossFitMetcon {
   rxExercises: CrossFitExercise[];
   scaledNotes: string;
   limitedNotes: string;
+  timerConfig?: CrossFitTimerConfig;
 }
 
 export interface CrossFitStrengthBlock {
@@ -995,4 +1006,72 @@ export function getNextCrossFitVariant(currentKey: CrossFitPlanKey): CrossFitPla
  */
 export function isCrossFitPeakPhase(planKey: CrossFitPlanKey): boolean {
   return planKey === 'crossfit_peak_test_v1';
+}
+
+/**
+ * Extract timer configuration from a CrossFit metcon
+ * Parses timeFrame to extract duration/rounds for timer setup
+ */
+export function getTimerConfigFromMetcon(metcon: CrossFitMetcon): CrossFitTimerConfig {
+  const timeFrame = metcon.timeFrame.toLowerCase();
+  
+  // Parse AMRAP duration (e.g., "10 min AMRAP", "12-14 min AMRAP")
+  if (metcon.type === 'amrap') {
+    const amrapMatch = timeFrame.match(/(\d+)(?:-\d+)?\s*min/);
+    if (amrapMatch) {
+      return {
+        timer_type: 'amrap',
+        duration_sec: parseInt(amrapMatch[1]) * 60,
+      };
+    }
+  }
+  
+  // Parse For Time duration (e.g., "18 min (for time or cap)", "20-25 min")
+  if (metcon.type === 'for_time') {
+    const forTimeMatch = timeFrame.match(/(\d+)(?:-\d+)?\s*min/);
+    if (forTimeMatch) {
+      return {
+        timer_type: 'for_time',
+        duration_sec: parseInt(forTimeMatch[1]) * 60, // Cap time
+      };
+    }
+    return { timer_type: 'for_time' };
+  }
+  
+  // Parse Intervals (e.g., "5-6 rounds", "7 rounds")
+  if (metcon.type === 'intervals') {
+    const roundsMatch = timeFrame.match(/(\d+)(?:-\d+)?\s*rounds?/);
+    if (roundsMatch) {
+      return {
+        timer_type: 'intervals',
+        interval_work_sec: 90, // Default work period
+        interval_rest_sec: 90, // Default rest period
+        interval_rounds: parseInt(roundsMatch[1]),
+      };
+    }
+  }
+  
+  // Parse EMOM (e.g., "EMOM 10", "12 min EMOM")
+  if (metcon.type === 'emom') {
+    const emomMatch = timeFrame.match(/(\d+)\s*min/);
+    if (emomMatch) {
+      return {
+        timer_type: 'emom',
+        emom_minutes: 1, // Default 1 minute intervals
+        emom_total_minutes: parseInt(emomMatch[1]),
+      };
+    }
+  }
+  
+  return { timer_type: null };
+}
+
+/**
+ * Get timer config for a session's metcon
+ */
+export function getSessionTimerConfig(session: CrossFitSession): CrossFitTimerConfig {
+  if (session.metcon.timerConfig) {
+    return session.metcon.timerConfig;
+  }
+  return getTimerConfigFromMetcon(session.metcon);
 }

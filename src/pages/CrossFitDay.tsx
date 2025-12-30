@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS } from '@/lib/crossfitTemplates';
+import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS, getSessionTimerConfig } from '@/lib/crossfitTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -13,6 +13,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
+import { TimerPanel } from '@/components/TimerPanel';
+import { TimerResult } from '@/hooks/useWorkoutTimer';
 import { 
   ArrowLeft, 
   Flame, 
@@ -23,7 +25,6 @@ import {
   Activity,
   AlertTriangle,
   Dumbbell,
-  Timer,
   Scale,
   Zap
 } from 'lucide-react';
@@ -67,6 +68,20 @@ export default function CrossFitDay() {
   // Summary state
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [timerElapsed, setTimerElapsed] = useState<number>(0);
+  
+  // Timer config
+  const timerConfig = session ? getSessionTimerConfig(session) : null;
+  const sessionTimerId = `crossfit_${dayIndexNum}_${currentWeekNumber}`;
+  
+  // Handle timer completion - autofill time for "for_time" metcons
+  const handleTimerComplete = useCallback((result: TimerResult) => {
+    if (session?.metcon.scoreType === 'time' && result.elapsed_sec > 0) {
+      const mins = Math.floor(result.elapsed_sec / 60);
+      const secs = result.elapsed_sec % 60;
+      setMetconScore(`${mins}:${secs.toString().padStart(2, '0')}`);
+    }
+  }, [session]);
 
   const handleStartSession = () => {
     setSessionStarted(true);
@@ -461,6 +476,16 @@ export default function CrossFitDay() {
         ) : (
           // Active session view
           <div className="space-y-4">
+            {/* Timer Panel */}
+            {timerConfig?.timer_type && (
+              <TimerPanel
+                sessionId={sessionTimerId}
+                config={timerConfig}
+                onTimerComplete={handleTimerComplete}
+                onElapsedTimeChange={setTimerElapsed}
+              />
+            )}
+            
             {/* Section Checkboxes */}
             <Card className="bg-card/50 border-border/50">
               <CardHeader className="pb-2">
