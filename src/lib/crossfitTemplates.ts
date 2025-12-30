@@ -6,7 +6,7 @@
  * This is SEPARATE from traditional lifting - does NOT share progression
  */
 
-export type CrossFitPlanKey = 'crossfit_base_camp_v1' | 'crossfit_forge_fire_v1' | 'crossfit_operator_engine_v1';
+export type CrossFitPlanKey = 'crossfit_base_camp_v1' | 'crossfit_forge_fire_v1' | 'crossfit_operator_engine_v1' | 'crossfit_peak_test_v1';
 export type CrossFitSessionType = 'cf_day_1' | 'cf_day_2' | 'cf_day_3' | 'cf_day_4';
 export type CrossFitScoreType = 'rounds_reps' | 'time' | 'completion' | 'intervals';
 export type ScaleOption = 'rx' | 'scaled' | 'limited';
@@ -690,10 +690,186 @@ export const CROSSFIT_OPERATOR_ENGINE_PLAN: CrossFitPlan = {
   ],
 };
 
+// ============================================================
+// CROSSFIT PEAK & TEST PLAN (VARIANT D)
+// ============================================================
+
+const createPeakTestSessions = (weekNum: number): CrossFitSession[] => {
+  // Variant D: reduced volume, maintained intensity, benchmark focus
+  // Week 1-2: establish baselines, Week 3-4: peak testing
+  const powerSets = weekNum <= 2 ? '5' : '4';
+  const powerReps = weekNum <= 2 ? '2' : '1-2';
+  const sprintTime = weekNum === 1 ? '6' : weekNum === 2 ? '7' : weekNum === 3 ? '7' : '8';
+  const classicTime = weekNum === 1 ? '8' : weekNum === 2 ? '10' : '12';
+  const finalMissionTime = weekNum === 1 ? '18' : weekNum === 2 ? '20' : weekNum === 3 ? '22' : '25';
+
+  return [
+    // Day 1: Power Expression + Short Benchmark
+    {
+      dayNumber: 1,
+      title: 'Power Expression + Short Benchmark',
+      focus: 'Sharp. Confident. Ready. Express power and speed in a short, intense test.',
+      duration: '60-70 min',
+      warmup: CF_OLYMPIC_WARMUP,
+      skillPrimer: [
+        { name: 'Hang Clean / Snatch Drill', sets: '3', reps: '3', notes: 'Speed focus, light load' },
+        { name: 'Power Position Singles', sets: '3', reps: '1', notes: 'Build confidence with quick lifts' },
+      ],
+      strength: [
+        { 
+          name: 'Power Clean or Power Snatch', 
+          sets: powerSets, 
+          reps: powerReps, 
+          intensity: 'RPE ≤8', 
+          notes: 'Express power. No grinding. Stop before miss.',
+          scaledOption: 'DB Power Clean / Snatch'
+        },
+      ],
+      metcon: {
+        name: 'Sprint Benchmark',
+        timeFrame: `${sprintTime} min AMRAP`,
+        type: 'amrap',
+        scoreType: 'rounds_reps',
+        rxExercises: [
+          { name: 'Power Clean', reps: '7', notes: '135/95 lb', scaledOption: '95/65 lb', limitedOption: 'DB Clean 45/30' },
+          { name: 'Bar-Facing Burpees', reps: '7', scaledOption: 'Regular Burpees', limitedOption: 'Step-back Burpees' },
+        ],
+        scaledNotes: 'Lighter barbell, regular burpees',
+        limitedNotes: 'DB cleans, step-back burpees',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 2: Strength Test + Classic Benchmark
+    {
+      dayNumber: 2,
+      title: 'Strength Test + Classic Benchmark',
+      focus: 'Sharp. Confident. Ready. Test strength then attack a classic benchmark.',
+      duration: '65-75 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Squat Build', sets: '4', reps: '3-2-1-1', notes: 'Progressive loading to test weight' },
+      ],
+      strength: [
+        { 
+          name: 'Back Squat or Front Squat', 
+          sets: '1', 
+          reps: '1-3 RM Test', 
+          intensity: 'RPE ≤9', 
+          notes: 'Top set test. Stop before grinding. Record best lift.',
+          scaledOption: 'Heavy Goblet Squat'
+        },
+      ],
+      metcon: {
+        name: 'Classic Benchmark',
+        timeFrame: `${classicTime} min AMRAP`,
+        type: 'amrap',
+        scoreType: 'rounds_reps',
+        rxExercises: [
+          { name: 'Thrusters', reps: '10', notes: '95/65 lb', scaledOption: '65/45 lb', limitedOption: 'DB Thrusters 35/25' },
+          { name: 'Chest-to-Bar Pull-ups', reps: '10', scaledOption: 'Pull-ups', limitedOption: 'Ring Rows' },
+        ],
+        scaledNotes: 'Lighter thrusters, regular pull-ups or banded',
+        limitedNotes: 'DB thrusters, ring rows',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 3: Gymnastics Benchmark + Aerobic Test
+    {
+      dayNumber: 3,
+      title: 'Gymnastics Benchmark + Aerobic Test',
+      focus: 'Sharp. Confident. Ready. Test gymnastics capacity and aerobic efficiency.',
+      duration: '60-70 min',
+      warmup: CF_GYMNASTICS_WARMUP,
+      skillPrimer: [
+        { name: 'Kip Swing + Pull', sets: '3', reps: '3-5', notes: 'Warm up movement pattern' },
+        { name: 'HSPU or Pike Press', sets: '3', reps: '3-5', notes: 'Test range of motion' },
+      ],
+      strength: [
+        { 
+          name: 'Gymnastics Max Set', 
+          sets: '3', 
+          reps: 'Max quality reps', 
+          intensity: 'Test', 
+          notes: 'Choose: Pull-ups, HSPU, or TTB. Record best unbroken set.',
+          scaledOption: 'Banded or modified variations'
+        },
+      ],
+      metcon: {
+        name: 'Aerobic Test',
+        timeFrame: '2000m Row / 2 Mile Bike / 1 Mile Run',
+        type: 'for_time',
+        scoreType: 'time',
+        rxExercises: [
+          { name: 'Row / Bike / Run', reps: '2000m / 4000m / 1600m', notes: 'All-out effort. Record time and pace.' },
+        ],
+        scaledNotes: 'Reduce distance by 25% if needed',
+        limitedNotes: 'Any available mono-structural. Jump rope 1000 singles.',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 4: Final Mission (Long Benchmark)
+    {
+      dayNumber: 4,
+      title: 'Final Mission',
+      focus: 'Sharp. Confident. Ready. Long benchmark test of resilience and execution.',
+      duration: '65-80 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Movement Prep', sets: '2', reps: '5 each', notes: 'Light practice of metcon movements' },
+        { name: 'KB Swings', sets: '2', reps: '10', notes: 'Prime hip hinge pattern' },
+      ],
+      metcon: {
+        name: 'Final Mission Benchmark',
+        timeFrame: `${finalMissionTime} min (for time or cap)`,
+        type: 'for_time',
+        scoreType: 'time',
+        rxExercises: [
+          { name: 'Run', reps: '800m', limitedOption: 'Row 1000m' },
+          { name: 'Wall Balls', reps: '40', notes: '20/14 lb', scaledOption: '14/10 lb', limitedOption: 'Goblet Squats' },
+          { name: 'Pull-ups', reps: '30', scaledOption: 'Ring Rows', limitedOption: 'Bent Over Rows' },
+          { name: 'Kettlebell Swings', reps: '30', notes: '53/35 lb', scaledOption: '35/26 lb' },
+          { name: 'Push-ups', reps: '30', scaledOption: 'Knee Push-ups' },
+          { name: 'Box Jumps', reps: '20', notes: '24/20 in', scaledOption: 'Step-ups' },
+          { name: 'Run', reps: '400m', limitedOption: 'Row 500m' },
+        ],
+        scaledNotes: 'Reduce weights, ring rows, step-ups for box',
+        limitedNotes: 'Row for running, bodyweight substitutes',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+  ];
+};
+
+export const CROSSFIT_PEAK_TEST_PLAN: CrossFitPlan = {
+  key: 'crossfit_peak_test_v1',
+  name: 'CrossFit Peak & Test',
+  variant: 'D',
+  description: 'Sharp. Confident. Ready. Performance expression and benchmark testing with reduced volume.',
+  frequency: 4,
+  blockLength: 4,
+  sessionDuration: '60-75 min',
+  goals: [
+    'Express fitness built in Variants A–C',
+    'Test strength, power, engine, and skills',
+    'Reduce volume, maintain intensity',
+    'Leave feeling sharp, not broken',
+  ],
+  weeks: [
+    { weekNumber: 1, sessions: createPeakTestSessions(1), progressionNotes: 'Establish baselines. Test conservatively.' },
+    { weekNumber: 2, sessions: createPeakTestSessions(2), progressionNotes: 'Push benchmarks. Build confidence.' },
+    { weekNumber: 3, sessions: createPeakTestSessions(3), progressionNotes: 'Peak testing. Trust your fitness.' },
+    { weekNumber: 4, sessions: createPeakTestSessions(4), progressionNotes: 'Final tests. Leave nothing in the tank.' },
+  ],
+};
+
 export const CROSSFIT_PLANS: Record<CrossFitPlanKey, CrossFitPlan> = {
   crossfit_base_camp_v1: CROSSFIT_BASE_CAMP_PLAN,
   crossfit_forge_fire_v1: CROSSFIT_FORGE_FIRE_PLAN,
   crossfit_operator_engine_v1: CROSSFIT_OPERATOR_ENGINE_PLAN,
+  crossfit_peak_test_v1: CROSSFIT_PEAK_TEST_PLAN,
 };
 
 // ============================================================
@@ -765,6 +941,7 @@ export const DEFAULT_CROSSFIT_DAYS: number[] = [1, 2, 4, 5];
  * Strain scores for fatigue system
  * Variant B has higher strain than Variant A
  * Variant C has moderate-to-high strain (long efforts)
+ * Variant D has high strain (peak testing)
  */
 export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSessionType, number>> = {
   crossfit_base_camp_v1: {
@@ -774,16 +951,22 @@ export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSess
     cf_day_4: 4,
   },
   crossfit_forge_fire_v1: {
-    cf_day_1: 4, // Higher intensity sprints
-    cf_day_2: 5, // Heavier + classic metcon
-    cf_day_3: 4, // Kipping + repeat intervals
-    cf_day_4: 5, // Benchmark effort
+    cf_day_1: 4,
+    cf_day_2: 5,
+    cf_day_3: 4,
+    cf_day_4: 5,
   },
   crossfit_operator_engine_v1: {
-    cf_day_1: 4, // Long intervals
-    cf_day_2: 5, // Extended metcon
-    cf_day_3: 4, // Aerobic stamina
-    cf_day_4: 5, // Long grind (high fatigue)
+    cf_day_1: 4,
+    cf_day_2: 5,
+    cf_day_3: 4,
+    cf_day_4: 5,
+  },
+  crossfit_peak_test_v1: {
+    cf_day_1: 5, // Power expression + sprint
+    cf_day_2: 6, // Strength test + classic benchmark
+    cf_day_3: 5, // Gymnastics + aerobic test
+    cf_day_4: 6, // Final Mission (high demand)
   },
 };
 
@@ -794,14 +977,22 @@ export const CROSSFIT_VARIANT_ORDER: CrossFitPlanKey[] = [
   'crossfit_base_camp_v1',
   'crossfit_forge_fire_v1',
   'crossfit_operator_engine_v1',
-  // Future: 'crossfit_peak_v1'
+  'crossfit_peak_test_v1',
 ];
 
 /**
  * Get next variant in rotation
+ * After Variant D, returns to Variant A (with implicit deload week)
  */
 export function getNextCrossFitVariant(currentKey: CrossFitPlanKey): CrossFitPlanKey {
   const currentIdx = CROSSFIT_VARIANT_ORDER.indexOf(currentKey);
   const nextIdx = (currentIdx + 1) % CROSSFIT_VARIANT_ORDER.length;
   return CROSSFIT_VARIANT_ORDER[nextIdx];
+}
+
+/**
+ * Check if current variant is the peak phase (D)
+ */
+export function isCrossFitPeakPhase(planKey: CrossFitPlanKey): boolean {
+  return planKey === 'crossfit_peak_test_v1';
 }
