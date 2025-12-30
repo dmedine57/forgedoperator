@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase, getTrialDaysRemaining } from '@/lib/supabase';
+import { supabase, getTrialDaysRemaining, isDevToolsEnabled } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, Check, Zap, Clock } from 'lucide-react';
+import { Shield, Crosshair, Check, Zap, Clock, Loader2 } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import { toast } from 'sonner';
 import type { SubscriptionPlan } from '@/lib/supabase';
 
 const PLANS = [
@@ -38,12 +39,20 @@ const PLANS = [
 export default function Paywall() {
   const { user, signOut, refreshProfile, subscription } = useAuth();
   const [debugOpen, setDebugOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   
   const trialDaysRemaining = getTrialDaysRemaining(subscription);
   const isTrialExpired = subscription?.status === 'expired' || 
     (subscription?.status === 'trialing' && trialDaysRemaining === 0);
+
+  // Handle checkout canceled
+  useEffect(() => {
+    if (searchParams.get('checkout') === 'canceled') {
+      toast.info('Checkout canceled. You can try again when ready.');
+    }
+  }, [searchParams]);
 
   // Ensure subscription_status row exists on load
   useEffect(() => {
@@ -52,7 +61,7 @@ export default function Paywall() {
 
       const { data: existing } = await supabase
         .from('subscription_status')
-        .select('id')
+        .select('user_id')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -65,8 +74,6 @@ export default function Paywall() {
           .insert({ 
             user_id: user.id, 
             status: 'trialing',
-            trial_start_at: trialStartAt,
-            trial_end_at: trialEndAt
           });
         await refreshProfile();
       }
@@ -76,30 +83,30 @@ export default function Paywall() {
   }, [user, refreshProfile]);
 
   const handleSelectPlan = async (planId: string) => {
-    if (!supabase || !user || isProcessing) return;
+    if (!supabase || !user || processingPlan) return;
     
-    setIsProcessing(true);
+    setProcessingPlan(planId);
     
-    // DEV behavior: upsert subscription_status with active status and selected plan
-    const plan = planId as SubscriptionPlan;
-    
-    const { error } = await supabase
-      .from('subscription_status')
-      .upsert({
-        user_id: user.id,
-        status: 'active',
-        plan: plan,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id' });
+    try {
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { planId },
+      });
 
-    if (error) {
-      console.error('Failed to activate subscription:', error);
-      setIsProcessing(false);
-      return;
+      if (error) throw error;
+      
+      if (data?.url) {
+        // Open Stripe Checkout in new tab
+        window.open(data.url, '_blank');
+        toast.info('Stripe Checkout opened in a new tab');
+      } else {
+        throw new Error('No checkout URL received');
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error('Failed to start checkout. Please try again.');
+    } finally {
+      setProcessingPlan(null);
     }
-
-    await refreshProfile();
-    navigate('/week');
   };
 
   return (
@@ -107,8 +114,10 @@ export default function Paywall() {
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
 
-      {/* Debug Panel */}
-      <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
+      {/* Debug Panel - only in dev mode */}
+      {isDevToolsEnabled && (
+        <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
+      )}
 
       {/* Logo with debug trigger */}
       <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mb-4 z-10">
@@ -175,10 +184,19 @@ export default function Paywall() {
                 onClick={() => handleSelectPlan(plan.id)}
                 className="w-full font-mono"
                 variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
-                disabled={isProcessing}
+                disabled={!!processingPlan}
               >
-                <Zap className="w-4 h-4 mr-2" />
-                {isProcessing ? 'PROCESSING...' : 'SELECT'}
+                {processingPlan === plan.id ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    LOADING...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 mr-2" />
+                    SELECT
+                  </>
+                )}
               </Button>
             </CardContent>
           </Card>
@@ -194,13 +212,15 @@ export default function Paywall() {
       </Button>
 
       {/* DEV-only debug button */}
-      <button
-        type="button"
-        onClick={() => setDebugOpen(true)}
-        className="mt-4 text-[10px] font-mono text-yellow-600/50 hover:text-yellow-600 z-10 underline"
-      >
-        [DEV] Open Debug Panel
-      </button>
+      {isDevToolsEnabled && (
+        <button
+          type="button"
+          onClick={() => setDebugOpen(true)}
+          className="mt-4 text-[10px] font-mono text-yellow-600/50 hover:text-yellow-600 z-10 underline"
+        >
+          [DEV] Open Debug Panel
+        </button>
+      )}
     </div>
   );
 }

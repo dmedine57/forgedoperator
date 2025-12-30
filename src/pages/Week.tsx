@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
@@ -7,6 +7,7 @@ import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { toast } from 'sonner';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
@@ -26,7 +27,8 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function Week() {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { signOut, checkStripeSubscription } = useAuth();
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getTrainingPhaseInfo } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
@@ -45,6 +47,15 @@ export default function Week() {
   
   const deloadInfo = getDeloadInfo();
   const todayWarning = getMostSevereWarning(today);
+
+  // Check subscription after successful checkout
+  useEffect(() => {
+    if (searchParams.get('checkout') === 'success') {
+      toast.success('Payment successful! Your subscription is now active.');
+      checkStripeSubscription();
+    }
+  }, [searchParams, checkStripeSubscription]);
+
   const handleDaysChange = async (newDays: number[]) => {
     await updateTrainingDays(newDays);
     setShowDayPicker(false);
