@@ -6,7 +6,8 @@ import {
   PROGRAM_TEMPLATES, 
   WORKOUT_TEMPLATES, 
   DEFAULT_TRAINING_DAYS,
-  getWorkoutLabels
+  getWorkoutLabels,
+  resolveExerciseVariants
 } from '@/lib/programTemplates';
 
 export interface WorkoutWithItems extends Workout {
@@ -90,6 +91,7 @@ export function useTrainingData() {
   const [error, setError] = useState<string | null>(null);
   const [weekOverride, setWeekOverride] = useState<number | null>(devWeekOverride);
   const [newBlockBanner, setNewBlockBanner] = useState(false);
+  const [variantUpdateBanner, setVariantUpdateBanner] = useState(false);
 
   // Calculate deload info from training block
   const getDeloadInfo = useCallback((): DeloadInfo => {
@@ -178,7 +180,9 @@ export function useTrainingData() {
   const createTrainingBlock = async (
     templateKey: TemplateKey = 'ul_4',
     trainingDays?: number[],
-    startDate?: string
+    startDate?: string,
+    blockSequence: number = 1,
+    variantCycle: number = 0
   ) => {
     if (!supabase || !user) return null;
 
@@ -191,7 +195,7 @@ export function useTrainingData() {
       const blockStartDate = startDate || getNextMonday();
       const endDate = calculateEndDate(blockStartDate, 4);
 
-      // Create training block
+      // Create training block with variant tracking
       const { data: block, error: blockError } = await supabase
         .from('training_blocks')
         .insert({
@@ -203,14 +207,16 @@ export function useTrainingData() {
           weeks: 4,
           training_days: days,
           status: 'active',
-          template_key: templateKey
+          template_key: templateKey,
+          variant_cycle: variantCycle,
+          block_sequence: blockSequence
         })
         .select()
         .single();
 
       if (blockError) throw blockError;
 
-      // Create workouts using training_days mapping
+      // Create workouts using training_days mapping with resolved variants
       const createdWorkouts: WorkoutWithItems[] = [];
 
       for (let i = 0; i < workoutTemplates.length; i++) {
@@ -230,8 +236,11 @@ export function useTrainingData() {
 
         if (workoutError) throw workoutError;
 
-        // Insert exercises
-        const itemsToInsert = wTemplate.exercises.map((ex, index) => ({
+        // Resolve exercise variants based on variant cycle
+        const resolvedExercises = resolveExerciseVariants(wTemplate.exercises, variantCycle);
+
+        // Insert exercises with resolved variants
+        const itemsToInsert = resolvedExercises.map((ex, index) => ({
           workout_id: workout.id,
           user_id: user.id,
           order_index: index,
@@ -241,7 +250,8 @@ export function useTrainingData() {
           reps: ex.reps,
           intensity: ex.intensity,
           rest_seconds: ex.rest_seconds,
-          notes: ex.notes
+          notes: ex.notes,
+          slot_key: ex.slot_key || null
         }));
 
         const { data: items, error: itemsError } = await supabase
@@ -264,7 +274,7 @@ export function useTrainingData() {
     }
   };
 
-  // Handle block rollover
+  // Handle block rollover with variant rotation
   const handleBlockRollover = async (completedBlock: TrainingBlock) => {
     if (!supabase || !user) return null;
 
@@ -274,6 +284,13 @@ export function useTrainingData() {
       .update({ status: 'completed' })
       .eq('id', completedBlock.id);
 
+    // Calculate new variant cycle - rotate every 2 blocks
+    const newBlockSequence = (completedBlock.block_sequence || 1) + 1;
+    const shouldRotateVariant = newBlockSequence % 2 === 1 && newBlockSequence > 1;
+    const newVariantCycle = shouldRotateVariant 
+      ? ((completedBlock.variant_cycle || 0) + 1) 
+      : (completedBlock.variant_cycle || 0);
+
     // Create new block with same template_key and training_days, starting next Monday
     const templateKey = (completedBlock.template_key || 'ul_4') as TemplateKey;
     const trainingDays = completedBlock.training_days || DEFAULT_TRAINING_DAYS[templateKey];
@@ -281,7 +298,9 @@ export function useTrainingData() {
     const result = await createTrainingBlock(
       templateKey,
       trainingDays,
-      getNextMonday()
+      getNextMonday(),
+      newBlockSequence,
+      newVariantCycle
     );
 
     if (result) {
@@ -289,7 +308,13 @@ export function useTrainingData() {
       setWorkouts(result.workouts);
       setNewBlockBanner(true);
       
-      // Auto-hide banner after 5 seconds
+      // Show variant update banner if variants rotated
+      if (shouldRotateVariant) {
+        setVariantUpdateBanner(true);
+        setTimeout(() => setVariantUpdateBanner(false), 7000);
+      }
+      
+      // Auto-hide new block banner after 5 seconds
       setTimeout(() => setNewBlockBanner(false), 5000);
     }
 
@@ -300,6 +325,10 @@ export function useTrainingData() {
   const switchProgram = async (newTemplateKey: TemplateKey, trainingDays: number[]) => {
     if (!supabase || !user) return { error: new Error('Not authenticated') };
 
+    // Get current block sequence and variant cycle to carry over
+    const currentBlockSequence = trainingBlock?.block_sequence || 0;
+    const currentVariantCycle = trainingBlock?.variant_cycle || 0;
+
     // Mark current block as completed if exists
     if (trainingBlock) {
       await supabase
@@ -308,8 +337,14 @@ export function useTrainingData() {
         .eq('id', trainingBlock.id);
     }
 
-    // Create new block with new template
-    const result = await createTrainingBlock(newTemplateKey, trainingDays, getNextMonday());
+    // Create new block with new template (keep variant cycle)
+    const result = await createTrainingBlock(
+      newTemplateKey, 
+      trainingDays, 
+      getNextMonday(),
+      currentBlockSequence + 1,
+      currentVariantCycle
+    );
     
     if (result) {
       setTrainingBlock(result.block);
@@ -389,7 +424,16 @@ export function useTrainingData() {
         const lastBlock = completedBlocks?.[0];
         const templateKey = (lastBlock?.template_key || 'ul_4') as TemplateKey;
         const lastDays = lastBlock?.training_days || DEFAULT_TRAINING_DAYS[templateKey];
-        const result = await createTrainingBlock(templateKey, lastDays);
+        const lastBlockSequence = lastBlock?.block_sequence || 0;
+        const lastVariantCycle = lastBlock?.variant_cycle || 0;
+        
+        const result = await createTrainingBlock(
+          templateKey, 
+          lastDays, 
+          undefined,
+          lastBlockSequence + 1,
+          lastVariantCycle
+        );
         
         if (result) {
           setTrainingBlock(result.block);
@@ -462,6 +506,12 @@ export function useTrainingData() {
   };
 
   const dismissNewBlockBanner = () => setNewBlockBanner(false);
+  const dismissVariantUpdateBanner = () => setVariantUpdateBanner(false);
+  
+  // Get current variant cycle for UI display
+  const getVariantCycle = (): number => {
+    return trainingBlock?.variant_cycle || 0;
+  };
 
   useEffect(() => {
     fetchTrainingData();
@@ -484,6 +534,9 @@ export function useTrainingData() {
     setTestWeekOverride,
     updateTrainingDays,
     newBlockBanner,
-    dismissNewBlockBanner
+    dismissNewBlockBanner,
+    variantUpdateBanner,
+    dismissVariantUpdateBanner,
+    getVariantCycle
   };
 }

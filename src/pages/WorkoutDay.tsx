@@ -5,6 +5,7 @@ import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
 import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { MissionDebrief } from '@/lib/supabase';
+import { getVariantLabel } from '@/lib/programTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -26,7 +27,8 @@ import {
   History,
   Flame,
   Activity,
-  AlertTriangle
+  AlertTriangle,
+  Shuffle
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -41,8 +43,8 @@ export default function WorkoutDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { workouts, loading, logWorkoutCompletion, getDeloadInfo } = useTrainingData();
-  const { getSuggestedWeight, getLastExecution, getExerciseHistory, processProgression, loading: progressLoading } = useProgression();
+  const { workouts, loading, logWorkoutCompletion, getDeloadInfo, getVariantCycle } = useTrainingData();
+  const { getSuggestedWeight, getLastExecution, getExerciseHistory, getStreakCount, processProgression, loading: progressLoading } = useProgression();
   const { calculateMetrics, createDebrief, updateDebriefNotes } = useMissionDebriefs();
   const { getMostSevereWarning } = useFatigueWarnings();
   
@@ -62,12 +64,15 @@ export default function WorkoutDay() {
   const [progressionResults, setProgressionResults] = useState<Array<{exerciseName: string; outcome: string}>>([]);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string>('');
+  const [selectedSlotKey, setSelectedSlotKey] = useState<string | undefined>(undefined);
   const [missionHistoryOpen, setMissionHistoryOpen] = useState(false);
   const [currentDebrief, setCurrentDebrief] = useState<MissionDebrief | null>(null);
   const [debriefMetrics, setDebriefMetrics] = useState<DebriefMetrics | null>(null);
+  const variantCycle = getVariantCycle();
 
-  const openHistory = useCallback((exerciseName: string) => {
+  const openHistory = useCallback((exerciseName: string, slotKey?: string) => {
     setSelectedExercise(exerciseName);
+    setSelectedSlotKey(slotKey || undefined);
     setHistoryModalOpen(true);
   }, []);
 
@@ -86,7 +91,7 @@ export default function WorkoutDay() {
       const initialInputs: Record<string, ExerciseInputs> = {};
       workout.items.forEach(item => {
         if (item.name) {
-          const suggested = getSuggestedWeight(item.name);
+          const suggested = getSuggestedWeight(item.name, item.slot_key || undefined);
           initialInputs[item.id] = {
             weight: suggested > 0 ? suggested.toString() : '',
             reps: '',
@@ -141,13 +146,14 @@ export default function WorkoutDay() {
       return;
     }
 
-    // Build exercise performances
+    // Build exercise performances with slot_key
     const performances: ExercisePerformance[] = workout.items
       .filter(item => item.name)
       .map(item => {
         const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
         return {
           exerciseName: item.name!,
+          slotKey: item.slot_key || undefined,
           weight: inputs.weight ? parseFloat(inputs.weight) : null,
           reps: inputs.reps ? parseInt(inputs.reps) : null,
           rpe: inputs.rpe,
@@ -397,11 +403,13 @@ export default function WorkoutDay() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {workout.items.map((item, index) => {
-                  const suggested = item.name ? getSuggestedWeight(item.name) : 0;
-                  const lastExec = item.name ? getLastExecution(item.name) : null;
+                  const suggested = item.name ? getSuggestedWeight(item.name, item.slot_key || undefined) : 0;
+                  const lastExec = item.name ? getLastExecution(item.name, item.slot_key || undefined) : null;
+                  const streakCount = item.name ? getStreakCount(item.name, item.slot_key || undefined) : 0;
                   const originalSets = item.sets || 0;
                   const deloadSets = getDeloadSets(originalSets);
                   const deloadSuggested = getDeloadWeight(suggested);
+                  const variantLabel = item.slot_key ? getVariantLabel(item.slot_key, variantCycle) : null;
                   
                   return (
                     <div key={item.id} className="py-3 border-b border-border/30 last:border-0">
@@ -410,7 +418,15 @@ export default function WorkoutDay() {
                           {index + 1}
                         </span>
                         <div className="flex-1">
-                          <p className="font-mono text-sm">{item.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-mono text-sm">{item.name}</p>
+                            {variantLabel && (
+                              <span className="text-[10px] font-mono bg-violet-500/20 text-violet-400 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                                <Shuffle className="w-2.5 h-2.5" />
+                                {variantLabel}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex flex-wrap gap-2 mt-1">
                             {deloadInfo.isDeloadWeek && originalSets !== deloadSets ? (
                               <span className="text-xs text-amber-400">
@@ -440,15 +456,15 @@ export default function WorkoutDay() {
                                 )}
                               </div>
                             )}
-                            {lastExec && lastExec.streak_success > 0 && (
+                            {streakCount > 0 && (
                               <div className="flex items-center gap-1 text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">
                                 <Flame className="w-3 h-3" />
-                                <span>Streak: {lastExec.streak_success}/2</span>
+                                <span>Streak: {streakCount}/2</span>
                               </div>
                             )}
                             {lastExec && lastExec.last_weight && (
                               <button
-                                onClick={() => item.name && openHistory(item.name)}
+                                onClick={() => item.name && openHistory(item.name, item.slot_key || undefined)}
                                 className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
                               >
                                 <History className="w-3 h-3" />
@@ -661,6 +677,7 @@ export default function WorkoutDay() {
         isOpen={historyModalOpen}
         onClose={() => setHistoryModalOpen(false)}
         exerciseName={selectedExercise}
+        slotKey={selectedSlotKey}
         fetchHistory={getExerciseHistory}
       />
     </div>
