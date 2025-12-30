@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { CrossFitSession, CrossFitExercise, ScaleOption } from '@/lib/crossfitTemplates';
+import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS } from '@/lib/crossfitTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -47,6 +47,8 @@ export default function CrossFitDay() {
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
   const session = getCrossFitSessionForDay(dayIndexNum);
   const sessionDayNumber = getSessionDayNumber(dayIndexNum);
+  const currentPlan = CROSSFIT_PLANS[planKey];
+  const isVariantB = planKey === 'crossfit_forge_fire_v1';
   
   // Session state
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -300,6 +302,16 @@ export default function CrossFitDay() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">{session.focus}</p>
+                {isVariantB && (
+                  <div className="mt-3 bg-orange-500/10 border border-orange-500/30 rounded-lg px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-orange-400" />
+                      <p className="text-xs font-mono text-orange-400 font-bold">
+                        Short. Sharp. Repeatable.
+                      </p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 

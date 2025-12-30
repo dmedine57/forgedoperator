@@ -6,7 +6,7 @@
  * This is SEPARATE from traditional lifting - does NOT share progression
  */
 
-export type CrossFitPlanKey = 'crossfit_base_camp_v1';
+export type CrossFitPlanKey = 'crossfit_base_camp_v1' | 'crossfit_forge_fire_v1';
 export type CrossFitSessionType = 'cf_day_1' | 'cf_day_2' | 'cf_day_3' | 'cf_day_4';
 export type CrossFitScoreType = 'rounds_reps' | 'time' | 'completion' | 'intervals';
 export type ScaleOption = 'rx' | 'scaled' | 'limited';
@@ -307,8 +307,202 @@ export const CROSSFIT_BASE_CAMP_PLAN: CrossFitPlan = {
   ],
 };
 
+// ============================================================
+// CROSSFIT FORGE & FIRE PLAN (VARIANT B)
+// ============================================================
+
+const createForgeFireSessions = (weekNum: number): CrossFitSession[] => {
+  // Variant B progressions: density focus, not volume
+  const sqRepScheme = weekNum === 1 ? '5' : weekNum === 2 ? '4' : '3';
+  const sqSets = weekNum <= 2 ? '4' : '5';
+  const dlReps = weekNum === 1 ? '4' : weekNum === 2 ? '3' : '3';
+  const dlSets = weekNum <= 2 ? '4' : '5';
+  const sprintTime = weekNum <= 2 ? '8' : weekNum === 3 ? '9' : '10';
+  const classicTime = weekNum <= 2 ? '10' : '12';
+  const benchmarkTime = weekNum <= 2 ? '12' : weekNum === 3 ? '14' : '16';
+  const intervalRounds = weekNum <= 2 ? '5' : weekNum === 3 ? '6' : '7';
+
+  return [
+    // Day 1: Olympic Cycling + Sprint
+    {
+      dayNumber: 1,
+      title: 'Olympic Cycling + Sprint',
+      focus: 'Short. Sharp. Repeatable. Touch-and-go barbell cycling with sprint conditioning.',
+      duration: '60-70 min',
+      warmup: CF_OLYMPIC_WARMUP,
+      skillPrimer: [
+        { name: 'Touch-and-Go Clean Drill', sets: '3', reps: '5', notes: 'Light bar, fast elbows, quick turnover' },
+        { name: 'Clean Pull + Power Clean', sets: '2', reps: '2+2', notes: 'Build connection between pull and catch' },
+      ],
+      strength: [
+        { 
+          name: 'Power Clean (cycling)', 
+          sets: '4', 
+          reps: '3 TnG', 
+          intensity: 'RPE 7', 
+          notes: 'Touch-and-go sets. Moderate load, fast cycling.',
+          scaledOption: 'DB Power Clean'
+        },
+      ],
+      metcon: {
+        name: 'Sprint Couplet',
+        timeFrame: `${sprintTime} min AMRAP`,
+        type: 'amrap',
+        scoreType: 'rounds_reps',
+        rxExercises: [
+          { name: 'Power Clean', reps: weekNum <= 2 ? '9' : '12', notes: '115/80 lb', scaledOption: '75/55 lb', limitedOption: 'DB Clean 40/30' },
+          { name: 'Toes-to-Bar', reps: weekNum <= 2 ? '9' : '12', scaledOption: 'Knee Raises', limitedOption: 'V-ups' },
+        ],
+        scaledNotes: 'Reduce barbell weight, sub hanging knee raises',
+        limitedNotes: 'DB cleans, V-ups on floor',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 2: Squat/Press + Classic Metcon
+    {
+      dayNumber: 2,
+      title: 'Squat/Press Strength + Classic Metcon',
+      focus: 'Short. Sharp. Repeatable. Build strength then attack a classic triplet.',
+      duration: '65-75 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Front Squat (build)', sets: '3', reps: '3', notes: 'Building to working weight' },
+      ],
+      strength: [
+        { 
+          name: 'Front Squat', 
+          sets: sqSets, 
+          reps: sqRepScheme, 
+          intensity: 'RPE 7-8', 
+          notes: 'Focus on speed out of the hole. Week ' + weekNum + ' of 4.',
+          scaledOption: 'Goblet Squat'
+        },
+        { 
+          name: 'Push Press', 
+          sets: '3', 
+          reps: '5', 
+          intensity: 'RPE 7', 
+          notes: 'Fast dip-drive, locked out overhead',
+          scaledOption: 'DB Push Press'
+        },
+      ],
+      metcon: {
+        name: 'Classic Triplet',
+        timeFrame: `${classicTime} min AMRAP`,
+        type: 'amrap',
+        scoreType: 'rounds_reps',
+        rxExercises: [
+          { name: 'Thrusters', reps: '9', notes: '95/65 lb', scaledOption: '65/45 lb', limitedOption: 'DB Thrusters 35/25' },
+          { name: 'Pull-ups', reps: '12', scaledOption: 'Jumping Pull-ups', limitedOption: 'Ring Rows' },
+          { name: 'Bike / Row', reps: '15/12 cal', limitedOption: 'Run 200m' },
+        ],
+        scaledNotes: 'Lighter thrusters, jumping pull-ups or banded',
+        limitedNotes: 'DB thrusters, ring rows, run if no machine',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 3: Gymnastics Density + Intervals
+    {
+      dayNumber: 3,
+      title: 'Gymnastics Density + Repeat Intervals',
+      focus: 'Short. Sharp. Repeatable. Build kipping efficiency then maintain output across intervals.',
+      duration: '60-70 min',
+      warmup: CF_GYMNASTICS_WARMUP,
+      skillPrimer: [
+        { name: 'Kip Swing Drill', sets: '3', reps: '8', notes: 'Tight arch to hollow, no pull' },
+        { name: 'Strict + Kip Combo', sets: '3', reps: '1+3', notes: '1 strict pull-up, 3 kipping (or negatives + swings)', scaledOption: '1 banded strict + 3 kip attempts' },
+      ],
+      strength: [
+        { 
+          name: 'Kipping Gymnastics Work', 
+          sets: '5', 
+          reps: 'Max unbroken or 5-8 reps', 
+          intensity: 'Sustainable', 
+          notes: 'Choose: Kipping pull-ups, TTB, or HSPU. Focus on rhythm and efficiency.',
+          scaledOption: 'Strict or banded variations'
+        },
+      ],
+      metcon: {
+        name: 'Repeat Intervals',
+        timeFrame: `${intervalRounds} rounds`,
+        type: 'intervals',
+        scoreType: 'intervals',
+        rxExercises: [
+          { name: 'Bike / Row / Run', reps: ':60-:90 hard effort', notes: 'Track watts or pace' },
+          { name: 'Rest', reps: ':60-:90', notes: 'Goal: <5% drop between rounds' },
+        ],
+        scaledNotes: 'Reduce intensity, extend rest to 1:1 work/rest',
+        limitedNotes: 'Any available cardio. 100 singles jump rope if no machine.',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 4: Hinge Strength + Benchmark-Style
+    {
+      dayNumber: 4,
+      title: 'Hinge Strength + Benchmark Effort',
+      focus: 'Short. Sharp. Repeatable. Deadlift speed work followed by a benchmark-style challenge.',
+      duration: '65-75 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Deadlift (build)', sets: '3', reps: '3', notes: 'Speed focus, building to working weight' },
+        { name: 'Clean Pulls', sets: '2', reps: '3', notes: 'Extension and bar speed' },
+      ],
+      strength: [
+        { 
+          name: 'Deadlift', 
+          sets: dlSets, 
+          reps: dlReps, 
+          intensity: 'RPE ≤8', 
+          notes: 'Speed off floor. Reset each rep. No grinding.',
+          scaledOption: 'Trap Bar or KB Deadlift'
+        },
+      ],
+      metcon: {
+        name: 'Benchmark Effort',
+        timeFrame: `${benchmarkTime} min (for time or cap)`,
+        type: 'for_time',
+        scoreType: 'time',
+        rxExercises: [
+          { name: 'Deadlifts', reps: '21-15-9', notes: '155/105 lb', scaledOption: '115/75 lb', limitedOption: 'DB Deadlift 50/35' },
+          { name: 'Box Jump Overs', reps: '21-15-9', notes: '24/20 in', scaledOption: 'Step-overs', limitedOption: 'Lateral hops' },
+          { name: 'Handstand Push-ups', reps: '15-12-9', scaledOption: 'Pike Push-ups', limitedOption: 'DB Push Press' },
+        ],
+        scaledNotes: 'Lighter deadlift, step-overs, pike push-ups from box',
+        limitedNotes: 'DB movements throughout, lateral hops for box',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+  ];
+};
+
+export const CROSSFIT_FORGE_FIRE_PLAN: CrossFitPlan = {
+  key: 'crossfit_forge_fire_v1',
+  name: 'CrossFit Forge & Fire',
+  variant: 'B',
+  description: 'Short. Sharp. Repeatable. Increased intensity and density with faster metcons and moderate-to-heavy loading.',
+  frequency: 4,
+  blockLength: 4,
+  sessionDuration: '60-75 min',
+  goals: [
+    'Develop faster bar cycling and repeatable power',
+    'Improve kipping gymnastics efficiency',
+    'Build capacity for shorter, sharper efforts',
+    'Establish benchmark baselines',
+  ],
+  weeks: [
+    { weekNumber: 1, sessions: createForgeFireSessions(1), progressionNotes: 'Establish pace. Focus on consistent transitions.' },
+    { weekNumber: 2, sessions: createForgeFireSessions(2), progressionNotes: 'Slight density increase. Push cycle speed.' },
+    { weekNumber: 3, sessions: createForgeFireSessions(3), progressionNotes: 'Reduced rest. Maintain output across sets.' },
+    { weekNumber: 4, sessions: createForgeFireSessions(4), progressionNotes: 'Peak density. Test repeatable power.' },
+  ],
+};
+
 export const CROSSFIT_PLANS: Record<CrossFitPlanKey, CrossFitPlan> = {
   crossfit_base_camp_v1: CROSSFIT_BASE_CAMP_PLAN,
+  crossfit_forge_fire_v1: CROSSFIT_FORGE_FIRE_PLAN,
 };
 
 // ============================================================
@@ -378,10 +572,37 @@ export const DEFAULT_CROSSFIT_DAYS: number[] = [1, 2, 4, 5];
 
 /**
  * Strain scores for fatigue system
+ * Variant B has higher strain than Variant A
  */
-export const CROSSFIT_STRAIN_SCORES: Record<CrossFitSessionType, number> = {
-  cf_day_1: 3, // Olympic + Short Metcon
-  cf_day_2: 4, // Squat + Mixed Modal (higher)
-  cf_day_3: 3, // Gymnastics + Intervals
-  cf_day_4: 4, // Hinge + Long Metcon (higher)
+export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSessionType, number>> = {
+  crossfit_base_camp_v1: {
+    cf_day_1: 3,
+    cf_day_2: 4,
+    cf_day_3: 3,
+    cf_day_4: 4,
+  },
+  crossfit_forge_fire_v1: {
+    cf_day_1: 4, // Higher intensity sprints
+    cf_day_2: 5, // Heavier + classic metcon
+    cf_day_3: 4, // Kipping + repeat intervals
+    cf_day_4: 5, // Benchmark effort
+  },
 };
+
+/**
+ * Ordered list of CrossFit variants for rotation
+ */
+export const CROSSFIT_VARIANT_ORDER: CrossFitPlanKey[] = [
+  'crossfit_base_camp_v1',
+  'crossfit_forge_fire_v1',
+  // Future: 'crossfit_engine_v1', 'crossfit_peak_v1'
+];
+
+/**
+ * Get next variant in rotation
+ */
+export function getNextCrossFitVariant(currentKey: CrossFitPlanKey): CrossFitPlanKey {
+  const currentIdx = CROSSFIT_VARIANT_ORDER.indexOf(currentKey);
+  const nextIdx = (currentIdx + 1) % CROSSFIT_VARIANT_ORDER.length;
+  return CROSSFIT_VARIANT_ORDER[nextIdx];
+}

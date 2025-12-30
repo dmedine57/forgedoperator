@@ -8,9 +8,21 @@ import {
   Flame,
   Info,
   X,
-  Calendar
+  Calendar,
+  ChevronDown
 } from 'lucide-react';
-import { CrossFitPlanKey, CROSSFIT_PLANS, DEFAULT_CROSSFIT_DAYS } from '@/lib/crossfitTemplates';
+import { 
+  CrossFitPlanKey, 
+  CROSSFIT_PLANS, 
+  DEFAULT_CROSSFIT_DAYS,
+  CROSSFIT_VARIANT_ORDER 
+} from '@/lib/crossfitTemplates';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -130,13 +142,39 @@ export default function CrossFitPlanSettings({
 
         {enabled && (
           <>
-            {/* Current Plan Display */}
+            {/* Current Plan Display with Variant Selector */}
             <div className="bg-muted/30 rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-mono text-muted-foreground">ACTIVE PLAN</p>
-                <Badge variant="secondary" className="font-mono text-xs">
-                  VARIANT {plan?.variant || 'A'}
-                </Badge>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="secondary" size="sm" className="font-mono text-xs h-6 gap-1">
+                      VARIANT {plan?.variant || 'A'}
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {CROSSFIT_VARIANT_ORDER.map((variantKey) => {
+                      const variantPlan = CROSSFIT_PLANS[variantKey];
+                      return (
+                        <DropdownMenuItem
+                          key={variantKey}
+                          onClick={() => onPlanKeyChange(variantKey)}
+                          className={`font-mono text-xs ${variantKey === planKey ? 'bg-accent' : ''}`}
+                        >
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-bold">
+                              {variantPlan.variant}: {variantPlan.name}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {variantPlan.description.substring(0, 50)}...
+                            </span>
+                          </div>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
               <p className="font-mono font-bold">{plan?.name || 'CrossFit Base Camp'}</p>
               <p className="text-xs text-muted-foreground mt-1">{plan?.description}</p>
