@@ -203,7 +203,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          availability_days_per_week: number | null
           avatar_url: string | null
+          bike_baselines: Json | null
           bike_plan_key: string | null
           created_at: string | null
           crossfit_days: number[] | null
@@ -211,20 +213,33 @@ export type Database = {
           crossfit_plan_enabled: boolean | null
           crossfit_plan_key: string | null
           crossfit_start_date: string | null
+          current_activities: string[] | null
           email: string | null
+          equipment: string[] | null
+          experience_level: string | null
+          focus_mode: string | null
           full_name: string | null
           height_in: number | null
           id: string
           lift_plan_enabled: boolean | null
           lifting_days_per_week: number | null
+          lifting_template_pref: string | null
+          limitations: string[] | null
+          limitations_other: string | null
+          onboarding_answers: Json | null
           onboarding_complete: boolean | null
+          primary_goals: string[] | null
+          run_baselines: Json | null
           run_plan_key: string | null
+          session_length_pref: string | null
           training_focus: string | null
           updated_at: string | null
           weight_lb: number | null
         }
         Insert: {
+          availability_days_per_week?: number | null
           avatar_url?: string | null
+          bike_baselines?: Json | null
           bike_plan_key?: string | null
           created_at?: string | null
           crossfit_days?: number[] | null
@@ -232,20 +247,33 @@ export type Database = {
           crossfit_plan_enabled?: boolean | null
           crossfit_plan_key?: string | null
           crossfit_start_date?: string | null
+          current_activities?: string[] | null
           email?: string | null
+          equipment?: string[] | null
+          experience_level?: string | null
+          focus_mode?: string | null
           full_name?: string | null
           height_in?: number | null
           id: string
           lift_plan_enabled?: boolean | null
           lifting_days_per_week?: number | null
+          lifting_template_pref?: string | null
+          limitations?: string[] | null
+          limitations_other?: string | null
+          onboarding_answers?: Json | null
           onboarding_complete?: boolean | null
+          primary_goals?: string[] | null
+          run_baselines?: Json | null
           run_plan_key?: string | null
+          session_length_pref?: string | null
           training_focus?: string | null
           updated_at?: string | null
           weight_lb?: number | null
         }
         Update: {
+          availability_days_per_week?: number | null
           avatar_url?: string | null
+          bike_baselines?: Json | null
           bike_plan_key?: string | null
           created_at?: string | null
           crossfit_days?: number[] | null
@@ -253,14 +281,25 @@ export type Database = {
           crossfit_plan_enabled?: boolean | null
           crossfit_plan_key?: string | null
           crossfit_start_date?: string | null
+          current_activities?: string[] | null
           email?: string | null
+          equipment?: string[] | null
+          experience_level?: string | null
+          focus_mode?: string | null
           full_name?: string | null
           height_in?: number | null
           id?: string
           lift_plan_enabled?: boolean | null
           lifting_days_per_week?: number | null
+          lifting_template_pref?: string | null
+          limitations?: string[] | null
+          limitations_other?: string | null
+          onboarding_answers?: Json | null
           onboarding_complete?: boolean | null
+          primary_goals?: string[] | null
+          run_baselines?: Json | null
           run_plan_key?: string | null
+          session_length_pref?: string | null
           training_focus?: string | null
           updated_at?: string | null
           weight_lb?: number | null

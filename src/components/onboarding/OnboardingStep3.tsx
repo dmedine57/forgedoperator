@@ -1,0 +1,367 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Calendar, Clock, Dumbbell, AlertTriangle, Ruler } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+const DAYS_PER_WEEK = [
+  { id: 3, label: '3 Days' },
+  { id: 4, label: '4 Days' },
+  { id: 5, label: '5 Days' },
+  { id: 6, label: '6 Days' },
+];
+
+const WEEKDAYS = [
+  { index: 0, short: 'SUN', full: 'Sunday' },
+  { index: 1, short: 'MON', full: 'Monday' },
+  { index: 2, short: 'TUE', full: 'Tuesday' },
+  { index: 3, short: 'WED', full: 'Wednesday' },
+  { index: 4, short: 'THU', full: 'Thursday' },
+  { index: 5, short: 'FRI', full: 'Friday' },
+  { index: 6, short: 'SAT', full: 'Saturday' },
+];
+
+const SESSION_LENGTHS = [
+  { id: '30_45', label: '30–45 minutes' },
+  { id: '45_60', label: '45–60 minutes' },
+  { id: '60_75', label: '60–75 minutes' },
+];
+
+const EQUIPMENT_OPTIONS = [
+  { id: 'full_gym', label: 'Full gym (barbell, rack, plates)' },
+  { id: 'dumbbells', label: 'Dumbbells only' },
+  { id: 'bands', label: 'Bands only' },
+  { id: 'minimal', label: 'Minimal / bodyweight' },
+];
+
+const LIMITATION_OPTIONS = [
+  { id: 'none', label: 'None' },
+  { id: 'shoulder', label: 'Shoulder' },
+  { id: 'back', label: 'Back' },
+  { id: 'knee', label: 'Knee' },
+  { id: 'hip', label: 'Hip' },
+  { id: 'other', label: 'Other' },
+];
+
+interface OnboardingStep3Props {
+  daysPerWeek: number;
+  trainingDays: number[];
+  sessionLength: string;
+  equipment: string[];
+  limitations: string[];
+  limitationsOther: string;
+  heightIn: string;
+  weightLb: string;
+  onDaysPerWeekChange: (days: number) => void;
+  onTrainingDaysChange: (days: number[]) => void;
+  onSessionLengthChange: (length: string) => void;
+  onEquipmentChange: (equipment: string[]) => void;
+  onLimitationsChange: (limitations: string[]) => void;
+  onLimitationsOtherChange: (text: string) => void;
+  onHeightChange: (height: string) => void;
+  onWeightChange: (weight: string) => void;
+}
+
+export default function OnboardingStep3({
+  daysPerWeek,
+  trainingDays,
+  sessionLength,
+  equipment,
+  limitations,
+  limitationsOther,
+  heightIn,
+  weightLb,
+  onDaysPerWeekChange,
+  onTrainingDaysChange,
+  onSessionLengthChange,
+  onEquipmentChange,
+  onLimitationsChange,
+  onLimitationsOtherChange,
+  onHeightChange,
+  onWeightChange,
+}: OnboardingStep3Props) {
+  const toggleTrainingDay = (index: number) => {
+    if (trainingDays.includes(index)) {
+      onTrainingDaysChange(trainingDays.filter((d) => d !== index));
+    } else if (trainingDays.length < daysPerWeek) {
+      onTrainingDaysChange([...trainingDays, index].sort((a, b) => a - b));
+    }
+  };
+
+  const toggleEquipment = (id: string) => {
+    if (equipment.includes(id)) {
+      onEquipmentChange(equipment.filter((e) => e !== id));
+    } else {
+      onEquipmentChange([...equipment, id]);
+    }
+  };
+
+  const toggleLimitation = (id: string) => {
+    if (id === 'none') {
+      onLimitationsChange(['none']);
+      return;
+    }
+    
+    const newLimitations = limitations.filter((l) => l !== 'none');
+    if (newLimitations.includes(id)) {
+      onLimitationsChange(newLimitations.filter((l) => l !== id));
+    } else {
+      onLimitationsChange([...newLimitations, id]);
+    }
+  };
+
+  const handleDaysPerWeekChange = (days: number) => {
+    onDaysPerWeekChange(days);
+    // Reset training days if current selection exceeds new limit
+    if (trainingDays.length > days) {
+      onTrainingDaysChange(trainingDays.slice(0, days));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Days Per Week */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">HOW MANY DAYS PER WEEK CAN YOU TRAIN?</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <RadioGroup
+            value={String(daysPerWeek)}
+            onValueChange={(v) => handleDaysPerWeekChange(Number(v))}
+            className="grid grid-cols-2 gap-3"
+          >
+            {DAYS_PER_WEEK.map((option) => (
+              <div
+                key={option.id}
+                className={`flex items-center justify-center p-3 rounded border transition-all cursor-pointer ${
+                  daysPerWeek === option.id
+                    ? 'bg-primary/10 border-primary/50'
+                    : 'border-border/50 hover:border-primary/30 hover:bg-card'
+                }`}
+                onClick={() => handleDaysPerWeekChange(option.id)}
+              >
+                <RadioGroupItem value={String(option.id)} id={`days-${option.id}`} className="sr-only" />
+                <Label htmlFor={`days-${option.id}`} className="font-mono text-sm cursor-pointer">
+                  {option.label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </CardContent>
+      </Card>
+
+      {/* Training Day Picker */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">SELECT YOUR TRAINING DAYS</CardTitle>
+          </div>
+          <CardDescription className="font-mono text-xs">
+            Select exactly {daysPerWeek} days. ({trainingDays.length}/{daysPerWeek} selected)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-7 gap-2">
+            {WEEKDAYS.map((day) => {
+              const isSelected = trainingDays.includes(day.index);
+              const isDisabled = !isSelected && trainingDays.length >= daysPerWeek;
+              const orderIndex = trainingDays.indexOf(day.index) + 1;
+
+              return (
+                <button
+                  key={day.index}
+                  type="button"
+                  disabled={isDisabled}
+                  onClick={() => toggleTrainingDay(day.index)}
+                  className={cn(
+                    'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
+                    isSelected
+                      ? 'bg-primary/20 border-primary text-primary'
+                      : isDisabled
+                      ? 'opacity-40 cursor-not-allowed border-border/30'
+                      : 'border-border/50 hover:border-primary/30 hover:bg-card cursor-pointer'
+                  )}
+                >
+                  <span className="font-mono text-xs">{day.short}</span>
+                  {isSelected && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-mono rounded-full flex items-center justify-center">
+                      {orderIndex}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs font-mono text-muted-foreground pt-3">
+            Sunday is considered the first day of the training week.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Session Length */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">PREFERRED SESSION LENGTH</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <RadioGroup value={sessionLength} onValueChange={onSessionLengthChange} className="space-y-3">
+            {SESSION_LENGTHS.map((option) => (
+              <div
+                key={option.id}
+                className={`flex items-center space-x-3 p-3 rounded border transition-all cursor-pointer ${
+                  sessionLength === option.id
+                    ? 'bg-primary/10 border-primary/50'
+                    : 'border-border/50 hover:border-primary/30 hover:bg-card'
+                }`}
+                onClick={() => onSessionLengthChange(option.id)}
+              >
+                <RadioGroupItem value={option.id} id={`session-${option.id}`} />
+                <Label htmlFor={`session-${option.id}`} className="font-mono text-sm cursor-pointer">
+                  {option.label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </CardContent>
+      </Card>
+
+      {/* Equipment */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Dumbbell className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">AVAILABLE EQUIPMENT</CardTitle>
+          </div>
+          <CardDescription className="font-mono text-xs">
+            Select all that apply.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {EQUIPMENT_OPTIONS.map((option) => {
+            const isSelected = equipment.includes(option.id);
+            return (
+              <div
+                key={option.id}
+                className={`flex items-center space-x-3 p-3 rounded border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-primary/10 border-primary/50'
+                    : 'border-border/50 hover:border-primary/30 hover:bg-card'
+                }`}
+                onClick={() => toggleEquipment(option.id)}
+              >
+                <Checkbox
+                  id={`equipment-${option.id}`}
+                  checked={isSelected}
+                  onCheckedChange={() => toggleEquipment(option.id)}
+                  className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                />
+                <Label htmlFor={`equipment-${option.id}`} className="font-mono text-sm cursor-pointer">
+                  {option.label}
+                </Label>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Limitations */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">LIMITATIONS OR INJURIES</CardTitle>
+          </div>
+          <CardDescription className="font-mono text-xs">
+            Select all that apply.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {LIMITATION_OPTIONS.map((option) => {
+            const isSelected = limitations.includes(option.id);
+            return (
+              <div
+                key={option.id}
+                className={`flex items-center space-x-3 p-3 rounded border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-primary/10 border-primary/50'
+                    : 'border-border/50 hover:border-primary/30 hover:bg-card'
+                }`}
+                onClick={() => toggleLimitation(option.id)}
+              >
+                <Checkbox
+                  id={`limitation-${option.id}`}
+                  checked={isSelected}
+                  onCheckedChange={() => toggleLimitation(option.id)}
+                  className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                />
+                <Label htmlFor={`limitation-${option.id}`} className="font-mono text-sm cursor-pointer">
+                  {option.label}
+                </Label>
+              </div>
+            );
+          })}
+          {limitations.includes('other') && (
+            <Textarea
+              placeholder="Please describe your limitation..."
+              value={limitationsOther}
+              onChange={(e) => onLimitationsOtherChange(e.target.value)}
+              className="font-mono text-sm mt-2"
+              rows={2}
+            />
+          )}
+          <p className="text-xs font-mono text-muted-foreground pt-2">
+            Used to modify exercise selection and loading.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Body Metrics */}
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Ruler className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">OPTIONAL BODY METRICS</CardTitle>
+          </div>
+          <CardDescription className="font-mono text-xs">
+            Used for bodyweight exercises and future performance modeling
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="font-mono text-xs text-muted-foreground">Height (inches)</Label>
+              <Input
+                type="number"
+                placeholder="e.g., 70"
+                value={heightIn}
+                onChange={(e) => onHeightChange(e.target.value)}
+                className="font-mono text-sm mt-1"
+              />
+            </div>
+            <div>
+              <Label className="font-mono text-xs text-muted-foreground">Weight (lb)</Label>
+              <Input
+                type="number"
+                placeholder="e.g., 180"
+                value={weightLb}
+                onChange={(e) => onWeightChange(e.target.value)}
+                className="font-mono text-sm mt-1"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
