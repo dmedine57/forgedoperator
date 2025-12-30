@@ -17,6 +17,8 @@ import { Label } from '@/components/ui/label';
 import ExerciseHistoryModal from '@/components/ExerciseHistoryModal';
 import MissionHistoryDrawer from '@/components/MissionHistoryDrawer';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
+import RestTimerControl from '@/components/RestTimerControl';
+import FloatingRestTimer from '@/components/FloatingRestTimer';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -633,6 +635,15 @@ export default function WorkoutDay() {
                         {item.notes && (
                           <p className="text-xs text-muted-foreground">{item.notes}</p>
                         )}
+
+                        {/* Rest Timer - only for exercises with sets/reps */}
+                        {item.name && item.sets && item.sets > 0 && !isCompleted && (
+                          <RestTimerControl
+                            sessionId={workout.id}
+                            exerciseId={item.id}
+                            exerciseName={item.name}
+                          />
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -700,6 +711,9 @@ export default function WorkoutDay() {
         slotKey={selectedSlotKey}
         fetchHistory={getExerciseHistory}
       />
+
+      {/* Floating Rest Timer */}
+      {sessionStarted && <FloatingRestTimer />}
     </div>
   );
 }
