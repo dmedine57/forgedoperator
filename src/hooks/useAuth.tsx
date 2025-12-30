@@ -13,6 +13,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  checkStripeSubscription: () => Promise<void>;
   updateOnboardingComplete: (complete: boolean) => Promise<{ error: Error | null }>;
   updateSubscriptionStatus: (status: SubscriptionState, plan?: string) => Promise<{ error: Error | null }>;
 }
@@ -100,6 +101,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = async () => {
     if (user && supabase) {
       await fetchProfile(user.id);
+    }
+  };
+
+  // Check subscription status from Stripe
+  const checkStripeSubscription = async () => {
+    if (!supabase || !session) return;
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('check-subscription');
+      
+      if (error) {
+        console.error('Error checking Stripe subscription:', error);
+        return;
+      }
+      
+      // Refresh profile to get updated subscription_status from DB
+      if (user) {
+        await fetchProfile(user.id);
+      }
+    } catch (err) {
+      console.error('Failed to check Stripe subscription:', err);
     }
   };
 
@@ -279,6 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signIn,
         signOut,
+        checkStripeSubscription,
         refreshProfile,
         updateOnboardingComplete,
         updateSubscriptionStatus,
