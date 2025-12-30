@@ -1,63 +1,267 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, ArrowRight, CheckCircle } from 'lucide-react';
+import { Shield, Crosshair, ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import OnboardingStep1 from '@/components/onboarding/OnboardingStep1';
+import OnboardingStep2 from '@/components/onboarding/OnboardingStep2';
+import OnboardingStep3 from '@/components/onboarding/OnboardingStep3';
+import OnboardingStep4, { generateTrackRecommendations, getDefaultEnabledTracks } from '@/components/onboarding/OnboardingStep4';
+import OnboardingComplete from '@/components/onboarding/OnboardingComplete';
+import { supabase } from '@/lib/supabase';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const STEPS = [
-  { id: 1, title: 'Training Goals', description: 'What do you want to achieve?' },
-  { id: 2, title: 'Experience Level', description: 'How long have you been training?' },
-  { id: 3, title: 'Availability', description: 'How often can you train?' },
+  { id: 1, title: 'MISSION OBJECTIVE', description: 'Define your primary training objective' },
+  { id: 2, title: 'OPERATOR PROFILE', description: 'Establish your training background' },
+  { id: 3, title: 'OPERATIONAL CONSTRAINTS', description: 'Define your available training window' },
+  { id: 4, title: 'TRACK ASSIGNMENT', description: 'Review recommended training tracks' },
 ];
+
+interface RunBaselines {
+  threeMileTime?: string;
+  fiveKTime?: string;
+  tenKTime?: string;
+  weeklyMiles?: string;
+}
+
+interface BikeBaselines {
+  weeklyHours?: string;
+}
 
 export default function Onboarding() {
   const navigate = useNavigate();
-  const { updateOnboardingComplete, refreshProfile } = useAuth();
+  const { updateOnboardingComplete, refreshProfile, user } = useAuth();
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [debugOpen, setDebugOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showComplete, setShowComplete] = useState(false);
+
+  // Step 1 state
+  const [objectives, setObjectives] = useState<string[]>([]);
+  const [focusMode, setFocusMode] = useState<string>('strength');
+
+  // Step 2 state
+  const [experienceLevel, setExperienceLevel] = useState<string>('intermediate');
+  const [currentActivities, setCurrentActivities] = useState<string[]>(['lifting']);
+  const [liftingTemplatePref, setLiftingTemplatePref] = useState<string>('recommend');
+  const [runBaselines, setRunBaselines] = useState<RunBaselines>({});
+  const [bikeBaselines, setBikeBaselines] = useState<BikeBaselines>({});
+
+  // Step 3 state
+  const [daysPerWeek, setDaysPerWeek] = useState<number>(4);
+  const [trainingDays, setTrainingDays] = useState<number[]>([1, 2, 4, 5]);
+  const [sessionLength, setSessionLength] = useState<string>('45_60');
+  const [equipment, setEquipment] = useState<string[]>(['full_gym']);
+  const [limitations, setLimitations] = useState<string[]>(['none']);
+  const [limitationsOther, setLimitationsOther] = useState<string>('');
+  const [heightIn, setHeightIn] = useState<string>('');
+  const [weightLb, setWeightLb] = useState<string>('');
+
+  // Step 4 state
+  const trackRecommendations = useMemo(
+    () => generateTrackRecommendations(focusMode, currentActivities),
+    [focusMode, currentActivities]
+  );
+  const [enabledTracks, setEnabledTracks] = useState<string[]>(() =>
+    getDefaultEnabledTracks(trackRecommendations)
+  );
+
+  // Update enabled tracks when recommendations change
+  const handleStep4Entry = () => {
+    const newRecommendations = generateTrackRecommendations(focusMode, currentActivities);
+    setEnabledTracks(getDefaultEnabledTracks(newRecommendations));
+  };
+
+  const handleToggleTrack = (trackId: string) => {
+    setEnabledTracks((prev) =>
+      prev.includes(trackId) ? prev.filter((t) => t !== trackId) : [...prev, trackId]
+    );
+  };
 
   const handleNext = () => {
     if (currentStep < STEPS.length) {
+      if (currentStep === 3) {
+        handleStep4Entry();
+      }
       setCurrentStep(currentStep + 1);
     }
   };
 
-  const handleComplete = async () => {
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const canProceed = () => {
+    switch (currentStep) {
+      case 1:
+        return objectives.length > 0 && focusMode;
+      case 2:
+        return experienceLevel && currentActivities.length > 0 && liftingTemplatePref;
+      case 3:
+        return trainingDays.length === daysPerWeek && sessionLength && equipment.length > 0;
+      case 4:
+        return enabledTracks.length > 0;
+      default:
+        return true;
+    }
+  };
+
+  const determineLiftingTemplate = (): string => {
+    if (liftingTemplatePref !== 'recommend') {
+      return liftingTemplatePref;
+    }
+    // Deterministic recommendation based on days
+    if (daysPerWeek <= 3) return 'fb_3';
+    if (daysPerWeek === 4) return 'ul_4';
+    return 'mg_5';
+  };
+
+  const handleConfirmAndDeploy = async () => {
+    if (!supabase || !user) return;
     setIsSubmitting(true);
-    
-    // Update onboarding_complete in the database
-    const { error } = await updateOnboardingComplete(true);
-    
-    if (error) {
+
+    try {
+      // Prepare the full onboarding answers payload
+      const onboardingAnswers = {
+        objectives,
+        focusMode,
+        experienceLevel,
+        currentActivities,
+        liftingTemplatePref,
+        runBaselines,
+        bikeBaselines,
+        daysPerWeek,
+        trainingDays,
+        sessionLength,
+        equipment,
+        limitations,
+        limitationsOther,
+        heightIn,
+        weightLb,
+        enabledTracks,
+        completedAt: new Date().toISOString(),
+      };
+
+      // Determine the lifting template to use
+      const templateKey = determineLiftingTemplate();
+
+      // Update profile with all onboarding data
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({
+          primary_goals: objectives,
+          focus_mode: focusMode,
+          experience_level: experienceLevel,
+          current_activities: currentActivities,
+          lifting_template_pref: liftingTemplatePref,
+          run_baselines: Object.keys(runBaselines).length > 0 ? runBaselines : null,
+          bike_baselines: Object.keys(bikeBaselines).length > 0 ? bikeBaselines : null,
+          availability_days_per_week: daysPerWeek,
+          training_days: trainingDays,
+          session_length_pref: sessionLength,
+          equipment,
+          limitations: limitations.includes('none') ? null : limitations,
+          limitations_other: limitationsOther || null,
+          height_in: heightIn ? parseInt(heightIn) : null,
+          weight_lb: weightLb ? parseFloat(weightLb) : null,
+          onboarding_answers: onboardingAnswers,
+          lift_plan_enabled: enabledTracks.includes('lift'),
+          crossfit_plan_enabled: enabledTracks.includes('crossfit'),
+          crossfit_days: enabledTracks.includes('crossfit') ? trainingDays.slice(0, 4) : null,
+          lifting_days_per_week: daysPerWeek,
+        })
+        .eq('id', user.id);
+
+      if (profileError) throw profileError;
+
+      // Create initial training block if lift track is enabled
+      if (enabledTracks.includes('lift')) {
+        // Calculate start date as next Monday
+        const today = new Date();
+        const dayOfWeek = today.getDay();
+        const daysUntilMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
+        const startDate = new Date(today);
+        startDate.setDate(today.getDate() + daysUntilMonday);
+        const startDateStr = startDate.toISOString().split('T')[0];
+
+        // Calculate end date (4 weeks)
+        const endDate = new Date(startDate);
+        endDate.setDate(startDate.getDate() + 27);
+        const endDateStr = endDate.toISOString().split('T')[0];
+
+        // Check if a block already exists
+        const { data: existingBlock } = await supabase
+          .from('training_blocks')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .maybeSingle();
+
+        if (!existingBlock) {
+          const { error: blockError } = await supabase.from('training_blocks').insert({
+            user_id: user.id,
+            title: 'Training Block 1',
+            template_key: templateKey,
+            training_days: trainingDays,
+            start_date: startDateStr,
+            end_date: endDateStr,
+            weeks: 4,
+            deload_week: 4,
+            deload_enabled: true,
+            status: 'active',
+          });
+
+          if (blockError) {
+            console.error('Block creation error:', blockError);
+          }
+        }
+      }
+
+      // Mark onboarding as complete
+      const { error: onboardingError } = await updateOnboardingComplete(true);
+      if (onboardingError) throw onboardingError;
+
+      // Refresh profile
+      await refreshProfile();
+
+      // Show completion screen
+      setShowComplete(true);
+    } catch (error) {
+      console.error('Onboarding error:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Failed to save onboarding status. Please try again.',
+        description: 'Failed to save onboarding data. Please try again.',
       });
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    // Re-fetch profile to update local state
-    await refreshProfile();
-    
-    toast({
-      title: 'Onboarding Complete',
-      description: 'Welcome to Forged Operator!',
-    });
-
-    // Navigate - the router will handle showing paywall if needed
-    navigate('/');
   };
 
+  const handleBegin = () => {
+    navigate('/week');
+  };
+
+  if (showComplete) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
+        <div className="w-full max-w-md z-10">
+          <OnboardingComplete onBegin={handleBegin} isLoading={false} />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col items-center p-4 relative overflow-hidden">
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
 
@@ -65,23 +269,23 @@ export default function Onboarding() {
       <OperatorDebugPanel isOpen={debugOpen} onClose={() => setDebugOpen(false)} />
 
       {/* Logo with debug trigger */}
-      <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mb-8 z-10">
+      <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mt-6 mb-4 z-10">
         <div className="relative">
-          <Shield className="w-10 h-10 text-primary" />
-          <Crosshair className="w-5 h-5 text-accent absolute -bottom-1 -right-1" />
+          <Shield className="w-8 h-8 text-primary" />
+          <Crosshair className="w-4 h-4 text-accent absolute -bottom-1 -right-1" />
         </div>
         <div className="text-left">
-          <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
-            MISSION SETUP
+          <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
+            {STEPS[currentStep - 1].title}
           </h1>
-          <p className="text-xs font-mono text-muted-foreground tracking-[0.2em]">
-            CONFIGURE YOUR PROFILE
+          <p className="text-xs font-mono text-muted-foreground tracking-wide">
+            {STEPS[currentStep - 1].description}
           </p>
         </div>
       </DebugLogoTrigger>
 
       {/* Progress */}
-      <div className="flex items-center gap-2 mb-6 z-10">
+      <div className="flex items-center gap-2 mb-4 z-10">
         {STEPS.map((step, index) => (
           <div key={step.id} className="flex items-center">
             <div
@@ -97,7 +301,7 @@ export default function Onboarding() {
             </div>
             {index < STEPS.length - 1 && (
               <div
-                className={`w-8 h-0.5 mx-1 transition-colors ${
+                className={`w-6 h-0.5 mx-1 transition-colors ${
                   currentStep > step.id ? 'bg-primary' : 'bg-muted-foreground/30'
                 }`}
               />
@@ -106,42 +310,95 @@ export default function Onboarding() {
         ))}
       </div>
 
-      <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
-        <CardHeader>
-          <CardTitle className="font-mono text-lg">
-            {STEPS[currentStep - 1].title.toUpperCase()}
-          </CardTitle>
-          <CardDescription className="font-mono text-xs">
-            {STEPS[currentStep - 1].description}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Placeholder content - would be replaced with actual form fields */}
-          <div className="py-8 text-center">
-            <p className="text-sm font-mono text-muted-foreground">
-              [Step {currentStep} content placeholder]
-            </p>
-            <p className="text-xs font-mono text-muted-foreground/70 mt-2">
-              Form fields for {STEPS[currentStep - 1].title.toLowerCase()} would go here
-            </p>
-          </div>
+      {/* Scrollable Content Area */}
+      <ScrollArea className="flex-1 w-full max-w-md z-10">
+        <div className="pb-24">
+          {currentStep === 1 && (
+            <OnboardingStep1
+              objectives={objectives}
+              focusMode={focusMode}
+              onObjectivesChange={setObjectives}
+              onFocusModeChange={setFocusMode}
+            />
+          )}
+          {currentStep === 2 && (
+            <OnboardingStep2
+              experienceLevel={experienceLevel}
+              currentActivities={currentActivities}
+              liftingTemplatePref={liftingTemplatePref}
+              runBaselines={runBaselines}
+              bikeBaselines={bikeBaselines}
+              onExperienceLevelChange={setExperienceLevel}
+              onActivitiesChange={setCurrentActivities}
+              onLiftingTemplateChange={setLiftingTemplatePref}
+              onRunBaselinesChange={setRunBaselines}
+              onBikeBaselinesChange={setBikeBaselines}
+            />
+          )}
+          {currentStep === 3 && (
+            <OnboardingStep3
+              daysPerWeek={daysPerWeek}
+              trainingDays={trainingDays}
+              sessionLength={sessionLength}
+              equipment={equipment}
+              limitations={limitations}
+              limitationsOther={limitationsOther}
+              heightIn={heightIn}
+              weightLb={weightLb}
+              onDaysPerWeekChange={setDaysPerWeek}
+              onTrainingDaysChange={setTrainingDays}
+              onSessionLengthChange={setSessionLength}
+              onEquipmentChange={setEquipment}
+              onLimitationsChange={setLimitations}
+              onLimitationsOtherChange={setLimitationsOther}
+              onHeightChange={setHeightIn}
+              onWeightChange={setWeightLb}
+            />
+          )}
+          {currentStep === 4 && (
+            <OnboardingStep4
+              recommendations={trackRecommendations}
+              enabledTracks={enabledTracks}
+              onToggleTrack={handleToggleTrack}
+            />
+          )}
+        </div>
+      </ScrollArea>
 
+      {/* Fixed Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 z-20">
+        <div className="max-w-md mx-auto flex gap-3">
+          {currentStep > 1 && (
+            <Button
+              variant="outline"
+              onClick={handleBack}
+              className="font-mono flex-1"
+              disabled={isSubmitting}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              BACK
+            </Button>
+          )}
           {currentStep < STEPS.length ? (
-            <Button onClick={handleNext} className="w-full font-mono">
+            <Button
+              onClick={handleNext}
+              className="font-mono flex-1"
+              disabled={!canProceed()}
+            >
               CONTINUE
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           ) : (
-            <Button 
-              onClick={handleComplete} 
-              className="w-full font-mono"
-              disabled={isSubmitting}
+            <Button
+              onClick={handleConfirmAndDeploy}
+              className="font-mono flex-1"
+              disabled={isSubmitting || !canProceed()}
             >
-              {isSubmitting ? 'COMPLETING...' : 'COMPLETE SETUP'}
+              {isSubmitting ? 'DEPLOYING...' : 'CONFIRM & DEPLOY PROGRAMS'}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

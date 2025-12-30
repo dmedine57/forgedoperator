@@ -1,0 +1,183 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle } from 'lucide-react';
+
+interface TrackRecommendation {
+  id: string;
+  name: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  isRecommended: boolean;
+  isOptional: boolean;
+}
+
+interface OnboardingStep4Props {
+  recommendations: TrackRecommendation[];
+  enabledTracks: string[];
+  onToggleTrack: (trackId: string) => void;
+}
+
+export default function OnboardingStep4({
+  recommendations,
+  enabledTracks,
+  onToggleTrack,
+}: OnboardingStep4Props) {
+  const hasEnduranceOverlay = enabledTracks.includes('run_base') || enabledTracks.includes('bike_base');
+
+  return (
+    <div className="space-y-6">
+      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-primary" />
+            <CardTitle className="font-mono text-sm">RECOMMENDED TRAINING TRACKS</CardTitle>
+          </div>
+          <CardDescription className="font-mono text-xs">
+            Based on your inputs, we recommend the following operational tracks.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {recommendations.map((track) => {
+            const Icon = track.icon;
+            const isEnabled = enabledTracks.includes(track.id);
+
+            return (
+              <div
+                key={track.id}
+                className={`flex items-start justify-between p-4 rounded border transition-all ${
+                  isEnabled
+                    ? 'bg-primary/10 border-primary/50'
+                    : 'border-border/50 bg-card/50'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <Icon className={`w-5 h-5 mt-0.5 ${isEnabled ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Label className="font-mono text-sm font-medium">{track.name}</Label>
+                      <span
+                        className={`px-2 py-0.5 text-[10px] font-mono rounded ${
+                          track.isRecommended
+                            ? 'bg-primary/20 text-primary'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {track.isRecommended ? 'RECOMMENDED' : 'OPTIONAL'}
+                      </span>
+                    </div>
+                    <p className="text-xs font-mono text-muted-foreground">{track.description}</p>
+                  </div>
+                </div>
+                <Switch
+                  checked={isEnabled}
+                  onCheckedChange={() => onToggleTrack(track.id)}
+                  className="data-[state=checked]:bg-primary"
+                />
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Important Notice */}
+      <Alert className="bg-card/80 border-border/50">
+        <Info className="w-4 h-4" />
+        <AlertDescription className="font-mono text-xs space-y-2">
+          <p>
+            <strong>Note:</strong> Enabling Run or Cycling tracks will replace optional conditioning days in your lifting program.
+          </p>
+          <p>You can pause or resume tracks at any time without losing progress.</p>
+        </AlertDescription>
+      </Alert>
+
+      {hasEnduranceOverlay && (
+        <Alert className="bg-success/10 border-success/30">
+          <CheckCircle className="w-4 h-4 text-success" />
+          <AlertDescription className="font-mono text-xs text-success">
+            Endurance tracks enabled — conditioning days will be replaced with run/bike sessions.
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+// Helper function to generate track recommendations based on user inputs
+export function generateTrackRecommendations(
+  focusMode: string,
+  currentActivities: string[]
+): TrackRecommendation[] {
+  const tracks: TrackRecommendation[] = [];
+
+  // Lift track - always recommended unless crossfit-only
+  if (focusMode !== 'crossfit') {
+    tracks.push({
+      id: 'lift',
+      name: 'Strength Track',
+      description: 'Primary lifting program based on your experience and availability.',
+      icon: Dumbbell,
+      isRecommended: true,
+      isOptional: false,
+    });
+  }
+
+  // Run track
+  const hasRunning = currentActivities.includes('running');
+  if (focusMode === 'endurance' || focusMode === 'hybrid' || hasRunning) {
+    tracks.push({
+      id: 'run_base',
+      name: 'Run Base Track',
+      description: '3-day endurance program focused on aerobic capacity and durability.',
+      icon: Timer,
+      isRecommended: focusMode === 'endurance' || focusMode === 'hybrid',
+      isOptional: true,
+    });
+  }
+
+  // Bike track
+  const hasCycling = currentActivities.includes('cycling');
+  if (focusMode === 'endurance' || hasCycling) {
+    tracks.push({
+      id: 'bike_base',
+      name: 'Cycling Base Track',
+      description: '2–3 day endurance program focused on sustained output.',
+      icon: Bike,
+      isRecommended: focusMode === 'endurance' && hasCycling,
+      isOptional: true,
+    });
+  }
+
+  // CrossFit track
+  const hasCrossfit = currentActivities.includes('crossfit');
+  if (focusMode === 'crossfit' || hasCrossfit) {
+    tracks.push({
+      id: 'crossfit',
+      name: 'CrossFit Track',
+      description: 'High-intensity mixed-modal training (60–75 min sessions).',
+      icon: Zap,
+      isRecommended: focusMode === 'crossfit',
+      isOptional: focusMode !== 'crossfit',
+    });
+  }
+
+  // If no tracks yet, add default general tracks
+  if (tracks.length === 0) {
+    tracks.push({
+      id: 'lift',
+      name: 'Strength Track',
+      description: 'Primary lifting program based on your experience and availability.',
+      icon: Dumbbell,
+      isRecommended: true,
+      isOptional: false,
+    });
+  }
+
+  return tracks;
+}
+
+// Get default enabled tracks based on recommendations
+export function getDefaultEnabledTracks(recommendations: TrackRecommendation[]): string[] {
+  return recommendations.filter((r) => r.isRecommended).map((r) => r.id);
+}
