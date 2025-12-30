@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, TrainingFocus, getTrialDaysRemaining } from '@/lib/supabase';
+import { canAccessAdminUI } from '@/lib/adminAccess';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
@@ -29,7 +30,8 @@ import {
   Scale,
   RefreshCw,
   Clock,
-  CreditCard
+  CreditCard,
+  Inbox,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -52,7 +54,7 @@ import {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user, profile, subscription, signOut, refreshProfile } = useAuth();
+  const { user, profile, role, subscription, signOut, refreshProfile } = useAuth();
   const { trainingBlock, switchProgram, updateTrainingDays } = useTrainingData();
   const { 
     runPlanEnabled, 
@@ -474,6 +476,22 @@ export default function Profile() {
             </Button>
           </CardContent>
         </Card>
+
+        {/* Admin Feedback Inbox - Only visible to admin */}
+        {canAccessAdminUI(user?.id, role) && (
+          <Card className="bg-card/50 border-border/50">
+            <CardContent className="py-4">
+              <Button 
+                variant="outline" 
+                className="w-full border-primary/50 text-primary hover:bg-primary/10"
+                onClick={() => navigate('/admin/feedback')}
+              >
+                <Inbox className="w-4 h-4 mr-2" />
+                FEEDBACK INBOX (ADMIN)
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Feedback Form */}
         <FeedbackForm />
