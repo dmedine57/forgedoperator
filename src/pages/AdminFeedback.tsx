@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import {
@@ -358,7 +358,7 @@ export default function AdminFeedback() {
                 </DrawerDescription>
               </DrawerHeader>
 
-              <ScrollArea className="flex-1 px-4">
+              <div className="flex-1 overflow-y-auto px-4">
                 <div className="space-y-4 pb-4">
                   {/* Message */}
                   <div>
@@ -432,11 +432,11 @@ export default function AdminFeedback() {
                       value={editNotes}
                       onChange={(e) => setEditNotes(e.target.value)}
                       placeholder="Internal notes about this feedback..."
-                      className="mt-1 font-mono text-sm min-h-[80px] resize-none"
+                      className="mt-1 font-mono text-sm min-h-[100px] bg-background border-border"
                     />
                   </div>
                 </div>
-              </ScrollArea>
+              </div>
 
               <DrawerFooter>
                 <Button onClick={handleSave} disabled={isSaving} className="font-mono">
