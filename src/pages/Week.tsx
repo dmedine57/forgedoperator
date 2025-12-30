@@ -5,13 +5,14 @@ import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
+import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -31,6 +32,7 @@ export default function Week() {
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
+  const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay } = useCrossFitData();
   const { getMostSevereWarning } = useFatigueWarnings();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
@@ -264,16 +266,18 @@ export default function Week() {
             const runTemplate = runSession ? RUN_TEMPLATES[runSession] : null;
             const bikeInfo = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
             const bikeTemplate = bikeInfo?.sessionType ? BIKE_TEMPLATES[bikeInfo.sessionType] : null;
-            // Only show conditioning if it's a conditioning day AND not a run/bike day
-            const conditioningType = isConditioningDay(index) && !runSession && !bikeInfo ? getConditioningForDay(index) : null;
+            const crossfitSession = isCrossFitDay(index) ? getCrossFitSessionForDay(index) : null;
+            // Only show conditioning if it's a conditioning day AND not a run/bike/crossfit day
+            const conditioningType = isConditioningDay(index) && !runSession && !bikeInfo && !crossfitSession ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
             // Get fatigue warning for this day (but not today, that's shown above)
             const dayWarning = index !== today ? getMostSevereWarning(index) : null;
             
             // Cards to show for this day
-            const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'conditioning'; data: any }> = [];
+            const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'conditioning' | 'crossfit'; data: any }> = [];
             if (workout) cards.push({ type: 'lift', data: workout });
+            if (crossfitSession) cards.push({ type: 'crossfit', data: crossfitSession });
             if (runTemplate) cards.push({ type: 'run', data: runTemplate });
             if (bikeTemplate) cards.push({ type: 'bike', data: bikeTemplate });
             if (conditioning) cards.push({ type: 'conditioning', data: conditioning });
@@ -318,6 +322,7 @@ export default function Week() {
                       if (card.type === 'lift') navigate(`/workout/${index}`);
                       else if (card.type === 'run') navigate(`/run/${index}`);
                       else if (card.type === 'bike') navigate(`/bike/${index}`);
+                      else if (card.type === 'crossfit') navigate(`/crossfit/${index}`);
                       else navigate(`/conditioning/${index}`);
                     }}
                   >
@@ -331,6 +336,8 @@ export default function Week() {
                               ? 'bg-green-600/20 text-green-400'
                               : card.type === 'bike'
                               ? 'bg-blue-600/20 text-blue-400'
+                              : card.type === 'crossfit'
+                              ? 'bg-orange-600/20 text-orange-400'
                               : card.type === 'conditioning'
                               ? 'bg-accent/20 text-accent-foreground'
                               : 'bg-muted text-muted-foreground'
@@ -348,6 +355,8 @@ export default function Week() {
                                 ? `Run Mission • ${card.data.duration}`
                                 : card.type === 'bike'
                                 ? `Bike Mission • ${card.data.duration}`
+                                : card.type === 'crossfit'
+                                ? `CrossFit • ${card.data.duration}`
                                 : `Conditioning • ${card.data.duration}`}
                             </CardDescription>
                           </div>
@@ -359,6 +368,8 @@ export default function Week() {
                             <Footprints className="w-5 h-5 text-green-500" />
                           ) : card.type === 'bike' ? (
                             <Bike className="w-5 h-5 text-blue-500" />
+                          ) : card.type === 'crossfit' ? (
+                            <Flame className="w-5 h-5 text-orange-500" />
                           ) : (
                             <Zap className="w-5 h-5 text-accent" />
                           )}
