@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Shield, Crosshair, ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Shield, Crosshair, ArrowRight, ArrowLeft, CheckCircle, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
@@ -13,6 +13,7 @@ import OnboardingStep4, { generateTrackRecommendations, getDefaultEnabledTracks 
 import OnboardingComplete from '@/components/onboarding/OnboardingComplete';
 import { supabase } from '@/lib/supabase';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const STEPS = [
   { id: 1, title: 'MISSION OBJECTIVE', description: 'Define your primary training objective' },
@@ -34,12 +35,13 @@ interface BikeBaselines {
 
 export default function Onboarding() {
   const navigate = useNavigate();
-  const { updateOnboardingComplete, refreshProfile, user } = useAuth();
+  const { refreshProfile, user } = useAuth();
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [debugOpen, setDebugOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
+  const [deployError, setDeployError] = useState<string | null>(null);
 
   // Step 1 state
   const [objectives, setObjectives] = useState<string[]>([]);
@@ -125,7 +127,19 @@ export default function Onboarding() {
 
   const handleConfirmAndDeploy = async () => {
     if (!supabase || !user) return;
+    
+    // Validate required fields
+    if (!focusMode || !experienceLevel) {
+      setDeployError('Missing required fields: focus mode and experience level.');
+      return;
+    }
+    if (trainingDays.length !== daysPerWeek) {
+      setDeployError(`Please select exactly ${daysPerWeek} training days.`);
+      return;
+    }
+
     setIsSubmitting(true);
+    setDeployError(null);
 
     try {
       // Prepare the full onboarding answers payload
@@ -152,7 +166,7 @@ export default function Onboarding() {
       // Determine the lifting template to use
       const templateKey = determineLiftingTemplate();
 
-      // Update profile with all onboarding data
+      // Step 1: Update profile with all onboarding data + onboarding_complete
       const { error: profileError } = await supabase
         .from('profiles')
         .update({
@@ -176,14 +190,22 @@ export default function Onboarding() {
           crossfit_plan_enabled: enabledTracks.includes('crossfit'),
           crossfit_days: enabledTracks.includes('crossfit') ? trainingDays.slice(0, 4) : null,
           lifting_days_per_week: daysPerWeek,
+          onboarding_complete: true,
+          updated_at: new Date().toISOString(),
         })
         .eq('id', user.id);
 
-      if (profileError) throw profileError;
+      if (profileError) {
+        const errMsg = profileError.message || 'Unknown error';
+        const errDetails = (profileError as { details?: string }).details || '';
+        const errHint = (profileError as { hint?: string }).hint || '';
+        const fullError = `${errMsg}${errDetails ? ` | Details: ${errDetails}` : ''}${errHint ? ` | Hint: ${errHint}` : ''}`.slice(0, 300);
+        console.error('onboarding deploy failed - profile update', profileError);
+        throw new Error(fullError);
+      }
 
-      // Create initial training block if lift track is enabled
+      // Step 2: Create initial training block if lift track is enabled (upsert to avoid dupes)
       if (enabledTracks.includes('lift')) {
-        // Calculate start date as next Monday
         const today = new Date();
         const dayOfWeek = today.getDay();
         const daysUntilMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
@@ -191,12 +213,11 @@ export default function Onboarding() {
         startDate.setDate(today.getDate() + daysUntilMonday);
         const startDateStr = startDate.toISOString().split('T')[0];
 
-        // Calculate end date (4 weeks)
         const endDate = new Date(startDate);
         endDate.setDate(startDate.getDate() + 27);
         const endDateStr = endDate.toISOString().split('T')[0];
 
-        // Check if a block already exists
+        // Check if block already exists
         const { data: existingBlock } = await supabase
           .from('training_blocks')
           .select('id')
@@ -220,29 +241,55 @@ export default function Onboarding() {
 
           if (blockError) {
             console.error('Block creation error:', blockError);
+            // Non-fatal, continue
           }
         }
       }
 
-      // Mark onboarding as complete
-      const { error: onboardingError } = await updateOnboardingComplete(true);
-      if (onboardingError) throw onboardingError;
+      // Step 3: Seed program_instances using upsert to avoid dupes
+      for (const trackId of enabledTracks) {
+        const { error: instanceError } = await supabase
+          .from('program_instances')
+          .upsert(
+            {
+              user_id: user.id,
+              track_id: trackId,
+              template_key: trackId === 'lift' ? templateKey : `${trackId}_base`,
+              status: 'active',
+              settings: { trainingDays, daysPerWeek },
+            },
+            { onConflict: 'user_id,track_id' }
+          );
+
+        if (instanceError) {
+          console.error(`program_instances upsert error for ${trackId}:`, instanceError);
+          // Non-fatal, continue
+        }
+      }
 
       // Refresh profile
       await refreshProfile();
 
       // Show completion screen
       setShowComplete(true);
-    } catch (error) {
-      console.error('Onboarding error:', error);
+    } catch (error: unknown) {
+      const err = error as Error;
+      console.error('onboarding deploy failed', error);
+      const errorMessage = err.message || 'Unknown error occurred';
+      setDeployError(errorMessage.slice(0, 300));
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to save onboarding data. Please try again.',
+        title: 'Save Failed',
+        description: errorMessage.slice(0, 150),
       });
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleRetryDeploy = () => {
+    setDeployError(null);
+    handleConfirmAndDeploy();
   };
 
   const handleBegin = () => {
@@ -356,11 +403,21 @@ export default function Onboarding() {
             />
           )}
           {currentStep === 4 && (
-            <OnboardingStep4
-              recommendations={trackRecommendations}
-              enabledTracks={enabledTracks}
-              onToggleTrack={handleToggleTrack}
-            />
+            <>
+              <OnboardingStep4
+                recommendations={trackRecommendations}
+                enabledTracks={enabledTracks}
+                onToggleTrack={handleToggleTrack}
+              />
+              {deployError && (
+                <Alert variant="destructive" className="mt-4">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription className="font-mono text-xs">
+                    <strong>Save Failed:</strong> {deployError}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </>
           )}
         </div>
       </ScrollArea>
@@ -390,11 +447,11 @@ export default function Onboarding() {
             </Button>
           ) : (
             <Button
-              onClick={handleConfirmAndDeploy}
+              onClick={deployError ? handleRetryDeploy : handleConfirmAndDeploy}
               className="font-mono flex-1"
               disabled={isSubmitting || !canProceed()}
             >
-              {isSubmitting ? 'DEPLOYING...' : 'CONFIRM & DEPLOY PROGRAMS'}
+              {isSubmitting ? 'DEPLOYING...' : deployError ? 'RETRY DEPLOY' : 'CONFIRM & DEPLOY PROGRAMS'}
             </Button>
           )}
         </div>
