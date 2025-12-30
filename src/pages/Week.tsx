@@ -18,6 +18,7 @@ import TrendsCard from '@/components/TrendsCard';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import TrialReminderBanner from '@/components/TrialReminderBanner';
+import PhaseIndicator from '@/components/PhaseIndicator';
 import VariantUpdateBanner from '@/components/VariantUpdateBanner';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -97,12 +98,20 @@ export default function Week() {
         {/* Trial Reminder */}
         <TrialReminderBanner />
 
-        {/* Week Header */}
-        <div className="flex items-center gap-2 mb-6">
-          <Calendar className="w-5 h-5 text-primary" />
-          <h2 className="text-xl font-mono font-bold">THIS WEEK</h2>
-          {loading && (
-            <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
+        {/* Week Header with Phase Indicator */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-primary" />
+            <h2 className="text-xl font-mono font-bold">THIS WEEK</h2>
+            {loading && (
+              <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
+            )}
+          </div>
+          {trainingBlock && liftPlanEnabled && (
+            <PhaseIndicator 
+              blockSequence={trainingBlock.block_sequence || 0} 
+              currentWeek={currentWeek} 
+            />
           )}
         </div>
 
