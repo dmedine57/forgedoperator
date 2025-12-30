@@ -29,10 +29,15 @@ export default function Week() {
   const { signOut } = useAuth();
   const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getTrainingPhaseInfo } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
-  const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
-  const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay } = useCrossFitData();
+  const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay, crossfitDays } = useCrossFitData();
+  // Pass both lifting and crossfit days as "occupied" days for conditioning
+  const effectiveTrainingDays = crossfitPlanEnabled ? crossfitDays : trainingDays;
+  const { getConditioningForDay, isConditioningDay } = useConditioningData(
+    liftPlanEnabled ? trainingDays : [],
+    crossfitPlanEnabled ? crossfitDays : []
+  );
   const { getMostSevereWarning } = useFatigueWarnings();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);

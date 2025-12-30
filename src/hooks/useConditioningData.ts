@@ -19,8 +19,10 @@ export interface ConditioningLog {
 const STORAGE_KEY_SWAPS = 'conditioning_swaps';
 const STORAGE_KEY_LOGS = 'conditioning_logs';
 
-export function useConditioningData(trainingDays: number[]) {
-  const nonLiftingDays = getNonLiftingDays(trainingDays);
+export function useConditioningData(trainingDays: number[], crossfitDays: number[] = []) {
+  // Non-conditioning days = lifting days + crossfit days (both are "strength" days)
+  const occupiedDays = [...new Set([...trainingDays, ...crossfitDays])];
+  const nonLiftingDays = getNonLiftingDays(occupiedDays);
 
   // Load swapped types from localStorage
   const [swappedTypes, setSwappedTypes] = useState<Record<string, ConditioningType>>(() => {
