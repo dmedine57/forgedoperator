@@ -6,6 +6,7 @@ import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { MissionDebrief } from '@/lib/supabase';
 import { getVariantLabel } from '@/lib/programTemplates';
+import { getEffectiveVariantCycle } from '@/lib/exerciseSlots';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -69,6 +70,12 @@ export default function WorkoutDay() {
   const [currentDebrief, setCurrentDebrief] = useState<MissionDebrief | null>(null);
   const [debriefMetrics, setDebriefMetrics] = useState<DebriefMetrics | null>(null);
   const variantCycle = getVariantCycle();
+  
+  // Check if Variant D should be downgraded due to fatigue
+  const { effectiveCycle, wasDowngraded } = getEffectiveVariantCycle(
+    variantCycle, 
+    fatigueWarning?.severity || null
+  );
 
   const openHistory = useCallback((exerciseName: string, slotKey?: string) => {
     setSelectedExercise(exerciseName);
@@ -388,6 +395,19 @@ export default function WorkoutDay() {
           </div>
         )}
 
+        {/* Variant D Downgrade Notice */}
+        {wasDowngraded && !sessionStarted && (
+          <div className="mb-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+            <div>
+              <p className="text-sm font-mono text-foreground">Peak Phase Adjusted</p>
+              <p className="text-xs font-mono text-muted-foreground">
+                Using Advanced (C) variants today due to elevated fatigue.
+              </p>
+            </div>
+          </div>
+        )}
+
         {!sessionStarted ? (
           // Pre-session view
           <div className="space-y-4">
@@ -409,7 +429,7 @@ export default function WorkoutDay() {
                   const originalSets = item.sets || 0;
                   const deloadSets = getDeloadSets(originalSets);
                   const deloadSuggested = getDeloadWeight(suggested);
-                  const variantLabel = item.slot_key ? getVariantLabel(item.slot_key, variantCycle) : null;
+                  const variantLabel = item.slot_key ? getVariantLabel(item.slot_key, effectiveCycle) : null;
                   
                   return (
                     <div key={item.id} className="py-3 border-b border-border/30 last:border-0">
