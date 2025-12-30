@@ -57,6 +57,12 @@ export interface Profile {
   training_focus: TrainingFocus | null;
   height_in: number | null;
   weight_lb: number | null;
+  // CrossFit fields
+  crossfit_plan_enabled: boolean;
+  crossfit_plan_key: string | null;
+  crossfit_days: number[] | null;
+  crossfit_explanation_seen: boolean;
+  crossfit_start_date: string | null;
   created_at: string;
   updated_at: string;
 }
