@@ -40,14 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(profileData);
     }
 
+    // Fetch all roles for the user, prioritize 'admin' if present
     const { data: roleData } = await supabase
       .from('user_roles')
       .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
+      .eq('user_id', userId);
 
-    if (roleData) {
-      setRole(roleData.role as AppRole);
+    if (roleData && roleData.length > 0) {
+      // Check if user has admin role (prioritize it)
+      const hasAdmin = roleData.some(r => r.role === 'admin');
+      setRole(hasAdmin ? 'admin' : (roleData[0].role as AppRole));
     }
 
     const { data: subscriptionData } = await supabase
