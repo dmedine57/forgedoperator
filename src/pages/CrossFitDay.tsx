@@ -486,25 +486,120 @@ export default function CrossFitDay() {
               />
             )}
             
-            {/* Section Checkboxes */}
-            <Card className="bg-card/50 border-border/50">
+            {/* Warm-up Section */}
+            <Card className={`bg-card/50 border-border/50 ${completedSections.has('Warm-up') ? 'opacity-60' : ''}`}>
               <CardHeader className="pb-2">
-                <CardTitle className="font-mono text-sm">MISSION PROGRESS</CardTitle>
+                <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Warm-up')}>
+                  <Checkbox checked={completedSections.has('Warm-up')} />
+                  <CardTitle className={`font-mono text-sm flex-1 ${completedSections.has('Warm-up') ? 'text-green-500 line-through' : ''}`}>
+                    WARM-UP (10 min)
+                  </CardTitle>
+                </div>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {['Warm-up', 'Skill/Strength', 'Metcon', 'Cool-down'].map((section) => (
-                  <div 
-                    key={section}
-                    className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => toggleSection(section)}
-                  >
-                    <Checkbox checked={completedSections.has(section)} />
-                    <span className={`font-mono ${completedSections.has(section) ? 'text-green-500 line-through' : ''}`}>
-                      {section}
-                    </span>
+              {!completedSections.has('Warm-up') && (
+                <CardContent className="pt-0">
+                  {renderExerciseList(session.warmup, true)}
+                </CardContent>
+              )}
+            </Card>
+
+            {/* Skill/Strength Section */}
+            <Card className={`bg-card/50 border-border/50 ${completedSections.has('Skill/Strength') ? 'opacity-60' : ''}`}>
+              <CardHeader className="pb-2">
+                <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Skill/Strength')}>
+                  <Checkbox checked={completedSections.has('Skill/Strength')} />
+                  <CardTitle className={`font-mono text-sm flex-1 ${completedSections.has('Skill/Strength') ? 'text-green-500 line-through' : ''}`}>
+                    {session.strength ? 'STRENGTH' : 'SKILL PRIMER'} (10-20 min)
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              {!completedSections.has('Skill/Strength') && (
+                <CardContent className="pt-0 space-y-3">
+                  {session.skillPrimer && (
+                    <div className="space-y-2">
+                      {session.skillPrimer.map((skill, idx) => (
+                        <div key={idx} className="flex items-start gap-2">
+                          <span className="font-mono text-muted-foreground">{skill.sets}×{skill.reps}</span>
+                          <div className="flex-1">
+                            <span className="font-mono">{skill.name}</span>
+                            {skill.notes && <p className="text-xs text-muted-foreground">{skill.notes}</p>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {session.strength && (
+                    <div className="space-y-2">
+                      {session.strength.map((str, idx) => (
+                        <div key={idx} className="bg-primary/10 border border-primary/30 rounded p-3">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Dumbbell className="w-4 h-4 text-primary" />
+                            <span className="font-mono font-bold">{str.name}</span>
+                          </div>
+                          <p className="text-sm font-mono">{str.sets} × {str.reps} @ {str.intensity}</p>
+                          {str.notes && <p className="text-xs text-muted-foreground mt-1">{str.notes}</p>}
+                          {scaleOption !== 'rx' && str.scaledOption && (
+                            <p className="text-xs text-amber-400 mt-1">→ {str.scaledOption}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              )}
+            </Card>
+
+            {/* Metcon Section */}
+            <Card className={`bg-card/50 border-border/50 ${completedSections.has('Metcon') ? 'opacity-60' : ''}`}>
+              <CardHeader className="pb-2">
+                <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Metcon')}>
+                  <Checkbox checked={completedSections.has('Metcon')} />
+                  <CardTitle className={`font-mono text-sm flex-1 ${completedSections.has('Metcon') ? 'text-green-500 line-through' : ''}`}>
+                    METCON ({session.metcon.timeFrame})
+                  </CardTitle>
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {session.metcon.type.toUpperCase()}
+                  </Badge>
+                </div>
+              </CardHeader>
+              {!completedSections.has('Metcon') && (
+                <CardContent className="pt-0">
+                  <div className="bg-accent/10 border border-accent/30 rounded p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Zap className="w-4 h-4 text-accent" />
+                      <span className="font-mono font-bold">{session.metcon.name}</span>
+                    </div>
+                    {renderExerciseList(session.metcon.rxExercises)}
+                    {scaleOption === 'scaled' && (
+                      <p className="text-xs text-amber-400 mt-2 border-t border-border/30 pt-2">
+                        {session.metcon.scaledNotes}
+                      </p>
+                    )}
+                    {scaleOption === 'limited' && (
+                      <p className="text-xs text-blue-400 mt-2 border-t border-border/30 pt-2">
+                        {session.metcon.limitedNotes}
+                      </p>
+                    )}
                   </div>
-                ))}
-              </CardContent>
+                </CardContent>
+              )}
+            </Card>
+
+            {/* Cool-down Section */}
+            <Card className={`bg-card/50 border-border/50 ${completedSections.has('Cool-down') ? 'opacity-60' : ''}`}>
+              <CardHeader className="pb-2">
+                <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Cool-down')}>
+                  <Checkbox checked={completedSections.has('Cool-down')} />
+                  <CardTitle className={`font-mono text-sm flex-1 ${completedSections.has('Cool-down') ? 'text-green-500 line-through' : ''}`}>
+                    COOL-DOWN (5-10 min)
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              {!completedSections.has('Cool-down') && (
+                <CardContent className="pt-0">
+                  {renderExerciseList(session.cooldown, true)}
+                </CardContent>
+              )}
             </Card>
 
             {/* Logging Inputs */}
