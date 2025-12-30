@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -52,23 +52,35 @@ export default function CrossFitPlanSettings({
     await onExplanationSeen();
   };
 
-  const toggleDay = async (dayIndex: number) => {
-    const currentDays = [...crossfitDays];
+  const [pendingDays, setPendingDays] = useState<number[]>(crossfitDays);
+  
+  // Sync pending with actual when props change
+  useEffect(() => {
+    setPendingDays(crossfitDays);
+  }, [crossfitDays]);
+
+  const toggleDay = (dayIndex: number) => {
+    const currentDays = [...pendingDays];
     const idx = currentDays.indexOf(dayIndex);
     
     if (idx >= 0) {
-      // Removing a day - must have at least 4 days
-      if (currentDays.length <= 4) return;
       currentDays.splice(idx, 1);
     } else {
-      // Adding a day - can't have more than 4
-      if (currentDays.length >= 4) return;
       currentDays.push(dayIndex);
     }
     
     currentDays.sort((a, b) => a - b);
-    await onCrossFitDaysChange(currentDays);
+    setPendingDays(currentDays);
   };
+
+  const handleSaveDays = async () => {
+    if (pendingDays.length === 4) {
+      await onCrossFitDaysChange(pendingDays);
+    }
+  };
+
+  const canSave = pendingDays.length === 4 && 
+    JSON.stringify(pendingDays) !== JSON.stringify(crossfitDays);
 
   return (
     <Card className="bg-card/50 border-border/50">
@@ -147,21 +159,18 @@ export default function CrossFitPlanSettings({
               </div>
               <div className="grid grid-cols-7 gap-1">
                 {DAYS.map((day, index) => {
-                  const isSelected = crossfitDays.includes(index);
-                  const canToggle = isSelected ? crossfitDays.length > 4 : crossfitDays.length < 4;
+                  const isSelected = pendingDays.includes(index);
                   
                   return (
                     <button
                       key={day}
                       onClick={() => toggleDay(index)}
-                      disabled={!canToggle && !isSelected}
                       className={`
-                        py-2 rounded font-mono text-xs transition-colors
+                        py-2 rounded font-mono text-xs transition-colors cursor-pointer
                         ${isSelected 
                           ? 'bg-primary text-primary-foreground' 
                           : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                         }
-                        ${!canToggle && !isSelected ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                       `}
                     >
                       {day}
@@ -169,9 +178,19 @@ export default function CrossFitPlanSettings({
                   );
                 })}
               </div>
-              <p className="text-[10px] text-muted-foreground font-mono">
-                Days map to: Day 1 (Olympic), Day 2 (Squat), Day 3 (Gymnastics), Day 4 (Hinge)
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] text-muted-foreground font-mono">
+                  {pendingDays.length}/4 days selected • Maps to Day 1-4 sessions
+                </p>
+                <Button
+                  size="sm"
+                  onClick={handleSaveDays}
+                  disabled={!canSave}
+                  className="font-mono text-xs"
+                >
+                  Save Days
+                </Button>
+              </div>
             </div>
 
             {/* Goals Preview */}
