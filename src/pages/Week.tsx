@@ -25,7 +25,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function Week() {
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getVariantCycle } = useTrainingData();
+  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getTrainingPhaseInfo } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { getConditioningForDay, isConditioningDay } = useConditioningData(trainingDays);
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
@@ -106,13 +106,18 @@ export default function Week() {
           )}
         </div>
 
-        {/* Variant Update Banner */}
-        {variantUpdateBanner && (
-          <VariantUpdateBanner 
-            variantCycle={getVariantCycle()} 
-            onDismiss={dismissVariantUpdateBanner} 
-          />
-        )}
+        {/* Variant/Phase Update Banner */}
+        {variantUpdateBanner && (() => {
+          const phaseInfo = getTrainingPhaseInfo();
+          return (
+            <VariantUpdateBanner 
+              title={phaseInfo.title}
+              message={phaseInfo.message}
+              variant={phaseInfo.variant}
+              onDismiss={dismissVariantUpdateBanner} 
+            />
+          );
+        })()}
 
         {/* New Block Banner */}
         {newBlockBanner && (

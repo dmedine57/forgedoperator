@@ -1,53 +1,56 @@
-import { Sparkles, Zap, Flame, X } from 'lucide-react';
+import { Sparkles, Zap, Flame, X, RefreshCw, Battery } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+type BannerVariant = 'info' | 'warning' | 'power' | 'recovery';
+
 interface VariantUpdateBannerProps {
-  variantCycle: number;
+  title: string;
+  message: string;
+  variant: BannerVariant;
   onDismiss: () => void;
 }
 
-export default function VariantUpdateBanner({ variantCycle, onDismiss }: VariantUpdateBannerProps) {
-  // Variant C (cycle 2) is advanced, Variant D (cycle 3) is peak/power
-  const isPeak = variantCycle === 3;
-  const isAdvanced = variantCycle === 2;
-  
+export default function VariantUpdateBanner({ title, message, variant, onDismiss }: VariantUpdateBannerProps) {
   const getStyles = () => {
-    if (isPeak) {
-      return {
-        bg: 'bg-orange-500/10 border-orange-500/30',
-        iconColor: 'text-orange-400 hover:text-orange-300',
-      };
+    switch (variant) {
+      case 'power':
+        return {
+          bg: 'bg-orange-500/10 border-orange-500/30',
+          iconColor: 'text-orange-400 hover:text-orange-300',
+        };
+      case 'warning':
+        return {
+          bg: 'bg-amber-500/10 border-amber-500/30',
+          iconColor: 'text-amber-400 hover:text-amber-300',
+        };
+      case 'recovery':
+        return {
+          bg: 'bg-emerald-500/10 border-emerald-500/30',
+          iconColor: 'text-emerald-400 hover:text-emerald-300',
+        };
+      case 'info':
+      default:
+        return {
+          bg: 'bg-violet-500/10 border-violet-500/30',
+          iconColor: 'text-violet-400 hover:text-violet-300',
+        };
     }
-    if (isAdvanced) {
-      return {
-        bg: 'bg-amber-500/10 border-amber-500/30',
-        iconColor: 'text-amber-400 hover:text-amber-300',
-      };
-    }
-    return {
-      bg: 'bg-violet-500/10 border-violet-500/30',
-      iconColor: 'text-violet-400 hover:text-violet-300',
-    };
   };
 
   const styles = getStyles();
   
   const getIcon = () => {
-    if (isPeak) return <Flame className="w-5 h-5 text-orange-400 shrink-0" />;
-    if (isAdvanced) return <Zap className="w-5 h-5 text-amber-400 shrink-0" />;
-    return <Sparkles className="w-5 h-5 text-violet-400 shrink-0" />;
-  };
-
-  const getTitle = () => {
-    if (isPeak) return 'Peak Phase Active';
-    if (isAdvanced) return 'Advanced Training Block';
-    return 'Exercise Variants Updated';
-  };
-
-  const getMessage = () => {
-    if (isPeak) return 'Train fast. Leave reps in reserve. Your progress carries over.';
-    if (isAdvanced) return 'Higher skill emphasis exercises are now active. Your progress carries over.';
-    return 'New exercise variations are now active. Your progress carries over.';
+    switch (variant) {
+      case 'power':
+        return <Flame className="w-5 h-5 text-orange-400 shrink-0" />;
+      case 'warning':
+        return <Zap className="w-5 h-5 text-amber-400 shrink-0" />;
+      case 'recovery':
+        return <Battery className="w-5 h-5 text-emerald-400 shrink-0" />;
+      case 'info':
+      default:
+        return <Sparkles className="w-5 h-5 text-violet-400 shrink-0" />;
+    }
   };
   
   return (
@@ -55,10 +58,10 @@ export default function VariantUpdateBanner({ variantCycle, onDismiss }: Variant
       {getIcon()}
       <div className="flex-1">
         <p className="text-sm font-mono text-foreground font-medium">
-          {getTitle()}
+          {title}
         </p>
         <p className="text-xs font-mono text-muted-foreground">
-          {getMessage()}
+          {message}
         </p>
       </div>
       <Button 

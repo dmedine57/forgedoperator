@@ -159,9 +159,102 @@ export interface TrainingBlock {
   status: 'active' | 'completed';
   end_date: string | null;
   template_key: string | null;
-  variant_cycle: number; // 0-indexed, increments every 2 blocks for exercise variant rotation
+  variant_cycle: number; // 0=A, 1=B, 2=C, 3=D (Peak)
   block_sequence: number; // Sequential block number for variant rotation tracking
   created_at: string;
+}
+
+// Training phases for deload-to-peak sequencing
+export type TrainingPhase = 
+  | 'base_a'        // Variant A - foundation
+  | 'base_b'        // Variant B - building
+  | 'base_c'        // Variant C - advanced
+  | 'pre_peak_deload' // Transition deload before Peak
+  | 'peak'          // Variant D - power/speed focus
+  | 'post_peak_deload'; // Recovery deload after Peak
+
+// Calculate training phase from block sequence
+// Cycle: A(0-1) → B(2-3) → C(4-5) → PreDeload(6) → D(7-8) → PostDeload(9) → A(10-11)...
+export function getTrainingPhase(blockSequence: number, currentWeek: number): TrainingPhase {
+  // Full cycle is 10 blocks
+  const cyclePosition = blockSequence % 10;
+  
+  // Blocks 0-1: Variant A
+  if (cyclePosition <= 1) return 'base_a';
+  
+  // Blocks 2-3: Variant B
+  if (cyclePosition <= 3) return 'base_b';
+  
+  // Blocks 4-5: Variant C
+  if (cyclePosition <= 5) return 'base_c';
+  
+  // Block 6: Pre-peak deload (entire block is deload)
+  if (cyclePosition === 6) return 'pre_peak_deload';
+  
+  // Blocks 7-8: Peak (Variant D)
+  if (cyclePosition <= 8) return 'peak';
+  
+  // Block 9: Post-peak deload (entire block is deload)
+  return 'post_peak_deload';
+}
+
+// Get the effective variant cycle for exercises based on phase
+// Pre-peak deload uses C exercises, post-peak uses C as transition
+export function getPhaseVariantCycle(phase: TrainingPhase): number {
+  switch (phase) {
+    case 'base_a': return 0;
+    case 'base_b': return 1;
+    case 'base_c': return 2;
+    case 'pre_peak_deload': return 2; // Use C exercises during pre-peak deload
+    case 'peak': return 3;
+    case 'post_peak_deload': return 2; // Use C exercises during recovery
+  }
+}
+
+// Check if current phase is a transition deload
+export function isTransitionDeload(phase: TrainingPhase): boolean {
+  return phase === 'pre_peak_deload' || phase === 'post_peak_deload';
+}
+
+// Get phase display info for banners
+export function getPhaseInfo(phase: TrainingPhase): { 
+  title: string; 
+  message: string; 
+  variant: 'info' | 'warning' | 'power' | 'recovery';
+} {
+  switch (phase) {
+    case 'base_a':
+    case 'base_b':
+      return { 
+        title: 'Exercise Variants Updated', 
+        message: 'New exercise variations are now active. Your progress carries over.',
+        variant: 'info'
+      };
+    case 'base_c':
+      return { 
+        title: 'Advanced Training Block', 
+        message: 'Higher skill emphasis exercises are now active. Your progress carries over.',
+        variant: 'warning'
+      };
+    case 'pre_peak_deload':
+      return { 
+        title: 'Deload Week Scheduled', 
+        message: 'Preparing you for Peak Phase. Reduce intensity and recover.',
+        variant: 'recovery'
+      };
+    case 'peak':
+      return { 
+        title: 'Peak Phase Active', 
+        message: 'Train fast. Leave reps in reserve. Your progress carries over.',
+        variant: 'power'
+      };
+    case 'post_peak_deload':
+      return { 
+        title: 'Recovery Week', 
+        message: 'Resetting before next cycle. Focus on movement quality.',
+        variant: 'recovery'
+      };
+  }
 }
 
 export interface Workout {

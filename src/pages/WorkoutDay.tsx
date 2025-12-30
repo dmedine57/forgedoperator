@@ -427,8 +427,8 @@ export default function WorkoutDay() {
                   const lastExec = item.name ? getLastExecution(item.name, item.slot_key || undefined) : null;
                   const streakCount = item.name ? getStreakCount(item.name, item.slot_key || undefined) : 0;
                   const originalSets = item.sets || 0;
-                  const deloadSets = getDeloadSets(originalSets);
-                  const deloadSuggested = getDeloadWeight(suggested);
+                  const deloadSets = getDeloadSets(originalSets, deloadInfo.isTransitionDeload);
+                  const deloadSuggested = getDeloadWeight(suggested, deloadInfo.isTransitionDeload);
                   const variantLabel = item.slot_key ? getVariantLabel(item.slot_key, effectiveCycle) : null;
                   
                   return (
