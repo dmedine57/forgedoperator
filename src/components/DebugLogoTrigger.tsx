@@ -1,5 +1,6 @@
 import { useState, useCallback, ReactNode } from 'react';
 import { Shield, Crosshair } from 'lucide-react';
+import { isDevToolsEnabled } from '@/lib/supabase';
 
 interface DebugLogoTriggerProps {
   onTrigger: () => void;
@@ -10,6 +11,11 @@ interface DebugLogoTriggerProps {
 export default function DebugLogoTrigger({ onTrigger, children, className = '' }: DebugLogoTriggerProps) {
   const [tapCount, setTapCount] = useState(0);
   const [lastTap, setLastTap] = useState(0);
+
+  // Don't render anything in production (unless dev tools are enabled)
+  if (!isDevToolsEnabled) {
+    return null;
+  }
 
   const handleTap = useCallback(() => {
     const now = Date.now();
