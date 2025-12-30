@@ -37,6 +37,7 @@ import TrainingDayPicker from '@/components/TrainingDayPicker';
 import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
+import FeedbackForm from '@/components/FeedbackForm';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
@@ -459,6 +460,23 @@ export default function Profile() {
             </Select>
           </CardContent>
         </Card>
+
+        {/* Exercise Library Link */}
+        <Card className="bg-card/50 border-border/50">
+          <CardContent className="py-4">
+            <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={() => navigate('/exercise-library')}
+            >
+              <Dumbbell className="w-4 h-4 mr-2" />
+              EXERCISE LIBRARY
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Feedback Form */}
+        <FeedbackForm />
 
         {/* Sign Out */}
         <Card className="bg-card/50 border-border/50">

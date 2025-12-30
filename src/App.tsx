@@ -16,6 +16,7 @@ import BikeDay from "./pages/BikeDay";
 import CrossFitDay from "./pages/CrossFitDay";
 import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
+import ExerciseLibrary from "./pages/ExerciseLibrary";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -76,6 +77,7 @@ function AppRouter() {
       <Route path="/crossfit/:dayIndex" element={<CrossFitDay />} />
       <Route path="/assessment/:assessmentType" element={<AssessmentDay />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
       <Route path="/auth" element={<Navigate to="/" replace />} />
