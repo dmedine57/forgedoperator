@@ -1,5 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase, TrainingBlock, Workout, WorkoutItem, WorkoutLog } from '@/lib/supabase';
+import { 
+  supabase, 
+  TrainingBlock, 
+  Workout, 
+  WorkoutItem, 
+  WorkoutLog,
+  TrainingPhase,
+  getTrainingPhase,
+  getPhaseVariantCycle,
+  isTransitionDeload,
+  getPhaseInfo
+} from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   TemplateKey, 
@@ -16,9 +27,11 @@ export interface WorkoutWithItems extends Workout {
 
 export interface DeloadInfo {
   isDeloadWeek: boolean;
+  isTransitionDeload: boolean; // Pre-peak or post-peak deload
   currentWeek: number;
   deloadWeek: number;
   deloadEnabled: boolean;
+  phase: TrainingPhase;
 }
 
 // Calculate current week number from start date
@@ -61,15 +74,22 @@ export function isBlockCompleted(endDate: string | null): boolean {
   return today > end;
 }
 
-// Calculate deload-adjusted sets (40% reduction, min 1)
-export function getDeloadSets(originalSets: number): number {
-  return Math.max(1, Math.round(originalSets * 0.6));
+// Calculate deload-adjusted sets (40% reduction for standard, 25% for transition, min 1)
+export function getDeloadSets(originalSets: number, isTransitionDeload: boolean = false): number {
+  const multiplier = isTransitionDeload ? 0.75 : 0.6; // 25% vs 40% reduction
+  return Math.max(1, Math.round(originalSets * multiplier));
 }
 
-// Calculate deload-adjusted weight (10% reduction, rounded up to next 5)
-export function getDeloadWeight(originalWeight: number): number {
-  const reduced = originalWeight * 0.9;
+// Calculate deload-adjusted weight (10% reduction for standard, 12% for transition, rounded up to next 5)
+export function getDeloadWeight(originalWeight: number, isTransitionDeload: boolean = false): number {
+  const multiplier = isTransitionDeload ? 0.88 : 0.9; // 12% vs 10% reduction
+  const reduced = originalWeight * multiplier;
   return Math.ceil(reduced / 5) * 5;
+}
+
+// Get deload RPE cap (7 for transition deloads)
+export function getDeloadRpeCap(isTransitionDeload: boolean): number | null {
+  return isTransitionDeload ? 7 : null;
 }
 
 // DEV-only week override (stored in memory, not DB)
@@ -96,20 +116,38 @@ export function useTrainingData() {
   // Calculate deload info from training block
   const getDeloadInfo = useCallback((): DeloadInfo => {
     if (!trainingBlock) {
-      return { isDeloadWeek: false, currentWeek: 1, deloadWeek: 4, deloadEnabled: true };
+      return { 
+        isDeloadWeek: false, 
+        isTransitionDeload: false,
+        currentWeek: 1, 
+        deloadWeek: 4, 
+        deloadEnabled: true,
+        phase: 'base_a'
+      };
     }
     
     // Use override if set, otherwise calculate from date
     const currentWeek = weekOverride !== null 
       ? Math.max(1, Math.min(weekOverride, trainingBlock.weeks))
       : calculateCurrentWeek(trainingBlock.start_date, trainingBlock.weeks);
-    const isDeloadWeek = trainingBlock.deload_enabled && currentWeek === trainingBlock.deload_week;
+    
+    // Calculate training phase based on block sequence
+    const phase = getTrainingPhase(trainingBlock.block_sequence || 0, currentWeek);
+    const transitionDeload = isTransitionDeload(phase);
+    
+    // Standard deload (week 4 of each block)
+    const standardDeload = trainingBlock.deload_enabled && currentWeek === trainingBlock.deload_week;
+    
+    // Transition deloads apply to entire block
+    const isDeloadWeek = standardDeload || transitionDeload;
     
     return {
       isDeloadWeek,
+      isTransitionDeload: transitionDeload,
       currentWeek,
       deloadWeek: trainingBlock.deload_week,
-      deloadEnabled: trainingBlock.deload_enabled
+      deloadEnabled: trainingBlock.deload_enabled,
+      phase
     };
   }, [trainingBlock, weekOverride]);
 
@@ -274,7 +312,7 @@ export function useTrainingData() {
     }
   };
 
-  // Handle block rollover with variant rotation
+  // Handle block rollover with phase-based variant rotation
   const handleBlockRollover = async (completedBlock: TrainingBlock) => {
     if (!supabase || !user) return null;
 
@@ -284,12 +322,16 @@ export function useTrainingData() {
       .update({ status: 'completed' })
       .eq('id', completedBlock.id);
 
-    // Calculate new variant cycle - rotate every 2 blocks
+    // Calculate new block sequence
     const newBlockSequence = (completedBlock.block_sequence || 1) + 1;
-    const shouldRotateVariant = newBlockSequence % 2 === 1 && newBlockSequence > 1;
-    const newVariantCycle = shouldRotateVariant 
-      ? ((completedBlock.variant_cycle || 0) + 1) 
-      : (completedBlock.variant_cycle || 0);
+    
+    // Get the new phase and calculate variant cycle from it
+    const newPhase = getTrainingPhase(newBlockSequence, 1);
+    const newVariantCycle = getPhaseVariantCycle(newPhase);
+    
+    // Determine if we should show the variant update banner
+    const oldPhase = getTrainingPhase(completedBlock.block_sequence || 0, 1);
+    const phaseChanged = oldPhase !== newPhase;
 
     // Create new block with same template_key and training_days, starting next Monday
     const templateKey = (completedBlock.template_key || 'ul_4') as TemplateKey;
@@ -308,8 +350,8 @@ export function useTrainingData() {
       setWorkouts(result.workouts);
       setNewBlockBanner(true);
       
-      // Show variant update banner if variants rotated
-      if (shouldRotateVariant) {
+      // Show variant update banner if phase changed
+      if (phaseChanged) {
         setVariantUpdateBanner(true);
         setTimeout(() => setVariantUpdateBanner(false), 7000);
       }
@@ -508,9 +550,16 @@ export function useTrainingData() {
   const dismissNewBlockBanner = () => setNewBlockBanner(false);
   const dismissVariantUpdateBanner = () => setVariantUpdateBanner(false);
   
-  // Get current variant cycle for UI display
+  // Get current variant cycle for UI display (phase-aware)
   const getVariantCycle = (): number => {
-    return trainingBlock?.variant_cycle || 0;
+    const deloadInfo = getDeloadInfo();
+    return getPhaseVariantCycle(deloadInfo.phase);
+  };
+  
+  // Get current training phase
+  const getTrainingPhaseInfo = () => {
+    const deloadInfo = getDeloadInfo();
+    return getPhaseInfo(deloadInfo.phase);
   };
 
   useEffect(() => {
@@ -537,6 +586,7 @@ export function useTrainingData() {
     dismissNewBlockBanner,
     variantUpdateBanner,
     dismissVariantUpdateBanner,
-    getVariantCycle
+    getVariantCycle,
+    getTrainingPhaseInfo
   };
 }
