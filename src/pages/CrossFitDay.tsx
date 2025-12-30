@@ -49,6 +49,7 @@ export default function CrossFitDay() {
   const sessionDayNumber = getSessionDayNumber(dayIndexNum);
   const currentPlan = CROSSFIT_PLANS[planKey];
   const isVariantB = planKey === 'crossfit_forge_fire_v1';
+  const isVariantC = planKey === 'crossfit_operator_engine_v1';
   
   // Session state
   const [sessionStarted, setSessionStarted] = useState(false);
@@ -308,6 +309,16 @@ export default function CrossFitDay() {
                       <Zap className="w-4 h-4 text-orange-400" />
                       <p className="text-xs font-mono text-orange-400 font-bold">
                         Short. Sharp. Repeatable.
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {isVariantC && (
+                  <div className="mt-3 bg-blue-500/10 border border-blue-500/30 rounded-lg px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Activity className="w-4 h-4 text-blue-400" />
+                      <p className="text-xs font-mono text-blue-400 font-bold">
+                        Steady. Durable. Relentless.
                       </p>
                     </div>
                   </div>

@@ -6,7 +6,7 @@
  * This is SEPARATE from traditional lifting - does NOT share progression
  */
 
-export type CrossFitPlanKey = 'crossfit_base_camp_v1' | 'crossfit_forge_fire_v1';
+export type CrossFitPlanKey = 'crossfit_base_camp_v1' | 'crossfit_forge_fire_v1' | 'crossfit_operator_engine_v1';
 export type CrossFitSessionType = 'cf_day_1' | 'cf_day_2' | 'cf_day_3' | 'cf_day_4';
 export type CrossFitScoreType = 'rounds_reps' | 'time' | 'completion' | 'intervals';
 export type ScaleOption = 'rx' | 'scaled' | 'limited';
@@ -500,9 +500,200 @@ export const CROSSFIT_FORGE_FIRE_PLAN: CrossFitPlan = {
   ],
 };
 
+// ============================================================
+// CROSSFIT OPERATOR ENGINE PLAN (VARIANT C)
+// ============================================================
+
+const createOperatorEngineSessions = (weekNum: number): CrossFitSession[] => {
+  // Variant C progressions: longer time domains, more rounds
+  const sqSets = weekNum <= 2 ? '4' : '5';
+  const sqReps = '5'; // Volume focus, not intensity
+  const dlSets = weekNum <= 2 ? '4' : '5';
+  const dlReps = '4'; // Controlled tempo
+  const intervalRounds = weekNum === 1 ? '4' : weekNum === 2 ? '5' : weekNum === 3 ? '5' : '6';
+  const amrapTime = weekNum === 1 ? '16' : weekNum === 2 ? '18' : weekNum === 3 ? '20' : '22';
+  const grinderTime = weekNum === 1 ? '20' : weekNum === 2 ? '24' : weekNum === 3 ? '26' : '30';
+  const aerobicRounds = weekNum <= 2 ? '5' : weekNum === 3 ? '6' : '8';
+
+  return [
+    // Day 1: Olympic Technique + Long Intervals
+    {
+      dayNumber: 1,
+      title: 'Olympic Technique + Long Intervals',
+      focus: 'Steady. Durable. Relentless. Controlled Olympic work followed by extended interval conditioning.',
+      duration: '65-75 min',
+      warmup: CF_OLYMPIC_WARMUP,
+      skillPrimer: [
+        { name: 'Hang Snatch / Clean Drill', sets: '3', reps: '5', notes: 'Light bar, focus on positions' },
+        { name: 'Snatch / Clean Pull + Lift', sets: '3', reps: '2+1', notes: 'Build timing and connection' },
+      ],
+      strength: [
+        { 
+          name: 'Power Snatch or Power Clean', 
+          sets: '5', 
+          reps: '2', 
+          intensity: 'RPE 6-7', 
+          notes: 'Light/moderate. Focus on speed and positions, not load.',
+          scaledOption: 'DB Power Snatch / Clean'
+        },
+      ],
+      metcon: {
+        name: 'Long Interval Engine',
+        timeFrame: `${intervalRounds} rounds`,
+        type: 'intervals',
+        scoreType: 'intervals',
+        rxExercises: [
+          { name: 'Row / Bike / Run', reps: '3-5 min work', notes: 'Moderate effort, controlled breathing' },
+          { name: 'Rest', reps: '2 min easy', notes: 'Track avg pace across rounds' },
+        ],
+        scaledNotes: 'Reduce work interval to 2-3 min, extend rest',
+        limitedNotes: 'Any available cardio. Jump rope or burpees if no machine.',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 2: Squat Strength + Extended Metcon
+    {
+      dayNumber: 2,
+      title: 'Squat Strength + Extended Metcon',
+      focus: 'Steady. Durable. Relentless. Volume squats followed by a long mixed modal effort.',
+      duration: '70-80 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Goblet Squat Hold', sets: '2', reps: '45s', notes: 'Deep position, breathing' },
+        { name: 'Empty Bar Squats', sets: '2', reps: '8', notes: 'Build to working weight' },
+      ],
+      strength: [
+        { 
+          name: 'Back Squat', 
+          sets: sqSets, 
+          reps: sqReps, 
+          intensity: 'RPE 6-7', 
+          notes: 'Volume focus. Controlled tempo. No grinding.',
+          scaledOption: 'Goblet Squat'
+        },
+      ],
+      metcon: {
+        name: 'Extended Mixed Modal',
+        timeFrame: `${amrapTime} min AMRAP`,
+        type: 'amrap',
+        scoreType: 'rounds_reps',
+        rxExercises: [
+          { name: 'Row / Run', reps: '400m / 300m', limitedOption: 'Bike 600m' },
+          { name: 'Power Clean', reps: '12', notes: '95/65 lb', scaledOption: '65/45 lb', limitedOption: 'DB Clean 30/20' },
+          { name: 'Pull-ups', reps: '9', scaledOption: 'Ring Rows', limitedOption: 'Bent Over Rows' },
+          { name: 'Push-ups', reps: '15', scaledOption: 'Knee Push-ups', limitedOption: 'Incline Push-ups' },
+        ],
+        scaledNotes: 'Lighter barbell, ring rows, knee push-ups. Focus on steady pace.',
+        limitedNotes: 'DB movements, bodyweight substitutes',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 3: Gymnastics Stamina + Aerobic Intervals
+    {
+      dayNumber: 3,
+      title: 'Gymnastics Stamina + Aerobic Intervals',
+      focus: 'Steady. Durable. Relentless. High-rep gymnastics stamina followed by controlled aerobic work.',
+      duration: '60-70 min',
+      warmup: CF_GYMNASTICS_WARMUP,
+      skillPrimer: [
+        { name: 'Strict Pull-up Sets', sets: '3', reps: '5-8', notes: 'Quality over speed', scaledOption: 'Banded Strict Pull-ups' },
+        { name: 'Push-up + Hold', sets: '3', reps: '8+10s', notes: '8 push-ups, 10s plank hold' },
+      ],
+      strength: [
+        { 
+          name: 'Gymnastics Stamina Circuit', 
+          sets: '4', 
+          reps: 'AMRAP quality', 
+          intensity: 'Sustainable', 
+          notes: 'Choose: Pull-ups, Push-ups, Dips, HSPU progressions. High reps, minimal rest.',
+          scaledOption: 'Banded or modified variations'
+        },
+      ],
+      metcon: {
+        name: 'Aerobic Intervals',
+        timeFrame: `${aerobicRounds} rounds`,
+        type: 'intervals',
+        scoreType: 'intervals',
+        rxExercises: [
+          { name: 'Bike / Row / Run', reps: '2 min moderate', notes: 'Nasal breathing if possible' },
+          { name: 'Rest', reps: '1 min easy', notes: 'Goal: consistent pace across all rounds' },
+        ],
+        scaledNotes: 'Reduce to 90s work, 90s rest. Focus on controlled breathing.',
+        limitedNotes: 'Jump rope, burpees, or step-ups if no machine.',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+    
+    // Day 4: Hinge Strength + Long Grind
+    {
+      dayNumber: 4,
+      title: 'Hinge Strength + Long Grind',
+      focus: 'Steady. Durable. Relentless. Controlled deadlifts followed by a mental durability challenge.',
+      duration: '70-80 min',
+      warmup: CF_GENERAL_WARMUP,
+      skillPrimer: [
+        { name: 'Romanian Deadlift', sets: '2', reps: '8', notes: 'Hamstring activation, controlled' },
+        { name: 'Kettlebell Swings', sets: '2', reps: '15', notes: 'Build hip snap rhythm' },
+      ],
+      strength: [
+        { 
+          name: 'Deadlift', 
+          sets: dlSets, 
+          reps: dlReps, 
+          intensity: 'RPE ≤7', 
+          notes: 'Controlled tempo. Reset each rep. Focus on positions.',
+          scaledOption: 'Trap Bar or KB Deadlift'
+        },
+      ],
+      metcon: {
+        name: 'Long Grind Chipper',
+        timeFrame: `${grinderTime} min (for time or cap)`,
+        type: 'for_time',
+        scoreType: 'time',
+        rxExercises: [
+          { name: 'Run', reps: '800m', limitedOption: 'Row 1000m or Bike 1600m' },
+          { name: 'Wall Balls', reps: '50', notes: '20/14 lb', scaledOption: '14/10 lb', limitedOption: 'Goblet Squats' },
+          { name: 'Kettlebell Swings', reps: '40', notes: '53/35 lb', scaledOption: '35/26 lb', limitedOption: 'DB Swings' },
+          { name: 'Box Step-ups', reps: '30', notes: '24/20 in', scaledOption: '20/16 in' },
+          { name: 'Burpees', reps: '20', scaledOption: 'Step-back Burpees' },
+          { name: 'Run', reps: '400m', limitedOption: 'Row 500m or Bike 800m' },
+        ],
+        scaledNotes: 'Reduce weights, lower box height. Maintain steady movement.',
+        limitedNotes: 'Substitute running for rowing/biking, use DBs for KB movements',
+      },
+      cooldown: CF_COOLDOWN,
+    },
+  ];
+};
+
+export const CROSSFIT_OPERATOR_ENGINE_PLAN: CrossFitPlan = {
+  key: 'crossfit_operator_engine_v1',
+  name: 'CrossFit Operator Engine',
+  variant: 'C',
+  description: 'Steady. Durable. Relentless. Build engine capacity with longer time domains and aerobic durability.',
+  frequency: 4,
+  blockLength: 4,
+  sessionDuration: '60-80 min',
+  goals: [
+    'Build aerobic and muscular endurance',
+    'Develop pacing, breathing, and consistency',
+    'Extend work capacity in 12-30 min domains',
+    'Improve mental durability under fatigue',
+  ],
+  weeks: [
+    { weekNumber: 1, sessions: createOperatorEngineSessions(1), progressionNotes: 'Establish baseline pacing. Focus on controlled breathing.' },
+    { weekNumber: 2, sessions: createOperatorEngineSessions(2), progressionNotes: 'Slight duration increase. Maintain steady output.' },
+    { weekNumber: 3, sessions: createOperatorEngineSessions(3), progressionNotes: 'Extended time domains. Build mental durability.' },
+    { weekNumber: 4, sessions: createOperatorEngineSessions(4), progressionNotes: 'Peak duration. Test relentless capacity.' },
+  ],
+};
+
 export const CROSSFIT_PLANS: Record<CrossFitPlanKey, CrossFitPlan> = {
   crossfit_base_camp_v1: CROSSFIT_BASE_CAMP_PLAN,
   crossfit_forge_fire_v1: CROSSFIT_FORGE_FIRE_PLAN,
+  crossfit_operator_engine_v1: CROSSFIT_OPERATOR_ENGINE_PLAN,
 };
 
 // ============================================================
@@ -573,6 +764,7 @@ export const DEFAULT_CROSSFIT_DAYS: number[] = [1, 2, 4, 5];
 /**
  * Strain scores for fatigue system
  * Variant B has higher strain than Variant A
+ * Variant C has moderate-to-high strain (long efforts)
  */
 export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSessionType, number>> = {
   crossfit_base_camp_v1: {
@@ -587,6 +779,12 @@ export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSess
     cf_day_3: 4, // Kipping + repeat intervals
     cf_day_4: 5, // Benchmark effort
   },
+  crossfit_operator_engine_v1: {
+    cf_day_1: 4, // Long intervals
+    cf_day_2: 5, // Extended metcon
+    cf_day_3: 4, // Aerobic stamina
+    cf_day_4: 5, // Long grind (high fatigue)
+  },
 };
 
 /**
@@ -595,7 +793,8 @@ export const CROSSFIT_STRAIN_SCORES: Record<CrossFitPlanKey, Record<CrossFitSess
 export const CROSSFIT_VARIANT_ORDER: CrossFitPlanKey[] = [
   'crossfit_base_camp_v1',
   'crossfit_forge_fire_v1',
-  // Future: 'crossfit_engine_v1', 'crossfit_peak_v1'
+  'crossfit_operator_engine_v1',
+  // Future: 'crossfit_peak_v1'
 ];
 
 /**
