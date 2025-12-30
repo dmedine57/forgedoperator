@@ -1,10 +1,17 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
+// Environment check for dev tools
+export const isDevToolsEnabled = 
+  import.meta.env.DEV === true || 
+  import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true';
+
 // DEV-only localStorage keys
 const DEV_SUPABASE_URL_KEY = 'DEV_SUPABASE_URL';
 const DEV_SUPABASE_ANON_KEY_KEY = 'DEV_SUPABASE_ANON_KEY';
 
 function getDevConfig() {
+  // Only allow localStorage override in dev mode
+  if (!isDevToolsEnabled) return { url: '', anonKey: '' };
   if (typeof window === 'undefined') return { url: '', anonKey: '' };
   return {
     url: (localStorage.getItem(DEV_SUPABASE_URL_KEY) || '').trim(),
@@ -25,6 +32,10 @@ export const configSource: 'env' | 'localStorage' | 'none' =
   (envUrl && envAnonKey) ? 'env' : 
   (devConfig.url && devConfig.anonKey) ? 'localStorage' : 
   'none';
+
+// Check if we're in a misconfigured production state
+export const isProductionMisconfigured = 
+  !isDevToolsEnabled && configSource === 'none';
 
 // Avoid crashing the app if config is missing/malformed
 export const isSupabaseConfigured = Boolean(

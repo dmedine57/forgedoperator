@@ -1,16 +1,17 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { isSupabaseConfigured, configSource } from '@/lib/supabase';
+import { isSupabaseConfigured, configSource, isDevToolsEnabled, isProductionMisconfigured } from '@/lib/supabase';
 import DevSupabaseConfig from '@/components/DevSupabaseConfig';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Crosshair, AlertTriangle } from 'lucide-react';
+import { Shield, Crosshair, AlertTriangle, AlertCircle } from 'lucide-react';
 import { z } from 'zod';
 
 const authSchema = z.object({
@@ -30,30 +31,8 @@ export default function Auth() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   
-  // Debug panel state - 7 taps to open
+  // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
-  const tapCountRef = useRef(0);
-  const tapTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const handleLogoTap = () => {
-    tapCountRef.current += 1;
-    
-    // Clear existing timer
-    if (tapTimerRef.current) {
-      clearTimeout(tapTimerRef.current);
-    }
-    
-    // Reset after 2 seconds of no taps
-    tapTimerRef.current = setTimeout(() => {
-      tapCountRef.current = 0;
-    }, 2000);
-    
-    // Open debug panel on 7 taps
-    if (tapCountRef.current >= 7) {
-      setDebugPanelOpen(true);
-      tapCountRef.current = 0;
-    }
-  };
 
   useEffect(() => {
     if (user && !loading) {
@@ -130,6 +109,27 @@ export default function Auth() {
     }
   };
 
+  // Production misconfiguration error screen
+  if (isProductionMisconfigured) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <Card className="w-full max-w-md bg-card border-destructive/50">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4">
+              <AlertCircle className="w-16 h-16 text-destructive" />
+            </div>
+            <CardTitle className="text-xl font-mono text-destructive">
+              Configuration Error
+            </CardTitle>
+            <CardDescription className="text-muted-foreground">
+              App misconfigured. Please contact support.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -151,24 +151,41 @@ export default function Auth() {
       <div className="absolute bottom-4 left-4 w-16 h-16 border-l-2 border-b-2 border-primary/30" />
       <div className="absolute bottom-4 right-4 w-16 h-16 border-r-2 border-b-2 border-primary/30" />
 
-      {/* Logo and Title - Tappable for debug panel */}
-      <div 
-        className="flex items-center gap-3 mb-8 z-10 cursor-pointer select-none"
-        onClick={handleLogoTap}
-      >
-        <div className="relative">
-          <Shield className="w-12 h-12 text-primary" />
-          <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
+      {/* Logo and Title - Uses DebugLogoTrigger only in dev mode */}
+      {isDevToolsEnabled ? (
+        <DebugLogoTrigger 
+          onTrigger={() => setDebugPanelOpen(true)}
+          className="mb-8 z-10"
+        >
+          <div className="relative">
+            <Shield className="w-12 h-12 text-primary" />
+            <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
+          </div>
+          <div className="text-left">
+            <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
+              FORGED OPERATOR
+            </h1>
+            <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">
+              TACTICAL OPERATIONS PLATFORM
+            </p>
+          </div>
+        </DebugLogoTrigger>
+      ) : (
+        <div className="flex items-center gap-3 mb-8 z-10">
+          <div className="relative">
+            <Shield className="w-12 h-12 text-primary" />
+            <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
+              FORGED OPERATOR
+            </h1>
+            <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">
+              TACTICAL OPERATIONS PLATFORM
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
-            FORGED OPERATOR
-          </h1>
-          <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">
-            TACTICAL OPERATIONS PLATFORM
-          </p>
-        </div>
-      </div>
+      )}
 
       <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
         <CardHeader className="space-y-1">
@@ -314,19 +331,23 @@ export default function Auth() {
         ENCRYPTED • SECURE • OPERATIONAL
       </p>
 
-      {/* Debug Panel */}
-      <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
-        <p>Supabase configured: <span className={isSupabaseConfigured ? 'text-green-500' : 'text-red-500'}>{String(isSupabaseConfigured)}</span></p>
-        <p>Config source: <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-500' : 'text-red-500'}>{configSource}</span></p>
-        <p>VITE_SUPABASE_URL present: <span className={Boolean(import.meta.env.VITE_SUPABASE_URL) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_URL))}</span></p>
-        <p>VITE_SUPABASE_ANON_KEY present: <span className={Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY))}</span></p>
-      </div>
+      {/* DEV-only: Debug info panel */}
+      {isDevToolsEnabled && (
+        <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
+          <p>Supabase configured: <span className={isSupabaseConfigured ? 'text-green-500' : 'text-red-500'}>{String(isSupabaseConfigured)}</span></p>
+          <p>Config source: <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-500' : 'text-red-500'}>{configSource}</span></p>
+          <p>VITE_SUPABASE_URL present: <span className={Boolean(import.meta.env.VITE_SUPABASE_URL) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_URL))}</span></p>
+          <p>VITE_SUPABASE_ANON_KEY present: <span className={Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY))}</span></p>
+        </div>
+      )}
 
-      {/* DEV Supabase Config Panel */}
-      <DevSupabaseConfig />
+      {/* DEV-only: Supabase Config Panel */}
+      {isDevToolsEnabled && <DevSupabaseConfig />}
 
-      {/* Operator Debug Panel */}
-      <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />
+      {/* DEV-only: Operator Debug Panel */}
+      {isDevToolsEnabled && (
+        <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />
+      )}
     </div>
   );
 }
