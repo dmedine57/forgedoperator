@@ -232,6 +232,7 @@ export type Database = {
           run_baselines: Json | null
           run_plan_key: string | null
           session_length_pref: string | null
+          training_days: number[] | null
           training_focus: string | null
           updated_at: string | null
           weight_lb: number | null
@@ -266,6 +267,7 @@ export type Database = {
           run_baselines?: Json | null
           run_plan_key?: string | null
           session_length_pref?: string | null
+          training_days?: number[] | null
           training_focus?: string | null
           updated_at?: string | null
           weight_lb?: number | null
@@ -300,9 +302,70 @@ export type Database = {
           run_baselines?: Json | null
           run_plan_key?: string | null
           session_length_pref?: string | null
+          training_days?: number[] | null
           training_focus?: string | null
           updated_at?: string | null
           weight_lb?: number | null
+        }
+        Relationships: []
+      }
+      program_instances: {
+        Row: {
+          created_at: string
+          id: string
+          settings: Json | null
+          status: string
+          template_key: string | null
+          track_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          settings?: Json | null
+          status?: string
+          template_key?: string | null
+          track_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          settings?: Json | null
+          status?: string
+          template_key?: string | null
+          track_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scheduled_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          payload: Json | null
+          program_instance_id: string
+          session_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          program_instance_id: string
+          session_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          program_instance_id?: string
+          session_date?: string
+          user_id?: string
         }
         Relationships: []
       }
