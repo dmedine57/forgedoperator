@@ -17,6 +17,7 @@ import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
+import TrialReminderBanner from '@/components/TrialReminderBanner';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -91,7 +92,10 @@ export default function Week() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-6">
+      <main className="flex-1 container mx-auto px-4 py-6 space-y-4">
+        {/* Trial Reminder */}
+        <TrialReminderBanner />
+
         {/* Week Header */}
         <div className="flex items-center gap-2 mb-6">
           <Calendar className="w-5 h-5 text-primary" />

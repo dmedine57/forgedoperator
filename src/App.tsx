@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { hasAppAccess } from "@/lib/supabase";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import Paywall from "./pages/Paywall";
@@ -52,8 +53,8 @@ function AppRouter() {
     );
   }
 
-  // Onboarding true + subscription inactive → paywall
-  if (subscription?.status !== 'active') {
+  // Onboarding true + subscription not active/trialing → paywall
+  if (!hasAppAccess(subscription)) {
     return (
       <Routes>
         <Route path="/paywall" element={<Paywall />} />
@@ -62,7 +63,7 @@ function AppRouter() {
     );
   }
 
-  // Subscription active → week view
+  // Subscription active or trialing → week view
   return (
     <Routes>
       <Route path="/" element={<Week />} />

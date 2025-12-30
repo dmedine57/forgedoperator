@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase, Profile, AppRole, SubscriptionRecord } from '@/lib/supabase';
+import { supabase, Profile, AppRole, SubscriptionRecord, SubscriptionState, TRIAL_DURATION_DAYS } from '@/lib/supabase';
 
 interface AuthContextType {
   user: User | null;
@@ -14,7 +14,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateOnboardingComplete: (complete: boolean) => Promise<{ error: Error | null }>;
-  updateSubscriptionStatus: (status: 'active' | 'inactive') => Promise<{ error: Error | null }>;
+  updateSubscriptionStatus: (status: SubscriptionState, plan?: string) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -57,12 +57,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (subscriptionData) {
+      // Check if trial has expired
+      if (subscriptionData.status === 'trialing' && subscriptionData.trial_end_at) {
+        const trialEndDate = new Date(subscriptionData.trial_end_at);
+        if (new Date() > trialEndDate) {
+          // Trial expired - update status
+          const { data: updatedSub } = await supabase
+            .from('subscription_status')
+            .update({ status: 'expired', updated_at: new Date().toISOString() })
+            .eq('user_id', userId)
+            .select()
+            .single();
+          setSubscription(updatedSub || { ...subscriptionData, status: 'expired' });
+          return;
+        }
+      }
       setSubscription(subscriptionData);
     } else {
-      // Auto-create inactive subscription_status row if none exists
+      // Auto-create trial subscription for new users
+      const trialStartAt = new Date().toISOString();
+      const trialEndAt = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+      
       const { data: newSub, error } = await supabase
         .from('subscription_status')
-        .insert({ user_id: userId, status: 'inactive' })
+        .insert({ 
+          user_id: userId, 
+          status: 'trialing',
+          trial_start_at: trialStartAt,
+          trial_end_at: trialEndAt
+        })
         .select()
         .single();
 
@@ -190,9 +213,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
-  const updateSubscriptionStatus = async (status: 'active' | 'inactive') => {
+  const updateSubscriptionStatus = async (status: SubscriptionState, plan?: string) => {
     if (!supabase || !user) {
       return { error: new Error('Not authenticated') };
+    }
+
+    const updateData: Record<string, unknown> = { 
+      status, 
+      updated_at: new Date().toISOString() 
+    };
+    
+    if (plan) {
+      updateData.plan = plan;
     }
 
     // Try update first, then upsert if no row exists
@@ -205,7 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (existing) {
       const { error } = await supabase
         .from('subscription_status')
-        .update({ status, updated_at: new Date().toISOString() })
+        .update(updateData)
         .eq('user_id', user.id);
 
       if (!error) {
@@ -213,9 +245,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { error: error as Error | null };
     } else {
+      const trialStartAt = new Date().toISOString();
+      const trialEndAt = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+      
       const { error } = await supabase
         .from('subscription_status')
-        .insert({ user_id: user.id, status });
+        .insert({ 
+          user_id: user.id, 
+          status,
+          trial_start_at: trialStartAt,
+          trial_end_at: trialEndAt,
+          ...updateData 
+        });
 
       if (!error) {
         await refreshProfile();

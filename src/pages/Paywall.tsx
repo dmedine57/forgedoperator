@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { supabase, getTrialDaysRemaining } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, Check, Zap } from 'lucide-react';
+import { Shield, Crosshair, Check, Zap, Clock } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import type { SubscriptionPlan } from '@/lib/supabase';
@@ -13,22 +13,22 @@ const PLANS = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: '$7',
+    price: '$9',
     period: '/month',
     features: ['Full workout access', 'Weekly schedules', 'Progress tracking'],
   },
   {
     id: 'quarterly',
     name: '3 Months',
-    price: '$15',
+    price: '$23',
     period: '/3 months',
-    badge: 'SAVE 28%',
+    badge: 'SAVE 15%',
     features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support'],
   },
   {
     id: 'yearly',
     name: 'Annual',
-    price: '$74',
+    price: '$89',
     period: '/year',
     badge: 'BEST VALUE',
     features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support', 'Exclusive content'],
@@ -36,10 +36,14 @@ const PLANS = [
 ];
 
 export default function Paywall() {
-  const { user, signOut, refreshProfile } = useAuth();
+  const { user, signOut, refreshProfile, subscription } = useAuth();
   const [debugOpen, setDebugOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const navigate = useNavigate();
+  
+  const trialDaysRemaining = getTrialDaysRemaining(subscription);
+  const isTrialExpired = subscription?.status === 'expired' || 
+    (subscription?.status === 'trialing' && trialDaysRemaining === 0);
 
   // Ensure subscription_status row exists on load
   useEffect(() => {
@@ -53,9 +57,17 @@ export default function Paywall() {
         .maybeSingle();
 
       if (!existing) {
+        const trialStartAt = new Date().toISOString();
+        const trialEndAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
+        
         await supabase
           .from('subscription_status')
-          .insert({ user_id: user.id, status: 'inactive' });
+          .insert({ 
+            user_id: user.id, 
+            status: 'trialing',
+            trial_start_at: trialStartAt,
+            trial_end_at: trialEndAt
+          });
         await refreshProfile();
       }
     };
@@ -106,16 +118,27 @@ export default function Paywall() {
         </div>
         <div className="text-left">
           <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
-            UNLOCK ACCESS
+            {isTrialExpired ? 'TRIAL ENDED' : 'START YOUR MISSION'}
           </h1>
           <p className="text-xs font-mono text-muted-foreground tracking-[0.2em]">
-            CHOOSE YOUR PLAN
+            {isTrialExpired ? 'SUBSCRIBE TO CONTINUE' : '10-DAY FREE TRIAL'}
           </p>
         </div>
       </DebugLogoTrigger>
 
+      {/* Trial Badge */}
+      {!isTrialExpired && (
+        <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-4 z-10">
+          <Clock className="w-4 h-4 text-primary" />
+          <span className="text-sm font-mono text-primary">10-Day Free Trial • No card required</span>
+        </div>
+      )}
+
       <p className="text-sm font-mono text-muted-foreground mb-6 z-10 text-center max-w-md">
-        Subscribe to access your personalized training programs and start your tactical fitness journey.
+        {isTrialExpired 
+          ? 'Your free trial has ended. Subscribe to continue your tactical fitness journey — all your progress is saved.'
+          : 'Get full access to personalized training programs. Try free for 10 days, then choose a plan that works for you.'
+        }
       </p>
 
       {/* Plans */}

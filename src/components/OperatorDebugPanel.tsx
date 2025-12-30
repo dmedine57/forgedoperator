@@ -64,14 +64,25 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
     }
   };
 
-  const handleSetSubscriptionInactive = async () => {
-    setIsLoading('sub-inactive');
-    const { error } = await updateSubscriptionStatus('inactive');
+  const handleSetSubscriptionExpired = async () => {
+    setIsLoading('sub-expired');
+    const { error } = await updateSubscriptionStatus('expired');
     setIsLoading(null);
     if (error) {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     } else {
-      toast({ title: 'Success', description: 'Subscription set to inactive' });
+      toast({ title: 'Success', description: 'Subscription set to expired' });
+    }
+  };
+
+  const handleSetSubscriptionTrialing = async () => {
+    setIsLoading('sub-trial');
+    const { error } = await updateSubscriptionStatus('trialing');
+    setIsLoading(null);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Success', description: 'Subscription set to trialing' });
     }
   };
 
@@ -185,8 +196,14 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
             </div>
             <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
               <span className="text-yellow-600">Subscription Status</span>
-              <span className={subscription?.status === 'active' ? 'text-green-500' : 'text-red-500'}>
+              <span className={subscription?.status === 'active' || subscription?.status === 'trialing' ? 'text-green-500' : 'text-red-500'}>
                 {subscription?.status?.toUpperCase() ?? 'NONE'}
+              </span>
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
+              <span className="text-yellow-600">Trial End</span>
+              <span className="text-yellow-200 text-xs">
+                {subscription?.trial_end_at ? new Date(subscription.trial_end_at).toLocaleDateString() : 'N/A'}
               </span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
@@ -337,17 +354,27 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
                 disabled={!user || isLoading === 'sub-active'}
                 className="text-xs font-mono border-green-600/50 text-green-500 hover:bg-green-950"
               >
-                {isLoading === 'sub-active' ? 'SETTING...' : 'SET SUB ACTIVE'}
+                {isLoading === 'sub-active' ? 'SETTING...' : 'SET ACTIVE'}
               </Button>
               
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleSetSubscriptionInactive}
-                disabled={!user || isLoading === 'sub-inactive'}
+                onClick={handleSetSubscriptionTrialing}
+                disabled={!user || isLoading === 'sub-trial'}
+                className="text-xs font-mono border-cyan-600/50 text-cyan-500 hover:bg-cyan-950"
+              >
+                {isLoading === 'sub-trial' ? 'SETTING...' : 'SET TRIALING'}
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSetSubscriptionExpired}
+                disabled={!user || isLoading === 'sub-expired'}
                 className="text-xs font-mono border-red-600/50 text-red-500 hover:bg-red-950"
               >
-                {isLoading === 'sub-inactive' ? 'SETTING...' : 'SET SUB INACTIVE'}
+                {isLoading === 'sub-expired' ? 'SETTING...' : 'SET EXPIRED'}
               </Button>
             </div>
 
