@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase, TrainingFocus } from '@/lib/supabase';
+import { supabase, TrainingFocus, getTrialDaysRemaining } from '@/lib/supabase';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
@@ -26,7 +26,9 @@ import {
   Save,
   Ruler,
   Scale,
-  RefreshCw
+  RefreshCw,
+  Clock,
+  CreditCard
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -47,7 +49,7 @@ import {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user, profile, signOut, refreshProfile } = useAuth();
+  const { user, profile, subscription, signOut, refreshProfile } = useAuth();
   const { trainingBlock, switchProgram, updateTrainingDays } = useTrainingData();
   const { 
     runPlanEnabled, 
@@ -222,6 +224,49 @@ export default function Profile() {
               <Label className="text-xs text-muted-foreground font-mono">EMAIL</Label>
               <p className="font-mono text-sm">{user?.email || '-'}</p>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Subscription Status Card */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-mono text-lg">
+              <CreditCard className="w-5 h-5 text-primary" />
+              SUBSCRIPTION
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {subscription?.status === 'trialing' ? (
+              <div className="flex items-center gap-3 bg-primary/10 border border-primary/30 rounded p-3">
+                <Clock className="w-5 h-5 text-primary shrink-0" />
+                <div>
+                  <p className="font-mono text-sm text-foreground">Free Trial</p>
+                  <p className="text-xs font-mono text-muted-foreground">
+                    {getTrialDaysRemaining(subscription)} days remaining
+                  </p>
+                </div>
+              </div>
+            ) : subscription?.status === 'active' ? (
+              <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 rounded p-3">
+                <CreditCard className="w-5 h-5 text-green-500 shrink-0" />
+                <div>
+                  <p className="font-mono text-sm text-foreground">Active Subscription</p>
+                  <p className="text-xs font-mono text-muted-foreground">
+                    {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : 'Standard'} plan
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 bg-destructive/10 border border-destructive/30 rounded p-3">
+                <Clock className="w-5 h-5 text-destructive shrink-0" />
+                <div>
+                  <p className="font-mono text-sm text-foreground">Subscription Expired</p>
+                  <p className="text-xs font-mono text-muted-foreground">
+                    Your trial has ended
+                  </p>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
