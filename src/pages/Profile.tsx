@@ -32,6 +32,8 @@ import {
   Clock,
   CreditCard,
   Inbox,
+  ExternalLink,
+  Loader2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -98,6 +100,7 @@ export default function Profile() {
   const [heightIn, setHeightIn] = useState<string>(profile?.height_in?.toString() || '');
   const [weightLb, setWeightLb] = useState<string>(profile?.weight_lb?.toString() || '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   
   // Program selection state
@@ -207,6 +210,28 @@ export default function Profile() {
     navigate('/auth');
   };
 
+  const handleManageSubscription = async () => {
+    if (!supabase) return;
+    
+    setIsOpeningPortal(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('customer-portal');
+      
+      if (error) throw error;
+      
+      if (data?.url) {
+        window.open(data.url, '_blank');
+      } else {
+        throw new Error('No portal URL received');
+      }
+    } catch (err) {
+      console.error('Portal error:', err);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not open subscription portal. Please try again.' });
+    } finally {
+      setIsOpeningPortal(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
@@ -263,14 +288,29 @@ export default function Profile() {
                 </div>
               </div>
             ) : subscription?.status === 'active' ? (
-              <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 rounded p-3">
-                <CreditCard className="w-5 h-5 text-green-500 shrink-0" />
-                <div>
-                  <p className="font-mono text-sm text-foreground">Active Subscription</p>
-                  <p className="text-xs font-mono text-muted-foreground">
-                    {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : 'Standard'} plan
-                  </p>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 rounded p-3">
+                  <CreditCard className="w-5 h-5 text-green-500 shrink-0" />
+                  <div>
+                    <p className="font-mono text-sm text-foreground">Active Subscription</p>
+                    <p className="text-xs font-mono text-muted-foreground">
+                      {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : 'Standard'} plan
+                    </p>
+                  </div>
                 </div>
+                <Button 
+                  variant="outline" 
+                  className="w-full font-mono text-sm"
+                  onClick={handleManageSubscription}
+                  disabled={isOpeningPortal}
+                >
+                  {isOpeningPortal ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                  )}
+                  MANAGE SUBSCRIPTION
+                </Button>
               </div>
             ) : (
               <div className="flex items-center gap-3 bg-destructive/10 border border-destructive/30 rounded p-3">
