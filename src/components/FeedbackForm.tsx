@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,31 +17,6 @@ import {
 import { MessageSquare, Bug, Lightbulb, HelpCircle, Send, Loader2 } from 'lucide-react';
 
 type FeedbackType = 'bug' | 'feature' | 'other';
-
-interface FeedbackEntry {
-  id: string;
-  user_id: string | null;
-  type: FeedbackType;
-  message: string;
-  route: string | null;
-  app_version: string | null;
-  metadata: Record<string, unknown> | null;
-  status: string;
-  created_at: string;
-}
-
-const FEEDBACK_STORAGE_KEY = 'forged_operator_feedback';
-
-function saveFeedbackToStorage(entry: FeedbackEntry) {
-  try {
-    const existing = localStorage.getItem(FEEDBACK_STORAGE_KEY);
-    const entries: FeedbackEntry[] = existing ? JSON.parse(existing) : [];
-    entries.push(entry);
-    localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(entries));
-  } catch (e) {
-    console.error('Failed to save feedback:', e);
-  }
-}
 
 export default function FeedbackForm() {
   const { user } = useAuth();
@@ -76,23 +52,30 @@ export default function FeedbackForm() {
       return;
     }
 
+    if (!supabase) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Database connection not available.',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const entry: FeedbackEntry = {
-        id: crypto.randomUUID(),
-        user_id: user?.id || null,
-        type,
-        message: message.trim(),
-        route: includeDiagnostics ? window.location.pathname : null,
-        app_version: '1.0.0',
-        metadata: getDeviceInfo(),
-        status: 'new',
-        created_at: new Date().toISOString(),
-      };
+      const { error } = await supabase
+        .from('user_feedback')
+        .insert({
+          user_id: user?.id || null,
+          type,
+          message: message.trim(),
+          route: includeDiagnostics ? window.location.pathname : null,
+          app_version: '1.0.0',
+          metadata: getDeviceInfo(),
+        });
 
-      // Save to localStorage
-      saveFeedbackToStorage(entry);
+      if (error) throw error;
 
       toast({
         title: 'Feedback Sent',
@@ -103,6 +86,7 @@ export default function FeedbackForm() {
       setMessage('');
       setType('feature');
     } catch (error) {
+      console.error('Failed to submit feedback:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
