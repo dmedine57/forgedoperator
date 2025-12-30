@@ -5,6 +5,7 @@ import { supabase, TrainingFocus, getTrialDaysRemaining } from '@/lib/supabase';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
+import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,6 +36,7 @@ import ProgramPicker from '@/components/ProgramPicker';
 import TrainingDayPicker from '@/components/TrainingDayPicker';
 import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
+import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
@@ -76,6 +78,17 @@ export default function Profile() {
     setBikeDays,
     markExplanationSeen: markBikeExplanationSeen,
   } = useCyclingData();
+  const {
+    crossfitPlanEnabled,
+    planKey: crossfitPlanKey,
+    crossfitDays,
+    hasSeenExplanation: crossfitHasSeenExplanation,
+    currentWeekNumber: crossfitCurrentWeekNumber,
+    setCrossFitPlanEnabled,
+    setCrossFitPlanKey,
+    setCrossFitDays,
+    markExplanationSeen: markCrossFitExplanationSeen,
+  } = useCrossFitData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -342,6 +355,19 @@ export default function Profile() {
           onDaysPerWeekChange={setBikeDaysPerWeek}
           onBikeDaysChange={setBikeDays}
           onExplanationSeen={markBikeExplanationSeen}
+        />
+
+        {/* CrossFit Plan Settings */}
+        <CrossFitPlanSettings
+          enabled={crossfitPlanEnabled}
+          planKey={crossfitPlanKey}
+          crossfitDays={crossfitDays}
+          hasSeenExplanation={crossfitHasSeenExplanation}
+          currentWeekNumber={crossfitCurrentWeekNumber}
+          onEnabledChange={setCrossFitPlanEnabled}
+          onPlanKeyChange={setCrossFitPlanKey}
+          onCrossFitDaysChange={setCrossFitDays}
+          onExplanationSeen={markCrossFitExplanationSeen}
         />
 
         {/* Body Stats Card */}
