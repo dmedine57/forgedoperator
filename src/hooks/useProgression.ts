@@ -1,18 +1,25 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, ExerciseProgress } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
-
-// Determine if exercise is upper or lower body for percent increment
-const LOWER_BODY_KEYWORDS = ['squat', 'deadlift', 'rdl', 'leg press', 'lunge', 'split squat', 'hip thrust', 'hamstring', 'calf'];
-
-function isLowerBodyExercise(name: string): boolean {
-  const lower = name.toLowerCase();
-  return LOWER_BODY_KEYWORDS.some(keyword => lower.includes(keyword));
-}
+import { getSlotKeyForExercise, getSlotCategory } from '@/lib/exerciseSlots';
 
 // Round UP to the next 5 lb increment
 function roundToNext5(weight: number): number {
   return Math.ceil(weight / 5) * 5;
+}
+
+// Determine if a slot or exercise is lower body for percent increment
+function isLowerBody(slotKeyOrExerciseName: string): boolean {
+  // First check if it's a slot key
+  const category = getSlotCategory(slotKeyOrExerciseName);
+  if (category) {
+    return category === 'lower';
+  }
+  
+  // Fallback to legacy keyword matching for non-slotted exercises
+  const LOWER_BODY_KEYWORDS = ['squat', 'deadlift', 'rdl', 'leg press', 'lunge', 'split squat', 'hip thrust', 'hamstring', 'calf'];
+  const lower = slotKeyOrExerciseName.toLowerCase();
+  return LOWER_BODY_KEYWORDS.some(keyword => lower.includes(keyword));
 }
 
 // Parse rep range like "6-8" into {low, high}
@@ -44,6 +51,7 @@ export function parseRepRange(reps: string): { low: number; high: number } | nul
 
 export interface ExercisePerformance {
   exerciseName: string;
+  slotKey?: string; // Optional slot key for variant-aware progression
   weight: number | null;
   reps: number | null;
   rpe: number | null;
@@ -85,22 +93,45 @@ export function useProgression() {
     fetchProgress();
   }, [fetchProgress]);
 
-  const getSuggestedWeight = (exerciseName: string): number => {
-    return progressData.get(exerciseName)?.suggested_weight || 0;
+  // Get the progression key for an exercise - uses slot_key if available, falls back to exercise name
+  const getProgressionKey = (exerciseName: string, slotKey?: string): string => {
+    // If slot key is provided, use it
+    if (slotKey) return slotKey;
+    
+    // Try to find slot key from exercise name
+    const mappedSlotKey = getSlotKeyForExercise(exerciseName);
+    if (mappedSlotKey) return mappedSlotKey;
+    
+    // Fall back to exercise name for non-slotted exercises
+    return exerciseName;
   };
 
-  const getLastExecution = (exerciseName: string): ExerciseProgress | null => {
-    return progressData.get(exerciseName) || null;
+  const getSuggestedWeight = (exerciseName: string, slotKey?: string): number => {
+    const key = getProgressionKey(exerciseName, slotKey);
+    return progressData.get(key)?.suggested_weight || 0;
   };
 
-  const getExerciseHistory = async (exerciseName: string, limit = 10) => {
+  const getLastExecution = (exerciseName: string, slotKey?: string): ExerciseProgress | null => {
+    const key = getProgressionKey(exerciseName, slotKey);
+    return progressData.get(key) || null;
+  };
+
+  const getStreakCount = (exerciseName: string, slotKey?: string): number => {
+    const key = getProgressionKey(exerciseName, slotKey);
+    return progressData.get(key)?.streak_success || 0;
+  };
+
+  const getExerciseHistory = async (exerciseName: string, slotKey?: string, limit = 10) => {
     if (!supabase || !user) return [];
 
+    const key = getProgressionKey(exerciseName, slotKey);
+    
+    // Query by the progression key (which may be slot_key or exercise_name)
     const { data, error } = await supabase
       .from('exercise_logs')
       .select('*')
       .eq('user_id', user.id)
-      .eq('exercise_name', exerciseName)
+      .eq('exercise_name', key)
       .order('created_at', { ascending: false })
       .limit(limit);
 
@@ -116,21 +147,25 @@ export function useProgression() {
 
     const results: ProgressionResult[] = [];
 
-    // Insert exercise logs
-    const exerciseLogs = performances.map(p => ({
-      workout_log_id: workoutLogId,
-      user_id: user.id,
-      exercise_name: p.exerciseName,
-      weight: p.weight,
-      reps: p.reps,
-      rpe: p.rpe
-    }));
+    // Insert exercise logs with progression key
+    const exerciseLogs = performances.map(p => {
+      const progressionKey = getProgressionKey(p.exerciseName, p.slotKey);
+      return {
+        workout_log_id: workoutLogId,
+        user_id: user.id,
+        exercise_name: progressionKey, // Store by slot_key if available
+        weight: p.weight,
+        reps: p.reps,
+        rpe: p.rpe
+      };
+    });
 
     await supabase.from('exercise_logs').insert(exerciseLogs);
 
     // Process each exercise for progression
     for (const perf of performances) {
-      const current = progressData.get(perf.exerciseName);
+      const progressionKey = getProgressionKey(perf.exerciseName, perf.slotKey);
+      const current = progressData.get(progressionKey);
       const repRange = parseRepRange(perf.targetReps);
       
       let suggestedWeight = current?.suggested_weight || perf.weight || 0;
@@ -138,7 +173,7 @@ export function useProgression() {
       let outcome: 'increase' | 'hold' | 'decrease' = 'hold';
 
       if (repRange && perf.reps !== null) {
-        const isLower = isLowerBodyExercise(perf.exerciseName);
+        const isLower = isLowerBody(progressionKey);
         const percentIncrease = isLower ? 0.05 : 0.025; // Lower: +5%, Upper: +2.5%
 
         // Success: hit top of range with RPE <= 8 (or no RPE recorded)
@@ -169,12 +204,12 @@ export function useProgression() {
         }
       }
 
-      // Upsert exercise_progress
+      // Upsert exercise_progress using progression key
       const { error } = await supabase
         .from('exercise_progress')
         .upsert({
           user_id: user.id,
-          exercise_name: perf.exerciseName,
+          exercise_name: progressionKey, // Store by slot_key if available
           suggested_weight: suggestedWeight,
           last_weight: perf.weight,
           last_reps: perf.reps,
@@ -221,6 +256,8 @@ export function useProgression() {
     getSuggestedWeight,
     getLastExecution,
     getExerciseHistory,
+    getStreakCount,
+    getProgressionKey,
     processProgression,
     resetProgressionData,
     refetch: fetchProgress
