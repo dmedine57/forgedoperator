@@ -107,6 +107,7 @@ export default function Week() {
             variant="ghost" 
             size="icon"
             className="text-muted-foreground"
+            onClick={() => navigate('/profile')}
           >
             <User className="w-5 h-5" />
           </Button>
