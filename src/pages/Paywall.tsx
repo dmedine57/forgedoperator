@@ -1,40 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase, getTrialDaysRemaining, isDevToolsEnabled } from '@/lib/supabase';
+import { supabase, isDevToolsEnabled } from '@/lib/supabase';
+import { PLAN_DETAILS, TRIAL_DAYS } from '@/lib/stripeConfig';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, Check, Zap, Clock, Loader2 } from 'lucide-react';
+import { Shield, Crosshair, Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import { toast } from 'sonner';
-import type { SubscriptionPlan } from '@/lib/supabase';
-
-const PLANS = [
-  {
-    id: 'monthly',
-    name: 'Monthly',
-    price: '$9',
-    period: '/month',
-    features: ['Full workout access', 'Weekly schedules', 'Progress tracking'],
-  },
-  {
-    id: 'quarterly',
-    name: '3 Months',
-    price: '$23',
-    period: '/3 months',
-    badge: 'SAVE 15%',
-    features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support'],
-  },
-  {
-    id: 'yearly',
-    name: 'Annual',
-    price: '$89',
-    period: '/year',
-    badge: 'BEST VALUE',
-    features: ['Full workout access', 'Weekly schedules', 'Progress tracking', 'Priority support', 'Exclusive content'],
-  },
-];
 
 export default function Paywall() {
   const { user, signOut, refreshProfile, subscription } = useAuth();
@@ -43,9 +17,10 @@ export default function Paywall() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
-  const trialDaysRemaining = getTrialDaysRemaining(subscription);
-  const isTrialExpired = subscription?.status === 'expired' || 
-    (subscription?.status === 'trialing' && trialDaysRemaining === 0);
+  // Check if user has an expired subscription (had trial or was active before)
+  const hasExpiredSubscription = subscription?.status === 'INACTIVE' || 
+    subscription?.status === 'CANCELED' ||
+    subscription?.status === 'expired';
 
   // Handle checkout canceled
   useEffect(() => {
@@ -66,14 +41,11 @@ export default function Paywall() {
         .maybeSingle();
 
       if (!existing) {
-        const trialStartAt = new Date().toISOString();
-        const trialEndAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString();
-        
         await supabase
           .from('subscription_status')
           .insert({ 
             user_id: user.id, 
-            status: 'trialing',
+            status: 'INACTIVE',
           });
         await refreshProfile();
       }
@@ -95,9 +67,8 @@ export default function Paywall() {
       if (error) throw error;
       
       if (data?.url) {
-        // Open Stripe Checkout in new tab
-        window.open(data.url, '_blank');
-        toast.info('Stripe Checkout opened in a new tab');
+        // Redirect to Stripe Checkout in same tab
+        window.location.href = data.url;
       } else {
         throw new Error('No checkout URL received');
       }
@@ -127,32 +98,42 @@ export default function Paywall() {
         </div>
         <div className="text-left">
           <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
-            {isTrialExpired ? 'TRIAL ENDED' : 'START YOUR MISSION'}
+            {hasExpiredSubscription ? 'SUBSCRIPTION REQUIRED' : 'START YOUR MISSION'}
           </h1>
           <p className="text-xs font-mono text-muted-foreground tracking-[0.2em]">
-            {isTrialExpired ? 'SUBSCRIBE TO CONTINUE' : '10-DAY FREE TRIAL'}
+            {hasExpiredSubscription ? 'SUBSCRIBE TO CONTINUE' : `${TRIAL_DAYS}-DAY FREE TRIAL`}
           </p>
         </div>
       </DebugLogoTrigger>
 
-      {/* Trial Badge */}
-      {!isTrialExpired && (
+      {/* Trial Info Badge */}
+      {!hasExpiredSubscription && (
         <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 mb-4 z-10">
           <Clock className="w-4 h-4 text-primary" />
-          <span className="text-sm font-mono text-primary">10-Day Free Trial • No card required</span>
+          <span className="text-sm font-mono text-primary">{TRIAL_DAYS}-Day Free Trial • Card required</span>
         </div>
       )}
 
-      <p className="text-sm font-mono text-muted-foreground mb-6 z-10 text-center max-w-md">
-        {isTrialExpired 
-          ? 'Your free trial has ended. Subscribe to continue your tactical fitness journey — all your progress is saved.'
-          : 'Get full access to personalized training programs. Try free for 10 days, then choose a plan that works for you.'
+      <p className="text-sm font-mono text-muted-foreground mb-2 z-10 text-center max-w-md">
+        {hasExpiredSubscription 
+          ? 'Your trial or subscription has ended. Subscribe to continue your tactical fitness journey — all your progress is saved.'
+          : 'Get full access to personalized training programs. Try free for 10 days, then your plan begins.'
         }
       </p>
+      
+      {/* Trial terms */}
+      {!hasExpiredSubscription && (
+        <div className="flex items-start gap-2 bg-muted/30 border border-border/50 rounded px-3 py-2 mb-6 z-10 max-w-md">
+          <AlertCircle className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+          <p className="text-xs font-mono text-muted-foreground">
+            Start a {TRIAL_DAYS}-day free trial. Cancel anytime before day {TRIAL_DAYS} to avoid being charged.
+          </p>
+        </div>
+      )}
 
       {/* Plans */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl z-10 mb-6">
-        {PLANS.map((plan) => (
+        {PLAN_DETAILS.map((plan) => (
           <Card
             key={plan.id}
             className={`bg-card/80 backdrop-blur-sm border-border/50 relative ${
@@ -194,7 +175,7 @@ export default function Paywall() {
                 ) : (
                   <>
                     <Zap className="w-4 h-4 mr-2" />
-                    SELECT
+                    {hasExpiredSubscription ? 'SUBSCRIBE' : 'START FREE TRIAL'}
                   </>
                 )}
               </Button>

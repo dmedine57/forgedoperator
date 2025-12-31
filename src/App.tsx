@@ -8,6 +8,7 @@ import { hasAppAccess } from "@/lib/supabase";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import Paywall from "./pages/Paywall";
+import BillingSuccess from "./pages/BillingSuccess";
 import Week from "./pages/Week";
 import WorkoutDay from "./pages/WorkoutDay";
 import ConditioningDay from "./pages/ConditioningDay";
@@ -61,6 +62,7 @@ function AppRouter() {
     return (
       <Routes>
         <Route path="/paywall" element={<Paywall />} />
+        <Route path="/billing/success" element={<BillingSuccess />} />
         <Route path="*" element={<Navigate to="/paywall" replace />} />
       </Routes>
     );
@@ -80,6 +82,7 @@ function AppRouter() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
+      <Route path="/billing/success" element={<BillingSuccess />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
       <Route path="/auth" element={<Navigate to="/" replace />} />

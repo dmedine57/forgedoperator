@@ -277,17 +277,19 @@ export default function Profile() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {subscription?.status === 'trialing' ? (
+            {(subscription?.status === 'TRIAL' || subscription?.status === 'trialing') ? (
               <div className="flex items-center gap-3 bg-primary/10 border border-primary/30 rounded p-3">
                 <Clock className="w-5 h-5 text-primary shrink-0" />
                 <div>
-                  <p className="font-mono text-sm text-foreground">Free Trial</p>
+                  <p className="font-mono text-sm text-foreground">
+                    Trialing — {subscription?.plan ? subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1) : 'Monthly'} (Day {10 - getTrialDaysRemaining(subscription)} of 10)
+                  </p>
                   <p className="text-xs font-mono text-muted-foreground">
-                    {getTrialDaysRemaining(subscription)} days remaining
+                    Trial ends: {subscription?.trial_ends_at ? new Date(subscription.trial_ends_at).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
               </div>
-            ) : subscription?.status === 'active' ? (
+            ) : (subscription?.status === 'ACTIVE' || subscription?.status === 'active') ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 rounded p-3">
                   <CreditCard className="w-5 h-5 text-green-500 shrink-0" />
