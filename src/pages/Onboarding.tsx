@@ -14,6 +14,7 @@ import OnboardingComplete from '@/components/onboarding/OnboardingComplete';
 import { supabase } from '@/lib/supabase';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import KilroyFooter from '@/components/KilroyFooter';
 
 const STEPS = [
   { id: 1, title: 'MISSION OBJECTIVE', description: 'Define your primary training objective' },
@@ -516,6 +517,9 @@ export default function Onboarding() {
           )}
         </div>
       </div>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }

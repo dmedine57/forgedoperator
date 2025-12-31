@@ -32,6 +32,7 @@ import {
   Flame,
   Dumbbell
 } from 'lucide-react';
+import KilroyFooter from '@/components/KilroyFooter';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -390,6 +391,9 @@ export default function ConditioningDay() {
           </div>
         </div>
       </main>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }

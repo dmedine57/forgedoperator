@@ -19,6 +19,7 @@ import MissionHistoryDrawer from '@/components/MissionHistoryDrawer';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import RestTimerControl from '@/components/RestTimerControl';
 import FloatingRestTimer from '@/components/FloatingRestTimer';
+import KilroyFooter from '@/components/KilroyFooter';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -714,6 +715,9 @@ export default function WorkoutDay() {
 
       {/* Floating Rest Timer */}
       {sessionStarted && <FloatingRestTimer />}
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }

@@ -42,6 +42,7 @@ import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
+import KilroyFooter from '@/components/KilroyFooter';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
@@ -57,7 +58,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, role, subscription, signOut, refreshProfile } = useAuth();
-  const { trainingBlock, switchProgram, updateTrainingDays } = useTrainingData();
+  const { trainingBlock, switchProgram, updateTrainingDays, refetch: refetchTrainingData } = useTrainingData();
   const { 
     runPlanEnabled, 
     runDays, 
@@ -152,11 +153,14 @@ export default function Profile() {
     
     setIsSwitching(true);
     const { error } = await switchProgram(pendingProgram, pendingDays);
-    setIsSwitching(false);
     
     if (error) {
+      setIsSwitching(false);
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     } else {
+      // Refetch training data to update UI without page refresh
+      await refetchTrainingData();
+      setIsSwitching(false);
       toast({ 
         title: 'Program Changed', 
         description: `Switched to ${PROGRAM_TEMPLATES[pendingProgram].shortTitle}. New block starts next Monday.` 
@@ -173,6 +177,8 @@ export default function Profile() {
     if (error) {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
     } else {
+      // Refetch training data to update UI without page refresh
+      await refetchTrainingData();
       toast({ title: 'Training Days Updated', description: 'Your schedule has been updated.' });
     }
   };
@@ -570,6 +576,9 @@ export default function Profile() {
           </Card>
         </div>
       )}
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
 
       {/* Program Change Confirmation Dialog */}
       <AlertDialog open={showProgramChangeDialog} onOpenChange={setShowProgramChangeDialog}>

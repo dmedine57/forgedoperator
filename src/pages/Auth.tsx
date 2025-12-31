@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Shield, Crosshair, AlertTriangle, AlertCircle } from 'lucide-react';
+import KilroyFooter from '@/components/KilroyFooter';
 import { z } from 'zod';
 const authSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -272,5 +273,8 @@ export default function Auth() {
 
       {/* DEV-only: Operator Debug Panel */}
       {isDevToolsEnabled && <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />}
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>;
 }

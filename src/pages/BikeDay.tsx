@@ -22,6 +22,7 @@ import {
   Timer,
   AlertCircle
 } from 'lucide-react';
+import KilroyFooter from '@/components/KilroyFooter';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -514,6 +515,9 @@ export default function BikeDay() {
           </Card>
         )}
       </main>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }
