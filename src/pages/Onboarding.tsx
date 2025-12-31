@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -55,7 +55,6 @@ export default function Onboarding() {
   const [bikeBaselines, setBikeBaselines] = useState<BikeBaselines>({});
 
   // Step 3 state
-  const [daysPerWeek, setDaysPerWeek] = useState<number>(4);
   const [trainingDays, setTrainingDays] = useState<number[]>([1, 2, 4, 5]);
   const [sessionLength, setSessionLength] = useState<string>('45_60');
   const [equipment, setEquipment] = useState<string[]>(['full_gym']);
@@ -65,6 +64,27 @@ export default function Onboarding() {
   const [weightLb, setWeightLb] = useState<string>('');
   const [runDays, setRunDays] = useState<number[]>([1, 3, 6]); // Default Mon, Wed, Sat
   const [bikeDays, setBikeDays] = useState<number[]>([2, 5]); // Default Tue, Fri
+  const [crossfitDays, setCrossfitDays] = useState<number[]>([1, 2, 4, 5]); // Default Mon, Tue, Thu, Fri
+  
+  // Compute daysPerWeek based on template
+  const daysPerWeek = useMemo(() => {
+    switch (liftingTemplatePref) {
+      case 'fb_3': return 3;
+      case 'mg_5': return 5;
+      case 'ul_4':
+      case 'recommend':
+      default:
+        return 4;
+    }
+  }, [liftingTemplatePref]);
+
+  // Auto-adjust trainingDays when template changes
+  useEffect(() => {
+    if (trainingDays.length > daysPerWeek) {
+      setTrainingDays(trainingDays.slice(0, daysPerWeek));
+    }
+  }, [daysPerWeek, trainingDays]);
+
   // Step 4 state
   const trackRecommendations = useMemo(
     () => generateTrackRecommendations(focusMode, currentActivities),
@@ -106,9 +126,14 @@ export default function Onboarding() {
       case 1:
         return objectives.length > 0 && focusMode;
       case 2:
-        return experienceLevel && currentActivities.length > 0 && liftingTemplatePref;
-      case 3:
-        return trainingDays.length === daysPerWeek && sessionLength && equipment.length > 0;
+        return experienceLevel && currentActivities.length > 0;
+      case 3: {
+        const hasLifting = currentActivities.includes('lifting');
+        const hasCrossfit = currentActivities.includes('crossfit');
+        const liftingValid = !hasLifting || trainingDays.length === daysPerWeek;
+        const crossfitValid = !hasCrossfit || crossfitDays.length === 4;
+        return liftingValid && crossfitValid && sessionLength && equipment.length > 0;
+      }
       case 4:
         return enabledTracks.length > 0;
       default:
@@ -273,7 +298,7 @@ export default function Onboarding() {
           trackTemplateKey = 'crossfit_base_camp_v1';
           trackSettings = {
             ...trackSettings,
-            crossfitDays: [1, 2, 4, 5], // Default
+            crossfitDays: crossfitDays,
           };
         }
 
@@ -413,7 +438,6 @@ export default function Onboarding() {
           )}
           {currentStep === 3 && (
             <OnboardingStep3
-              daysPerWeek={daysPerWeek}
               trainingDays={trainingDays}
               sessionLength={sessionLength}
               equipment={equipment}
@@ -422,9 +446,10 @@ export default function Onboarding() {
               heightIn={heightIn}
               weightLb={weightLb}
               currentActivities={currentActivities}
+              liftingTemplatePref={liftingTemplatePref}
               runDays={runDays}
               bikeDays={bikeDays}
-              onDaysPerWeekChange={setDaysPerWeek}
+              crossfitDays={crossfitDays}
               onTrainingDaysChange={setTrainingDays}
               onSessionLengthChange={setSessionLength}
               onEquipmentChange={setEquipment}
@@ -434,6 +459,7 @@ export default function Onboarding() {
               onWeightChange={setWeightLb}
               onRunDaysChange={setRunDays}
               onBikeDaysChange={setBikeDays}
+              onCrossfitDaysChange={setCrossfitDays}
             />
           )}
           {currentStep === 4 && (
