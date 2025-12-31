@@ -21,6 +21,7 @@ import TrainingDayPicker from '@/components/TrainingDayPicker';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import TrialReminderBanner from '@/components/TrialReminderBanner';
 import PhaseIndicator from '@/components/PhaseIndicator';
+import CrossFitPhaseIndicator from '@/components/CrossFitPhaseIndicator';
 import VariantUpdateBanner from '@/components/VariantUpdateBanner';
 import KilroyFooter from '@/components/KilroyFooter';
 
@@ -34,7 +35,7 @@ export default function Week() {
   const trainingDays = trainingBlock?.training_days || [];
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
-  const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay, crossfitDays } = useCrossFitData();
+  const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay, crossfitDays, planKey: crossfitPlanKey, currentWeekNumber: crossfitWeekNumber } = useCrossFitData();
   // Pass both lifting and crossfit days as "occupied" days for conditioning
   const effectiveTrainingDays = crossfitPlanEnabled ? crossfitDays : trainingDays;
   const { getConditioningForDay, isConditioningDay } = useConditioningData(
@@ -126,10 +127,16 @@ export default function Week() {
               <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
             )}
           </div>
-          {trainingBlock && liftPlanEnabled && (
+          {trainingBlock && liftPlanEnabled && !crossfitPlanEnabled && (
             <PhaseIndicator 
               blockSequence={trainingBlock.block_sequence || 0} 
               currentWeek={currentWeek} 
+            />
+          )}
+          {crossfitPlanEnabled && (
+            <CrossFitPhaseIndicator 
+              planKey={crossfitPlanKey} 
+              currentWeek={crossfitWeekNumber} 
             />
           )}
         </div>
