@@ -19,13 +19,17 @@ function getDevConfig() {
   };
 }
 
-// Try env vars first, then fall back to localStorage (DEV only)
+// Hardcoded Supabase config (anon key is public/publishable)
+const SUPABASE_URL = "https://gagrfdeyvuuhrmxcnoiy.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhZ3JmZGV5dnV1aHJteGNub2l5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5NTM3ODEsImV4cCI6MjA4MjUyOTc4MX0.nq4bgIIUOnBf3FOD3-Rl4i2ZIcjpkzTJIz7Mbuj9VpY";
+
+// Try hardcoded values first, then env vars, then localStorage (DEV only)
 const envUrl = (import.meta.env.VITE_SUPABASE_URL ?? "").trim();
 const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
 
 const devConfig = getDevConfig();
-const supabaseUrl = envUrl || devConfig.url;
-const supabaseAnonKey = envAnonKey || devConfig.anonKey;
+const supabaseUrl = SUPABASE_URL || envUrl || devConfig.url;
+const supabaseAnonKey = SUPABASE_ANON_KEY || envAnonKey || devConfig.anonKey;
 
 // Track which source we're using
 export const configSource: 'env' | 'localStorage' | 'none' = 
