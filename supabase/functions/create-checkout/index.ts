@@ -10,7 +10,7 @@ const corsHeaders = {
 // Stripe price IDs (live mode)
 const PRICE_IDS: Record<string, string> = {
   monthly: "price_1SjvFOHfxNYUV7BJ3orSDTl8",
-  quarterly: "price_1SjvFdHfxNYUV7BJz3rMaBa3",
+  quarterly: "price_1SkFO9HfxNYUV7BJyHJtvUnd", // Fixed: now bills every 3 months
   yearly: "price_1SjvFqHfxNYUV7BJsR4ZGSlN",
 };
 
