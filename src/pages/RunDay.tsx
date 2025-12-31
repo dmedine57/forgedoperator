@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { RUN_TEMPLATES, RunSessionType, RUN_PLANS, RunLog } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
@@ -54,8 +53,7 @@ export default function RunDay() {
     getCurrentPlan 
   } = useRunningData();
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { getSessionForDate } = useScheduledSessions();
-  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
+  const { getCompletionForDate, isLoading: completionsLoading } = useSessionCompletions();
 
   const dayNum = parseInt(dayIndex || '0');
   const dayName = DAYS[dayNum];
@@ -66,12 +64,9 @@ export default function RunDay() {
   const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getRunProgress(sessionType) : null;
   
-  // Get scheduled session for this day
+  // Check if already completed via date-based lookup
   const today = new Date();
-  const scheduledSession = getSessionForDate(today, 'run');
-  
-  // Check if already completed via session_completions
-  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  const existingCompletion = getCompletionForDate(today, 'run');
   
   // Fetch existing log asynchronously (backup check)
   const [existingLog, setExistingLog] = useState<RunLog | null>(null);
@@ -134,8 +129,7 @@ export default function RunDay() {
     );
   }
 
-  // Check for scheduled session ID
-  const scheduledSessionId = scheduledSession?.id;
+  // No scheduled session ID needed - we track by date now
 
   const handleComplete = async () => {
     setIsLogging(true);
@@ -146,9 +140,9 @@ export default function RunDay() {
       distanceMi ? parseFloat(distanceMi) : undefined,
       rpe ? parseInt(rpe) : undefined,
       notes || undefined,
-      undefined,
-      scheduledSessionId,
-      undefined
+      undefined, // timeSeconds
+      undefined, // scheduledSessionId - not needed, we track by date
+      undefined  // programInstanceId
     );
 
     setIsLogging(false);

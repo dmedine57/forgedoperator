@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { BIKE_TEMPLATES, BikeSessionType, WeeklyBikePrescription, isTimedEventSession, getEventDistanceInfo, BikeLog } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
@@ -73,8 +72,7 @@ export default function BikeDay() {
     currentWeekNumber,
   } = useCyclingData();
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { getSessionForDate } = useScheduledSessions();
-  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
+  const { getCompletionForDate, isLoading: completionsLoading } = useSessionCompletions();
 
   const dayNum = parseInt(dayIndex || '0');
   const dayName = DAYS[dayNum];
@@ -89,12 +87,9 @@ export default function BikeDay() {
   const template = sessionType ? BIKE_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getBikeProgress(sessionType) : null;
   
-  // Get scheduled session for this day
+  // Check if already completed via date-based lookup
   const today = new Date();
-  const scheduledSession = getSessionForDate(today, 'bike');
-  
-  // Check if already completed via session_completions
-  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  const existingCompletion = getCompletionForDate(today, 'bike');
   
   // Fetch existing log asynchronously (backup check)
   const [existingLog, setExistingLog] = useState<BikeLog | null>(null);
@@ -194,8 +189,7 @@ export default function BikeDay() {
     );
   }
 
-  // Check for scheduled session ID
-  const scheduledSessionId = scheduledSession?.id;
+  // No scheduled session ID needed - we track by date now
 
   const validateTimeInput = (): boolean => {
     if (!isTimedSession) return true;
@@ -260,8 +254,8 @@ export default function BikeDay() {
       rpe ? parseInt(rpe) : undefined,
       notes || undefined,
       timeSeconds,
-      scheduledSessionId,
-      undefined
+      undefined, // scheduledSessionId - not needed, we track by date
+      undefined  // programInstanceId
     );
 
     setIsLogging(false);

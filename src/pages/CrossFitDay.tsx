@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS, getSessionTimerConfig } from '@/lib/crossfitTemplates';
 import { useToast } from '@/hooks/use-toast';
@@ -46,8 +45,7 @@ export default function CrossFitDay() {
     logCrossFitSession 
   } = useCrossFitData();
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { getSessionForDate } = useScheduledSessions();
-  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
+  const { getCompletionForDate, isLoading: completionsLoading } = useSessionCompletions();
   
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
@@ -55,10 +53,9 @@ export default function CrossFitDay() {
   const sessionDayNumber = getSessionDayNumber(dayIndexNum);
   const currentPlan = CROSSFIT_PLANS[planKey];
   
-  // Get scheduled session and check completion
+  // Check if already completed via date-based lookup
   const today = new Date();
-  const scheduledSession = getSessionForDate(today, 'crossfit');
-  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  const existingCompletion = getCompletionForDate(today, 'crossfit');
   const isVariantB = planKey === 'crossfit_forge_fire_v1';
   const isVariantC = planKey === 'crossfit_operator_engine_v1';
   const isVariantD = planKey === 'crossfit_peak_test_v1';
@@ -115,9 +112,7 @@ export default function CrossFitDay() {
     
     setIsSubmitting(true);
     
-    // Get the scheduled session for today to get the scheduled_session_id
-    const today = new Date();
-    const scheduledSession = getSessionForDate(today, 'crossfit');
+    // No longer using scheduled_session_id - we track by date now
     
     const { error } = await logCrossFitSession({
       session_date: new Date().toISOString().split('T')[0],
@@ -133,7 +128,7 @@ export default function CrossFitDay() {
       scale_option: scaleOption,
       rpe: sessionRpe || undefined,
       notes: notes || undefined,
-      scheduled_session_id: scheduledSession?.id,
+      scheduled_session_id: undefined, // Not needed, we track by date
     });
     
     setIsSubmitting(false);
