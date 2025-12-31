@@ -63,7 +63,8 @@ export default function Onboarding() {
   const [limitationsOther, setLimitationsOther] = useState<string>('');
   const [heightIn, setHeightIn] = useState<string>('');
   const [weightLb, setWeightLb] = useState<string>('');
-
+  const [runDays, setRunDays] = useState<number[]>([1, 3, 6]); // Default Mon, Wed, Sat
+  const [bikeDays, setBikeDays] = useState<number[]>([2, 5]); // Default Tue, Fri
   // Step 4 state
   const trackRecommendations = useMemo(
     () => generateTrackRecommendations(focusMode, currentActivities),
@@ -258,14 +259,14 @@ export default function Onboarding() {
           trackTemplateKey = 'run_base_3';
           trackSettings = {
             ...trackSettings,
-            runDays: [1, 3, 6], // Default Mon, Wed, Sat
+            runDays: runDays,
             runBaselines: runBaselines || null,
           };
         } else if (trackId === 'bike') {
           trackTemplateKey = 'bike_base_2';
           trackSettings = {
             ...trackSettings,
-            bikeDays: [2, 5], // Default Tue, Fri
+            bikeDays: bikeDays,
             bikeBaselines: bikeBaselines || null,
           };
         } else if (trackId === 'crossfit') {
@@ -420,6 +421,9 @@ export default function Onboarding() {
               limitationsOther={limitationsOther}
               heightIn={heightIn}
               weightLb={weightLb}
+              currentActivities={currentActivities}
+              runDays={runDays}
+              bikeDays={bikeDays}
               onDaysPerWeekChange={setDaysPerWeek}
               onTrainingDaysChange={setTrainingDays}
               onSessionLengthChange={setSessionLength}
@@ -428,6 +432,8 @@ export default function Onboarding() {
               onLimitationsOtherChange={setLimitationsOther}
               onHeightChange={setHeightIn}
               onWeightChange={setWeightLb}
+              onRunDaysChange={setRunDays}
+              onBikeDaysChange={setBikeDays}
             />
           )}
           {currentStep === 4 && (

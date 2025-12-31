@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar, Clock, Dumbbell, AlertTriangle, Ruler } from 'lucide-react';
+import { Calendar, Clock, Dumbbell, AlertTriangle, Ruler, Footprints, Bike } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const DAYS_PER_WEEK = [
@@ -55,6 +55,9 @@ interface OnboardingStep3Props {
   limitationsOther: string;
   heightIn: string;
   weightLb: string;
+  currentActivities: string[];
+  runDays: number[];
+  bikeDays: number[];
   onDaysPerWeekChange: (days: number) => void;
   onTrainingDaysChange: (days: number[]) => void;
   onSessionLengthChange: (length: string) => void;
@@ -63,6 +66,8 @@ interface OnboardingStep3Props {
   onLimitationsOtherChange: (text: string) => void;
   onHeightChange: (height: string) => void;
   onWeightChange: (weight: string) => void;
+  onRunDaysChange: (days: number[]) => void;
+  onBikeDaysChange: (days: number[]) => void;
 }
 
 export default function OnboardingStep3({
@@ -74,6 +79,9 @@ export default function OnboardingStep3({
   limitationsOther,
   heightIn,
   weightLb,
+  currentActivities,
+  runDays,
+  bikeDays,
   onDaysPerWeekChange,
   onTrainingDaysChange,
   onSessionLengthChange,
@@ -82,12 +90,37 @@ export default function OnboardingStep3({
   onLimitationsOtherChange,
   onHeightChange,
   onWeightChange,
+  onRunDaysChange,
+  onBikeDaysChange,
 }: OnboardingStep3Props) {
+  const showRunDays = currentActivities.includes('running');
+  const showBikeDays = currentActivities.includes('cycling');
+
   const toggleTrainingDay = (index: number) => {
     if (trainingDays.includes(index)) {
       onTrainingDaysChange(trainingDays.filter((d) => d !== index));
     } else if (trainingDays.length < daysPerWeek) {
       onTrainingDaysChange([...trainingDays, index].sort((a, b) => a - b));
+    }
+  };
+
+  const toggleRunDay = (index: number) => {
+    if (runDays.includes(index)) {
+      if (runDays.length > 1) {
+        onRunDaysChange(runDays.filter((d) => d !== index).sort((a, b) => a - b));
+      }
+    } else if (runDays.length < 3) {
+      onRunDaysChange([...runDays, index].sort((a, b) => a - b));
+    }
+  };
+
+  const toggleBikeDay = (index: number) => {
+    if (bikeDays.includes(index)) {
+      if (bikeDays.length > 1) {
+        onBikeDaysChange(bikeDays.filter((d) => d !== index).sort((a, b) => a - b));
+      }
+    } else if (bikeDays.length < 3) {
+      onBikeDaysChange([...bikeDays, index].sort((a, b) => a - b));
     }
   };
 
@@ -206,7 +239,108 @@ export default function OnboardingStep3({
         </CardContent>
       </Card>
 
-      {/* Session Length */}
+      {/* Run Days - shown if running is a current activity */}
+      {showRunDays && (
+        <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Footprints className="w-4 h-4 text-primary" />
+              <CardTitle className="font-mono text-sm">SELECT YOUR RUN DAYS</CardTitle>
+            </div>
+            <CardDescription className="font-mono text-xs">
+              Select 1–3 days for running. ({runDays.length}/3 selected)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-2">
+              {WEEKDAYS.map((day) => {
+                const isSelected = runDays.includes(day.index);
+                const isDisabled = !isSelected && runDays.length >= 3;
+                const orderIndex = runDays.indexOf(day.index) + 1;
+
+                return (
+                  <button
+                    key={day.index}
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={() => toggleRunDay(day.index)}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
+                      isSelected
+                        ? 'bg-blue-500/20 border-blue-500 text-blue-400'
+                        : isDisabled
+                        ? 'opacity-40 cursor-not-allowed border-border/30'
+                        : 'border-border/50 hover:border-blue-500/30 hover:bg-card cursor-pointer'
+                    )}
+                  >
+                    <span className="font-mono text-xs">{day.short}</span>
+                    {isSelected && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 text-white text-[10px] font-mono rounded-full flex items-center justify-center">
+                        {orderIndex}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs font-mono text-muted-foreground pt-3">
+              Run days can overlap with lifting days — missions will stack.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Bike Days - shown if cycling is a current activity */}
+      {showBikeDays && (
+        <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Bike className="w-4 h-4 text-primary" />
+              <CardTitle className="font-mono text-sm">SELECT YOUR BIKE DAYS</CardTitle>
+            </div>
+            <CardDescription className="font-mono text-xs">
+              Select 1–3 days for cycling. ({bikeDays.length}/3 selected)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-2">
+              {WEEKDAYS.map((day) => {
+                const isSelected = bikeDays.includes(day.index);
+                const isDisabled = !isSelected && bikeDays.length >= 3;
+                const orderIndex = bikeDays.indexOf(day.index) + 1;
+
+                return (
+                  <button
+                    key={day.index}
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={() => toggleBikeDay(day.index)}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
+                      isSelected
+                        ? 'bg-orange-500/20 border-orange-500 text-orange-400'
+                        : isDisabled
+                        ? 'opacity-40 cursor-not-allowed border-border/30'
+                        : 'border-border/50 hover:border-orange-500/30 hover:bg-card cursor-pointer'
+                    )}
+                  >
+                    <span className="font-mono text-xs">{day.short}</span>
+                    {isSelected && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[10px] font-mono rounded-full flex items-center justify-center">
+                        {orderIndex}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs font-mono text-muted-foreground pt-3">
+              Bike days can overlap with lifting days — missions will stack.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="bg-card/80 backdrop-blur-sm border-border/50">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
