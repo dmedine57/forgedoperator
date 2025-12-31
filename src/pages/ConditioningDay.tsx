@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
-import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -57,14 +56,12 @@ export default function ConditioningDay() {
     logConditioningMission,
     isConditioningDay 
   } = useConditioningData(trainingDays);
-  const { getSessionForDate } = useScheduledSessions();
-  const { getCompletionForSession } = useSessionCompletions();
+  const { getCompletionForDate } = useSessionCompletions();
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   
-  // Get scheduled session and check completion
+  // Check if already completed via date-based lookup
   const today = new Date();
-  const scheduledSession = getSessionForDate(today, 'conditioning');
-  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  const existingCompletion = getCompletionForDate(today, 'conditioning');
   const [conditioningType, setConditioningType] = useState<ConditioningType | null>(null);
   const [swapDialogOpen, setSwapDialogOpen] = useState(false);
   const [duration, setDuration] = useState('');
@@ -91,9 +88,7 @@ export default function ConditioningDay() {
     if (!conditioningType) return;
     setIsSubmitting(true);
     
-    // Get the scheduled session for today to get the scheduled_session_id
-    const today = new Date();
-    const scheduledSession = getSessionForDate(today, 'conditioning');
+    // No longer using scheduled_session_id - we track by date now
     
     const result = await logConditioningMission(
       dayIndexNum,
@@ -103,7 +98,7 @@ export default function ConditioningDay() {
         durationMinutes: duration ? parseInt(duration) : undefined,
         modality: selectedModality || undefined,
         notes: notes || undefined,
-        scheduledSessionId: scheduledSession?.id,
+        scheduledSessionId: undefined, // Not needed, we track by date
       }
     );
 
@@ -119,9 +114,7 @@ export default function ConditioningDay() {
     if (!conditioningType) return;
     setIsSubmitting(true);
     
-    // Get the scheduled session for today
-    const today = new Date();
-    const scheduledSession = getSessionForDate(today, 'conditioning');
+    // No longer using scheduled_session_id - we track by date now
     
     const result = await logConditioningMission(
       dayIndexNum,
@@ -129,7 +122,7 @@ export default function ConditioningDay() {
       'skipped',
       {
         notes: notes || undefined,
-        scheduledSessionId: scheduledSession?.id,
+        scheduledSessionId: undefined, // Not needed, we track by date
       }
     );
 

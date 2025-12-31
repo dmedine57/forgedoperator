@@ -7,7 +7,7 @@ import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { toast } from 'sonner';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
@@ -45,8 +45,7 @@ export default function Week() {
     crossfitPlanEnabled ? crossfitDays : []
   );
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { sessions, getSessionForDate } = useScheduledSessions();
-  const { completedSessionIds, isLoading: completionsLoading } = useSessionCompletions();
+  const { isDateCompleted, isLoading: completionsLoading } = useSessionCompletions();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
@@ -342,24 +341,20 @@ export default function Week() {
                   </div>
                 )}
                 {cards.map((card, cardIdx) => {
-                  // Check if this workout is completed (lift uses workout_log, others use scheduled_session_id)
+                  // Check if this workout is completed (lift uses workout_log, others use date-based log lookup)
                   const isLiftCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
                   
-                  // For run/bike/crossfit/conditioning, check scheduled_session_id completion
+                  // For run/bike/crossfit/conditioning, check directly by date
                   let isSessionCompleted = false;
                   if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning') {
-                    // Get the scheduled session for this day and modality
+                    // Calculate the date for this day of the week
                     const dayDate = new Date();
                     const currentDayIndex = dayDate.getDay();
-                    // Calculate the date for this day of the week
                     const dayDiff = index - currentDayIndex;
                     const targetDate = new Date(dayDate);
                     targetDate.setDate(targetDate.getDate() + dayDiff);
                     
-                    const scheduledSession = getSessionForDate(targetDate, card.type);
-                    if (scheduledSession && completedSessionIds.has(scheduledSession.id)) {
-                      isSessionCompleted = true;
-                    }
+                    isSessionCompleted = isDateCompleted(targetDate, card.type);
                   }
                   
                   const isCompleted = isLiftCompleted || isSessionCompleted;

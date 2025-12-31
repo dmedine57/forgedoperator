@@ -1,42 +1,35 @@
 /**
  * useSessionCompletions Hook
- * Unified completion tracking for all modalities (lift/run/bike/crossfit/conditioning).
- * Writes to session_completions table for consistent Week view completion indicators.
+ * Unified completion tracking for all modalities (run/bike/crossfit/conditioning).
+ * Queries individual log tables to determine which sessions are completed for the week.
+ * Returns completion status keyed by "modality|yyyy-MM-dd" for Week view indicators.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 
 export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning';
 
-export interface SessionCompletion {
-  id: string;
-  user_id: string;
-  scheduled_session_id: string;
-  session_date: string;
+export interface CompletionInfo {
   modality: CompletionModality;
-  summary: Record<string, any> | null;
-  completed_at: string;
+  session_date: string;
+  summary?: Record<string, any>;
 }
 
 interface UseSessionCompletionsReturn {
-  completions: SessionCompletion[];
-  completedSessionIds: Set<string>;
+  completions: CompletionInfo[];
+  completedSessionIds: Set<string>; // For backward compatibility (now keyed by modality|date)
   isLoading: boolean;
   
   // Helpers
-  getCompletionForSession: (scheduledSessionId: string) => SessionCompletion | undefined;
-  isSessionCompleted: (scheduledSessionId: string) => boolean;
+  isDateCompleted: (date: Date, modality: CompletionModality) => boolean;
+  getCompletionForDate: (date: Date, modality: CompletionModality) => CompletionInfo | undefined;
   
-  // Actions
-  upsertCompletion: (params: {
-    scheduledSessionId: string;
-    sessionDate: string;
-    modality: CompletionModality;
-    summary?: Record<string, any>;
-  }) => Promise<{ success: boolean; error?: string }>;
+  // Legacy helpers (for backward compatibility)
+  getCompletionForSession: (scheduledSessionId: string) => CompletionInfo | undefined;
+  isSessionCompleted: (scheduledSessionId: string) => boolean;
   
   // Refetch
   refetch: () => Promise<void>;
@@ -44,7 +37,7 @@ interface UseSessionCompletionsReturn {
 
 export function useSessionCompletions(): UseSessionCompletionsReturn {
   const { user } = useAuth();
-  const [completions, setCompletions] = useState<SessionCompletion[]>([]);
+  const [completions, setCompletions] = useState<CompletionInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchCompletions = useCallback(async () => {
@@ -57,19 +50,126 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
       const today = new Date();
       const weekStart = startOfWeek(today, { weekStartsOn: 0 });
       const weekEnd = endOfWeek(today, { weekStartsOn: 0 });
+      const startStr = format(weekStart, 'yyyy-MM-dd');
+      const endStr = format(weekEnd, 'yyyy-MM-dd');
 
-      const { data, error } = await supabase
-        .from('session_completions')
-        .select('*')
-        .eq('user_id', user.id)
-        .gte('session_date', format(weekStart, 'yyyy-MM-dd'))
-        .lte('session_date', format(weekEnd, 'yyyy-MM-dd'));
+      // Query all log tables in parallel for this week
+      const [runResult, bikeResult, crossfitResult, conditioningResult] = await Promise.all([
+        supabase
+          .from('run_logs')
+          .select('session_date, session_type, duration_min, distance_mi, rpe, notes')
+          .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        supabase
+          .from('bike_logs')
+          .select('session_date, session_type, duration_min, distance_mi, rpe, notes')
+          .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        supabase
+          .from('crossfit_logs')
+          .select('session_date, day_number, week_number, scale_option, metcon_score, rpe, notes')
+          .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        supabase
+          .from('conditioning_logs')
+          .select('session_date, conditioning_type, duration_min, rpe, notes, status')
+          .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+      ]);
 
-      if (error) {
-        console.error('Error fetching session_completions:', error);
-      } else {
-        setCompletions(data || []);
+      const allCompletions: CompletionInfo[] = [];
+
+      // Process run logs
+      if (runResult.data) {
+        // Group by date - only need one completion per date
+        const runDates = new Set<string>();
+        runResult.data.forEach(log => {
+          if (!runDates.has(log.session_date)) {
+            runDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'run',
+              session_date: log.session_date,
+              summary: {
+                session_type: log.session_type,
+                duration_min: log.duration_min,
+                distance_mi: log.distance_mi,
+                rpe: log.rpe,
+                notes: log.notes,
+              },
+            });
+          }
+        });
       }
+
+      // Process bike logs
+      if (bikeResult.data) {
+        const bikeDates = new Set<string>();
+        bikeResult.data.forEach(log => {
+          if (!bikeDates.has(log.session_date)) {
+            bikeDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'bike',
+              session_date: log.session_date,
+              summary: {
+                session_type: log.session_type,
+                duration_min: log.duration_min,
+                distance_mi: log.distance_mi,
+                rpe: log.rpe,
+                notes: log.notes,
+              },
+            });
+          }
+        });
+      }
+
+      // Process crossfit logs
+      if (crossfitResult.data) {
+        const crossfitDates = new Set<string>();
+        crossfitResult.data.forEach(log => {
+          if (!crossfitDates.has(log.session_date)) {
+            crossfitDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'crossfit',
+              session_date: log.session_date,
+              summary: {
+                day_number: log.day_number,
+                week_number: log.week_number,
+                scale_option: log.scale_option,
+                metcon_score: log.metcon_score,
+                rpe: log.rpe,
+                notes: log.notes,
+              },
+            });
+          }
+        });
+      }
+
+      // Process conditioning logs
+      if (conditioningResult.data) {
+        const conditioningDates = new Set<string>();
+        conditioningResult.data.forEach(log => {
+          if (!conditioningDates.has(log.session_date)) {
+            conditioningDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'conditioning',
+              session_date: log.session_date,
+              summary: {
+                conditioning_type: log.conditioning_type,
+                duration_min: log.duration_min,
+                rpe: log.rpe,
+                notes: log.notes,
+                status: log.status,
+              },
+            });
+          }
+        });
+      }
+
+      setCompletions(allCompletions);
     } catch (err) {
       console.error('Error in fetchCompletions:', err);
     } finally {
@@ -81,65 +181,42 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
     fetchCompletions();
   }, [fetchCompletions]);
 
-  // Build set of completed session IDs
-  const completedSessionIds = new Set(completions.map(c => c.scheduled_session_id));
-
-  // Get completion for a specific session
-  const getCompletionForSession = useCallback((scheduledSessionId: string): SessionCompletion | undefined => {
-    return completions.find(c => c.scheduled_session_id === scheduledSessionId);
+  // Build set of completed keys (modality|date)
+  const completedSessionIds = useMemo(() => {
+    return new Set(completions.map(c => `${c.modality}|${c.session_date}`));
   }, [completions]);
 
-  // Check if a session is completed
-  const isSessionCompleted = useCallback((scheduledSessionId: string): boolean => {
-    return completedSessionIds.has(scheduledSessionId);
+  // Check if a date+modality combo is completed
+  const isDateCompleted = useCallback((date: Date, modality: CompletionModality): boolean => {
+    const dateStr = format(date, 'yyyy-MM-dd');
+    return completedSessionIds.has(`${modality}|${dateStr}`);
   }, [completedSessionIds]);
 
-  // Upsert completion record
-  const upsertCompletion = useCallback(async (params: {
-    scheduledSessionId: string;
-    sessionDate: string;
-    modality: CompletionModality;
-    summary?: Record<string, any>;
-  }): Promise<{ success: boolean; error?: string }> => {
-    if (!supabase || !user) {
-      return { success: false, error: 'Not authenticated' };
-    }
+  // Get completion info for a date+modality combo
+  const getCompletionForDate = useCallback((date: Date, modality: CompletionModality): CompletionInfo | undefined => {
+    const dateStr = format(date, 'yyyy-MM-dd');
+    return completions.find(c => c.modality === modality && c.session_date === dateStr);
+  }, [completions]);
 
-    try {
-      const { error } = await supabase
-        .from('session_completions')
-        .upsert({
-          user_id: user.id,
-          scheduled_session_id: params.scheduledSessionId,
-          session_date: params.sessionDate,
-          modality: params.modality,
-          summary: params.summary || null,
-          completed_at: new Date().toISOString(),
-        }, {
-          onConflict: 'user_id,scheduled_session_id',
-        });
+  // Legacy helpers (for backward compat - these now use date-based lookup)
+  const getCompletionForSession = useCallback((scheduledSessionId: string): CompletionInfo | undefined => {
+    // This is now a stub - scheduled_session_id is no longer primary
+    return undefined;
+  }, []);
 
-      if (error) {
-        console.error('Error upserting session completion:', error);
-        return { success: false, error: error.message };
-      }
-
-      // Refetch to update local state
-      await fetchCompletions();
-      return { success: true };
-    } catch (err) {
-      console.error('Error in upsertCompletion:', err);
-      return { success: false, error: 'Failed to save completion' };
-    }
-  }, [user, fetchCompletions]);
+  const isSessionCompleted = useCallback((scheduledSessionId: string): boolean => {
+    // This is now a stub
+    return false;
+  }, []);
 
   return {
     completions,
     completedSessionIds,
     isLoading,
+    isDateCompleted,
+    getCompletionForDate,
     getCompletionForSession,
     isSessionCompleted,
-    upsertCompletion,
     refetch: fetchCompletions,
   };
 }
