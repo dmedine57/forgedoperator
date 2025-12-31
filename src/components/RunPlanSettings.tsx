@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Footprints, Info, Check, AlertTriangle } from 'lucide-react';
+import { Footprints, Info, Check, AlertTriangle, Loader2 } from 'lucide-react';
 import { RunPlanKey, RUN_PLANS } from '@/lib/runTemplates';
 import { useToast } from '@/hooks/use-toast';
 
@@ -37,10 +37,11 @@ interface RunPlanSettingsProps {
   runDays: number[];
   hasSeenExplanation: boolean;
   planKey: RunPlanKey;
-  onEnabledChange: (enabled: boolean) => void;
-  onRunDaysChange: (days: number[]) => void;
+  isLoading?: boolean;
+  onEnabledChange: (enabled: boolean) => void | Promise<void>;
+  onRunDaysChange: (days: number[]) => void | Promise<void>;
   onExplanationSeen: () => void;
-  onPlanKeyChange: (planKey: RunPlanKey) => void;
+  onPlanKeyChange: (planKey: RunPlanKey) => void | Promise<void>;
 }
 
 export default function RunPlanSettings({
@@ -48,6 +49,7 @@ export default function RunPlanSettings({
   runDays,
   hasSeenExplanation,
   planKey,
+  isLoading = false,
   onEnabledChange,
   onRunDaysChange,
   onExplanationSeen,
@@ -59,8 +61,9 @@ export default function RunPlanSettings({
   const [showPlanChangeModal, setShowPlanChangeModal] = useState(false);
   const [pendingDays, setPendingDays] = useState<number[]>(runDays);
   const [pendingPlanKey, setPendingPlanKey] = useState<RunPlanKey>(planKey);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleToggle = (checked: boolean) => {
+  const handleToggle = async (checked: boolean) => {
     if (checked) {
       // Turning ON (requires setup)
       if (!hasSeenExplanation || runDays.length !== 3) {
@@ -71,12 +74,16 @@ export default function RunPlanSettings({
         setShowExplanation(true);
         return;
       }
-      onEnabledChange(true);
+      setIsSaving(true);
+      await onEnabledChange(true);
+      setIsSaving(false);
       return;
     }
 
     // Turning OFF
-    onEnabledChange(false);
+    setIsSaving(true);
+    await onEnabledChange(false);
+    setIsSaving(false);
   };
 
   const handleExplanationContinue = () => {
@@ -100,11 +107,14 @@ export default function RunPlanSettings({
     });
   };
 
-  const handleDayPickerSave = () => {
+  const handleDayPickerSave = async () => {
     if (pendingDays.length === 3) {
-      onRunDaysChange(pendingDays);
-      onEnabledChange(true);
+      setIsSaving(true);
+      await onRunDaysChange(pendingDays);
+      await onEnabledChange(true);
+      setIsSaving(false);
       setShowDayPicker(false);
+      toast({ title: 'Run Plan Enabled', description: 'Your run days have been saved.' });
     }
   };
 
@@ -119,9 +129,12 @@ export default function RunPlanSettings({
     }
   };
 
-  const confirmPlanChange = () => {
-    onPlanKeyChange(pendingPlanKey);
+  const confirmPlanChange = async () => {
+    setIsSaving(true);
+    await onPlanKeyChange(pendingPlanKey);
+    setIsSaving(false);
     setShowPlanChangeModal(false);
+    toast({ title: 'Plan Updated', description: `Switched to ${RUN_PLANS[pendingPlanKey]?.name}` });
   };
 
   const currentPlan = RUN_PLANS[planKey];
@@ -143,24 +156,13 @@ export default function RunPlanSettings({
             </Button>
           </CardTitle>
           <CardDescription className="font-mono text-xs">
-            Add 3 run missions per week
+            Add 3 run missions per week (replaces conditioning)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="run-plan-toggle" className="font-mono text-sm">
-              Enable Run Plan
-            </Label>
-            <Switch
-              id="run-plan-toggle"
-              checked={enabled}
-              onCheckedChange={handleToggle}
-            />
-          </div>
-
           {/* Plan Selector (always visible) */}
           <div className="space-y-2">
-            <Label className="font-mono text-xs text-muted-foreground">RUN PLAN</Label>
+            <Label className="font-mono text-xs text-muted-foreground">SELECT PLAN</Label>
             <Select value={planKey} onValueChange={(v) => handlePlanChange(v as RunPlanKey)}>
               <SelectTrigger className="font-mono">
                 <SelectValue placeholder="Select plan" />
@@ -174,6 +176,22 @@ export default function RunPlanSettings({
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground font-mono">{currentPlan.description}</p>
+          </div>
+
+          {/* Enable Toggle */}
+          <div className="flex items-center justify-between">
+            <Label htmlFor="run-plan-toggle" className="font-mono text-sm">
+              Enable Run Plan
+            </Label>
+            {isSaving || isLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            ) : (
+              <Switch
+                id="run-plan-toggle"
+                checked={enabled}
+                onCheckedChange={handleToggle}
+              />
+            )}
           </div>
 
           {enabled && (
@@ -210,6 +228,13 @@ export default function RunPlanSettings({
                 </div>
               )}
             </>
+          )}
+
+          {/* Setup needed message */}
+          {!enabled && runDays.length !== 3 && (
+            <p className="text-xs text-amber-500 font-mono">
+              Select 3 run days to enable
+            </p>
           )}
         </CardContent>
       </Card>
@@ -312,9 +337,10 @@ export default function RunPlanSettings({
             </Button>
             <Button
               onClick={handleDayPickerSave}
-              disabled={pendingDays.length !== 3}
+              disabled={pendingDays.length !== 3 || isSaving}
               className="font-mono"
             >
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               SAVE RUN DAYS
             </Button>
           </DialogFooter>
@@ -351,7 +377,8 @@ export default function RunPlanSettings({
             <Button variant="outline" onClick={() => setShowPlanChangeModal(false)} className="font-mono">
               CANCEL
             </Button>
-            <Button onClick={confirmPlanChange} className="font-mono">
+            <Button onClick={confirmPlanChange} disabled={isSaving} className="font-mono">
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               CONFIRM
             </Button>
           </DialogFooter>
