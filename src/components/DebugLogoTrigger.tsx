@@ -33,9 +33,11 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
 
   // Always render the logo, but only enable tap functionality in dev mode
   return (
-    <div
+    <button
+      type="button"
       onClick={handleTap}
-      className={`flex items-center gap-3 ${isDevToolsEnabled ? 'cursor-pointer' : ''} select-none ${className}`}
+      aria-label={isDevToolsEnabled ? "Open debug panel" : "App logo"}
+      className={`flex items-center gap-3 select-none ${isDevToolsEnabled ? 'cursor-pointer' : ''} ${className}`}
     >
       {children || (
         <>
@@ -53,6 +55,6 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
           </div>
         </>
       )}
-    </div>
+    </button>
   );
 }
