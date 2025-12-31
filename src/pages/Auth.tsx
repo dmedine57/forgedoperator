@@ -13,46 +13,48 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Shield, Crosshair, AlertTriangle, AlertCircle } from 'lucide-react';
 import { z } from 'zod';
-
 const authSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  fullName: z.string().min(2, 'Name must be at least 2 characters').optional(),
+  fullName: z.string().min(2, 'Name must be at least 2 characters').optional()
 });
-
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, signIn, signUp, loading } = useAuth();
-  const { toast } = useToast();
-  
+  const {
+    user,
+    signIn,
+    signUp,
+    loading
+  } = useAuth();
+  const {
+    toast
+  } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+
   // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
-
   useEffect(() => {
     if (user && !loading) {
       navigate('/');
     }
   }, [user, loading, navigate]);
-
   const validateForm = (isSignUp: boolean) => {
     try {
       authSchema.parse({
         email,
         password,
-        fullName: isSignUp ? fullName : undefined,
+        fullName: isSignUp ? fullName : undefined
       });
       setErrors({});
       return true;
     } catch (error) {
       if (error instanceof z.ZodError) {
         const newErrors: Record<string, string> = {};
-        error.errors.forEach((err) => {
+        error.errors.forEach(err => {
           if (err.path[0]) {
             newErrors[err.path[0] as string] = err.message;
           }
@@ -62,57 +64,51 @@ export default function Auth() {
       return false;
     }
   };
-
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm(false)) return;
-    
     setIsSubmitting(true);
-    const { error } = await signIn(email, password);
+    const {
+      error
+    } = await signIn(email, password);
     setIsSubmitting(false);
-
     if (error) {
       toast({
         variant: 'destructive',
         title: 'Authentication Failed',
-        description: error.message === 'Invalid login credentials' 
-          ? 'Invalid email or password. Please try again.'
-          : error.message,
+        description: error.message === 'Invalid login credentials' ? 'Invalid email or password. Please try again.' : error.message
       });
     }
   };
-
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm(true)) return;
-    
     setIsSubmitting(true);
-    const { error } = await signUp(email, password, fullName);
+    const {
+      error
+    } = await signUp(email, password, fullName);
     setIsSubmitting(false);
-
     if (error) {
       let message = error.message;
       if (error.message.includes('already registered')) {
         message = 'This email is already registered. Please sign in instead.';
       }
-      
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
-        description: message,
+        description: message
       });
     } else {
       toast({
         title: 'Registration Successful',
-        description: 'Check your email to confirm your account.',
+        description: 'Check your email to confirm your account.'
       });
     }
   };
 
   // Production misconfiguration error screen
   if (isProductionMisconfigured) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    return <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
         <Card className="w-full max-w-md bg-card border-destructive/50">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
@@ -126,22 +122,16 @@ export default function Auth() {
             </CardDescription>
           </CardHeader>
         </Card>
-      </div>
-    );
+      </div>;
   }
-
   if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+    return <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-primary">
           <Crosshair className="w-12 h-12 animate-spin" />
         </div>
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+  return <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
       
@@ -152,11 +142,7 @@ export default function Auth() {
       <div className="absolute bottom-4 right-4 w-16 h-16 border-r-2 border-b-2 border-primary/30" />
 
       {/* Logo and Title - Uses DebugLogoTrigger only in dev mode */}
-      {isDevToolsEnabled ? (
-        <DebugLogoTrigger 
-          onTrigger={() => setDebugPanelOpen(true)}
-          className="mb-8 z-10"
-        >
+      {isDevToolsEnabled ? <DebugLogoTrigger onTrigger={() => setDebugPanelOpen(true)} className="mb-8 z-10">
           <div className="relative">
             <Shield className="w-12 h-12 text-primary" />
             <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
@@ -165,13 +151,9 @@ export default function Auth() {
             <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
               FORGED OPERATOR
             </h1>
-            <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">
-              TACTICAL OPERATIONS PLATFORM
-            </p>
+            <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">TACTICAL TRAINING PLATFORM</p>
           </div>
-        </DebugLogoTrigger>
-      ) : (
-        <div className="flex items-center gap-3 mb-8 z-10">
+        </DebugLogoTrigger> : <div className="flex items-center gap-3 mb-8 z-10">
           <div className="relative">
             <Shield className="w-12 h-12 text-primary" />
             <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
@@ -184,8 +166,7 @@ export default function Auth() {
               TACTICAL OPERATIONS PLATFORM
             </p>
           </div>
-        </div>
-      )}
+        </div>}
 
       <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
         <CardHeader className="space-y-1">
@@ -211,45 +192,23 @@ export default function Auth() {
                   <Label htmlFor="signin-email" className="font-mono text-xs">
                     EMAIL
                   </Label>
-                  <Input
-                    id="signin-email"
-                    type="email"
-                    placeholder="operator@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="font-mono bg-background/50"
-                  />
-                  {errors.email && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
+                  <Input id="signin-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                  {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       {errors.email}
-                    </p>
-                  )}
+                    </p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signin-password" className="font-mono text-xs">
                     PASSWORD
                   </Label>
-                  <Input
-                    id="signin-password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="font-mono bg-background/50"
-                  />
-                  {errors.password && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
+                  <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
+                  {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       {errors.password}
-                    </p>
-                  )}
+                    </p>}
                 </div>
-                <Button 
-                  type="submit" 
-                  className="w-full font-mono"
-                  disabled={isSubmitting}
-                >
+                <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
                   {isSubmitting ? 'AUTHENTICATING...' : 'ACCESS SYSTEM'}
                 </Button>
               </form>
@@ -261,64 +220,33 @@ export default function Auth() {
                   <Label htmlFor="signup-name" className="font-mono text-xs">
                     FULL NAME
                   </Label>
-                  <Input
-                    id="signup-name"
-                    type="text"
-                    placeholder="John Operator"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="font-mono bg-background/50"
-                  />
-                  {errors.fullName && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
+                  <Input id="signup-name" type="text" placeholder="John Operator" value={fullName} onChange={e => setFullName(e.target.value)} className="font-mono bg-background/50" />
+                  {errors.fullName && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       {errors.fullName}
-                    </p>
-                  )}
+                    </p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email" className="font-mono text-xs">
                     EMAIL
                   </Label>
-                  <Input
-                    id="signup-email"
-                    type="email"
-                    placeholder="operator@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="font-mono bg-background/50"
-                  />
-                  {errors.email && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
+                  <Input id="signup-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                  {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       {errors.email}
-                    </p>
-                  )}
+                    </p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-password" className="font-mono text-xs">
                     PASSWORD
                   </Label>
-                  <Input
-                    id="signup-password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="font-mono bg-background/50"
-                  />
-                  {errors.password && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
+                  <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
+                  {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       {errors.password}
-                    </p>
-                  )}
+                    </p>}
                 </div>
-                <Button 
-                  type="submit" 
-                  className="w-full font-mono"
-                  disabled={isSubmitting}
-                >
+                <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
                   {isSubmitting ? 'REGISTERING...' : 'CREATE ACCOUNT'}
                 </Button>
               </form>
@@ -332,22 +260,17 @@ export default function Auth() {
       </p>
 
       {/* DEV-only: Debug info panel */}
-      {isDevToolsEnabled && (
-        <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
+      {isDevToolsEnabled && <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
           <p>Supabase configured: <span className={isSupabaseConfigured ? 'text-green-500' : 'text-red-500'}>{String(isSupabaseConfigured)}</span></p>
           <p>Config source: <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-500' : 'text-red-500'}>{configSource}</span></p>
           <p>VITE_SUPABASE_URL present: <span className={Boolean(import.meta.env.VITE_SUPABASE_URL) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_URL))}</span></p>
           <p>VITE_SUPABASE_ANON_KEY present: <span className={Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY))}</span></p>
-        </div>
-      )}
+        </div>}
 
       {/* DEV-only: Supabase Config Panel */}
       {isDevToolsEnabled && <DevSupabaseConfig />}
 
       {/* DEV-only: Operator Debug Panel */}
-      {isDevToolsEnabled && (
-        <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />
-      )}
-    </div>
-  );
+      {isDevToolsEnabled && <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />}
+    </div>;
 }
