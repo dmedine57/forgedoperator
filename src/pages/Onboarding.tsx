@@ -248,15 +248,43 @@ export default function Onboarding() {
 
       // Step 3: Seed program_instances using upsert to avoid dupes
       for (const trackId of enabledTracks) {
+        // Determine the correct template_key for each track
+        let trackTemplateKey = `${trackId}_base`;
+        let trackSettings: Record<string, unknown> = { trainingDays, daysPerWeek };
+
+        if (trackId === 'lift') {
+          trackTemplateKey = templateKey;
+        } else if (trackId === 'run') {
+          trackTemplateKey = 'run_base_3';
+          trackSettings = {
+            ...trackSettings,
+            runDays: [1, 3, 6], // Default Mon, Wed, Sat
+            runBaselines: runBaselines || null,
+          };
+        } else if (trackId === 'bike') {
+          trackTemplateKey = 'bike_base_2';
+          trackSettings = {
+            ...trackSettings,
+            bikeDays: [2, 5], // Default Tue, Fri
+            bikeBaselines: bikeBaselines || null,
+          };
+        } else if (trackId === 'crossfit') {
+          trackTemplateKey = 'crossfit_base_camp_v1';
+          trackSettings = {
+            ...trackSettings,
+            crossfitDays: [1, 2, 4, 5], // Default
+          };
+        }
+
         const { error: instanceError } = await supabase
           .from('program_instances')
           .upsert(
             {
               user_id: user.id,
               track_id: trackId,
-              template_key: trackId === 'lift' ? templateKey : `${trackId}_base`,
+              template_key: trackTemplateKey,
               status: 'active',
-              settings: { trainingDays, daysPerWeek },
+              settings: trackSettings,
             },
             { onConflict: 'user_id,track_id' }
           );
