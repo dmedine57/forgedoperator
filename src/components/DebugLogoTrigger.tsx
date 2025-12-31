@@ -12,12 +12,10 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
   const [tapCount, setTapCount] = useState(0);
   const [lastTap, setLastTap] = useState(0);
 
-  // Don't render anything in production (unless dev tools are enabled)
-  if (!isDevToolsEnabled) {
-    return null;
-  }
-
   const handleTap = useCallback(() => {
+    // Only trigger debug panel in dev mode
+    if (!isDevToolsEnabled) return;
+    
     const now = Date.now();
     if (now - lastTap > 2000) {
       // Reset if more than 2 seconds since last tap
@@ -33,11 +31,11 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
     setLastTap(now);
   }, [tapCount, lastTap, onTrigger]);
 
+  // Always render the logo, but only enable tap functionality in dev mode
   return (
-    <button
-      type="button"
+    <div
       onClick={handleTap}
-      className={`flex items-center gap-3 cursor-pointer select-none ${className}`}
+      className={`flex items-center gap-3 ${isDevToolsEnabled ? 'cursor-pointer' : ''} select-none ${className}`}
     >
       {children || (
         <>
@@ -55,6 +53,6 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
           </div>
         </>
       )}
-    </button>
+    </div>
   );
 }
