@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS, getSessionTimerConfig } from '@/lib/crossfitTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,7 @@ export default function CrossFitDay() {
     logCrossFitSession 
   } = useCrossFitData();
   const { getMostSevereWarning } = useFatigueWarnings();
+  const { getSessionForDate } = useScheduledSessions();
   
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
@@ -106,6 +108,10 @@ export default function CrossFitDay() {
     
     setIsSubmitting(true);
     
+    // Get the scheduled session for today to get the scheduled_session_id
+    const today = new Date();
+    const scheduledSession = getSessionForDate(today, 'crossfit');
+    
     const { error } = await logCrossFitSession({
       session_date: new Date().toISOString().split('T')[0],
       plan_key: planKey,
@@ -120,6 +126,7 @@ export default function CrossFitDay() {
       scale_option: scaleOption,
       rpe: sessionRpe || undefined,
       notes: notes || undefined,
+      scheduled_session_id: scheduledSession?.id,
     });
     
     setIsSubmitting(false);

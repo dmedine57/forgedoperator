@@ -60,7 +60,7 @@ export interface UseCrossFitDataResult {
   markExplanationSeen: () => Promise<void>;
   
   // Logging
-  logCrossFitSession: (log: Omit<CrossFitLog, 'id' | 'user_id' | 'created_at'>) => Promise<{ error: Error | null }>;
+  logCrossFitSession: (log: Omit<CrossFitLog, 'id' | 'user_id' | 'created_at'> & { scheduled_session_id?: string }) => Promise<{ error: Error | null }>;
   getSessionLogs: (dayNumber: number, limit?: number) => Promise<CrossFitLog[]>;
 }
 
@@ -183,7 +183,7 @@ export function useCrossFitData(): UseCrossFitDataResult {
   
   // Log a CrossFit session
   const logCrossFitSession = useCallback(async (
-    log: Omit<CrossFitLog, 'id' | 'user_id' | 'created_at'>
+    log: Omit<CrossFitLog, 'id' | 'user_id' | 'created_at'> & { scheduled_session_id?: string }
   ): Promise<{ error: Error | null }> => {
     if (!supabase || !user) return { error: new Error('Not authenticated') };
     

@@ -7,6 +7,7 @@ import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { toast } from 'sonner';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
@@ -43,12 +44,21 @@ export default function Week() {
     crossfitPlanEnabled ? crossfitDays : []
   );
   const { getMostSevereWarning } = useFatigueWarnings();
+  const { sessions, getCompletedSessionIds, getSessionForDate } = useScheduledSessions();
+  const [completedSessionIds, setCompletedSessionIds] = useState<Set<string>>(new Set());
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
   
   const deloadInfo = getDeloadInfo();
   const todayWarning = getMostSevereWarning(today);
+
+  // Load completed session IDs for Run/Bike/CrossFit
+  useEffect(() => {
+    if (sessions.length > 0) {
+      getCompletedSessionIds().then(setCompletedSessionIds);
+    }
+  }, [sessions, getCompletedSessionIds]);
 
   // Check subscription after successful checkout
   useEffect(() => {
@@ -329,7 +339,7 @@ export default function Week() {
               );
             }
 
-            return (
+                  return (
               <div key={day} className="space-y-2">
                 {/* Compact fatigue warning for future days */}
                 {dayWarning && (
@@ -338,8 +348,27 @@ export default function Week() {
                   </div>
                 )}
                 {cards.map((card, cardIdx) => {
-                  // Check if this workout is completed (only for lift type which has workout id)
-                  const isCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
+                  // Check if this workout is completed (lift uses workout_log, others use scheduled_session_id)
+                  const isLiftCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
+                  
+                  // For run/bike/crossfit, check scheduled_session_id completion
+                  let isSessionCompleted = false;
+                  if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit') {
+                    // Get the scheduled session for this day and modality
+                    const dayDate = new Date();
+                    const currentDayIndex = dayDate.getDay();
+                    // Calculate the date for this day of the week
+                    const dayDiff = index - currentDayIndex;
+                    const targetDate = new Date(dayDate);
+                    targetDate.setDate(targetDate.getDate() + dayDiff);
+                    
+                    const scheduledSession = getSessionForDate(targetDate, card.type);
+                    if (scheduledSession && completedSessionIds.has(scheduledSession.id)) {
+                      isSessionCompleted = true;
+                    }
+                  }
+                  
+                  const isCompleted = isLiftCompleted || isSessionCompleted;
                   
                   return (
                   <Card

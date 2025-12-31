@@ -293,6 +293,11 @@ export default function AssessmentDay() {
     );
   }
 
+  // Color scheme for assessment styling
+  const colorScheme = assessmentInfo.isRequired
+    ? { bg: 'bg-amber-950/40', border: 'border-amber-600/50', text: 'text-amber-500', subtext: 'text-amber-400/80', iconBg: 'bg-amber-500/10', btn: 'bg-amber-600 hover:bg-amber-700' }
+    : { bg: 'bg-blue-950/40', border: 'border-blue-600/50', text: 'text-blue-400', subtext: 'text-blue-300/80', iconBg: 'bg-blue-500/10', btn: 'bg-blue-600 hover:bg-blue-700' };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
