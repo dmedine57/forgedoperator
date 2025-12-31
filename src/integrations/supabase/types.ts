@@ -404,6 +404,7 @@ export type Database = {
       }
       training_blocks: {
         Row: {
+          block_sequence: number | null
           created_at: string | null
           deload_enabled: boolean | null
           deload_week: number | null
@@ -416,9 +417,11 @@ export type Database = {
           title: string | null
           training_days: number[] | null
           user_id: string
+          variant_cycle: number | null
           weeks: number | null
         }
         Insert: {
+          block_sequence?: number | null
           created_at?: string | null
           deload_enabled?: boolean | null
           deload_week?: number | null
@@ -431,9 +434,11 @@ export type Database = {
           title?: string | null
           training_days?: number[] | null
           user_id: string
+          variant_cycle?: number | null
           weeks?: number | null
         }
         Update: {
+          block_sequence?: number | null
           created_at?: string | null
           deload_enabled?: boolean | null
           deload_week?: number | null
@@ -446,6 +451,7 @@ export type Database = {
           title?: string | null
           training_days?: number[] | null
           user_id?: string
+          variant_cycle?: number | null
           weeks?: number | null
         }
         Relationships: []
