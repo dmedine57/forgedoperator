@@ -51,16 +51,26 @@ export function useCyclingData() {
     localStorage.setItem(STORAGE_KEY_BIKE_PLAN, JSON.stringify(settings));
   }, [settings]);
 
+  // Helper: update state + persist synchronously (so plan change listeners read the latest)
+  const updateSettings = useCallback((updater: (prev: BikePlanSettings) => BikePlanSettings) => {
+    setSettings(prev => {
+      const next = updater(prev);
+      localStorage.setItem(STORAGE_KEY_BIKE_PLAN, JSON.stringify(next));
+      return next;
+    });
+    emitPlanChange();
+  }, []);
+
   // Re-read from localStorage when plan changes occur (e.g., from Profile page)
   useEffect(() => {
     const handleStorageChange = () => {
       setSettings(readSettings());
     };
-    
+
     // Listen for storage events (cross-tab) and custom plan change events (same-tab)
     window.addEventListener('storage', handleStorageChange);
     const unsubscribe = onPlanChange(handleStorageChange);
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       unsubscribe();
@@ -83,19 +93,18 @@ export function useCyclingData() {
    * Enable/disable bike plan
    */
   const setBikePlanEnabled = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, enabled }));
-    emitPlanChange();
-  }, []);
+    updateSettings(prev => ({ ...prev, enabled }));
+  }, [updateSettings]);
 
   /**
    * Set bike plan key (switching plans)
    */
   const setBikePlanKey = useCallback((planKey: BikePlanKey) => {
-    setSettings(prev => {
+    updateSettings(prev => {
       const plan = BIKE_PLANS[planKey];
-      const newDaysPerWeek = prev.daysPerWeek > plan.maxDays ? plan.maxDays as 2 | 3 : prev.daysPerWeek;
+      const newDaysPerWeek = prev.daysPerWeek > plan.maxDays ? (plan.maxDays as 2 | 3) : prev.daysPerWeek;
       const newBikeDays = prev.bikeDays.slice(0, newDaysPerWeek);
-      
+
       return {
         ...prev,
         planKey,
@@ -104,35 +113,35 @@ export function useCyclingData() {
         planStartDate: planKey !== 'bike_base_2' ? new Date().toISOString().split('T')[0] : undefined,
       };
     });
-    emitPlanChange();
-  }, []);
+  }, [updateSettings]);
 
   /**
    * Set days per week (2 or 3)
    */
   const setDaysPerWeek = useCallback((daysPerWeek: 2 | 3) => {
-    setSettings(prev => {
-      const newBikeDays = daysPerWeek < prev.bikeDays.length 
-        ? prev.bikeDays.slice(0, daysPerWeek)
-        : prev.bikeDays;
+    updateSettings(prev => {
+      const newBikeDays = daysPerWeek < prev.bikeDays.length ? prev.bikeDays.slice(0, daysPerWeek) : prev.bikeDays;
       return { ...prev, daysPerWeek, bikeDays: newBikeDays };
     });
-    emitPlanChange();
-  }, []);
+  }, [updateSettings]);
 
   /**
    * Set bike days
    */
   const setBikeDays = useCallback((bikeDays: number[]) => {
-    setSettings(prev => ({ ...prev, bikeDays }));
-    emitPlanChange();
-  }, []);
+    updateSettings(prev => ({ ...prev, bikeDays }));
+  }, [updateSettings]);
 
   /**
    * Mark explanation as seen
    */
   const markExplanationSeen = useCallback(() => {
-    setSettings(prev => ({ ...prev, hasSeenExplanation: true }));
+    // No need to emit a plan change here; it doesn't affect the schedule.
+    setSettings(prev => {
+      const next = { ...prev, hasSeenExplanation: true };
+      localStorage.setItem(STORAGE_KEY_BIKE_PLAN, JSON.stringify(next));
+      return next;
+    });
   }, []);
 
   /**
