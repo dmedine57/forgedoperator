@@ -11,6 +11,7 @@ import {
   CENTURY_PLAN_WEEKS,
   BIKE_PLANS,
 } from '@/lib/cyclingTemplates';
+import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 
 const STORAGE_KEY_BIKE_PLAN = 'bike_plan_settings';
 const STORAGE_KEY_BIKE_LOGS = 'bike_logs';
@@ -34,18 +35,37 @@ const DEFAULT_SETTINGS: BikePlanSettings = {
 };
 
 export function useCyclingData() {
-  const [settings, setSettings] = useState<BikePlanSettings>(() => {
+  // Helper to read from localStorage
+  const readSettings = (): BikePlanSettings => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY_BIKE_PLAN);
       return stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }
-  });
+  };
+
+  const [settings, setSettings] = useState<BikePlanSettings>(readSettings);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_BIKE_PLAN, JSON.stringify(settings));
   }, [settings]);
+
+  // Re-read from localStorage when plan changes occur (e.g., from Profile page)
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setSettings(readSettings());
+    };
+    
+    // Listen for storage events (cross-tab) and custom plan change events (same-tab)
+    window.addEventListener('storage', handleStorageChange);
+    const unsubscribe = onPlanChange(handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      unsubscribe();
+    };
+  }, []);
 
   /**
    * Get current week number in plan (1-indexed)
@@ -64,6 +84,7 @@ export function useCyclingData() {
    */
   const setBikePlanEnabled = useCallback((enabled: boolean) => {
     setSettings(prev => ({ ...prev, enabled }));
+    emitPlanChange();
   }, []);
 
   /**
@@ -83,6 +104,7 @@ export function useCyclingData() {
         planStartDate: planKey !== 'bike_base_2' ? new Date().toISOString().split('T')[0] : undefined,
       };
     });
+    emitPlanChange();
   }, []);
 
   /**
@@ -95,6 +117,7 @@ export function useCyclingData() {
         : prev.bikeDays;
       return { ...prev, daysPerWeek, bikeDays: newBikeDays };
     });
+    emitPlanChange();
   }, []);
 
   /**
@@ -102,6 +125,7 @@ export function useCyclingData() {
    */
   const setBikeDays = useCallback((bikeDays: number[]) => {
     setSettings(prev => ({ ...prev, bikeDays }));
+    emitPlanChange();
   }, []);
 
   /**

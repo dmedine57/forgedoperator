@@ -12,6 +12,7 @@ import {
   RUN_PLANS,
   getAssessmentInfo,
 } from '@/lib/runTemplates';
+import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 
 const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
 const STORAGE_KEY_RUN_LOGS = 'run_logs';
@@ -34,26 +35,46 @@ const DEFAULT_SETTINGS: RunPlanSettings = {
 };
 
 export function useRunningData() {
-  // Load settings from localStorage
-  const [settings, setSettings] = useState<RunPlanSettings>(() => {
+  // Helper to read from localStorage
+  const readSettings = (): RunPlanSettings => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY_RUN_PLAN);
       return stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }
-  });
+  };
+
+  // Load settings from localStorage
+  const [settings, setSettings] = useState<RunPlanSettings>(readSettings);
 
   // Persist settings to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(settings));
   }, [settings]);
 
+  // Re-read from localStorage when plan changes occur (e.g., from Profile page)
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setSettings(readSettings());
+    };
+    
+    // Listen for storage events (cross-tab) and custom plan change events (same-tab)
+    window.addEventListener('storage', handleStorageChange);
+    const unsubscribe = onPlanChange(handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      unsubscribe();
+    };
+  }, []);
+
   /**
    * Enable/disable run plan
    */
   const setRunPlanEnabled = useCallback((enabled: boolean) => {
     setSettings(prev => ({ ...prev, enabled }));
+    emitPlanChange();
   }, []);
 
   /**
@@ -61,6 +82,7 @@ export function useRunningData() {
    */
   const setRunDays = useCallback((runDays: number[]) => {
     setSettings(prev => ({ ...prev, runDays }));
+    emitPlanChange();
   }, []);
 
   /**
@@ -75,6 +97,7 @@ export function useRunningData() {
    */
   const setRunPlanKey = useCallback((planKey: RunPlanKey) => {
     setSettings(prev => ({ ...prev, planKey }));
+    emitPlanChange();
   }, []);
 
   /**
@@ -106,6 +129,7 @@ export function useRunningData() {
    */
   const setLiftPlanEnabled = useCallback((enabled: boolean) => {
     setSettings(prev => ({ ...prev, liftPlanEnabled: enabled }));
+    emitPlanChange();
   }, []);
   const isRunDay = useCallback((dayIndex: number): boolean => {
     return settings.enabled && settings.runDays.includes(dayIndex);
