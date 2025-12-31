@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from './useAuth';
 import { 
   ConditioningType, 
   getConditioningTypeForDay, 
@@ -7,19 +9,25 @@ import {
 
 export interface ConditioningLog {
   id: string;
-  day_index: number;
+  user_id: string;
+  session_date: string;
   conditioning_type: ConditioningType;
   status: 'completed' | 'skipped';
-  duration_minutes?: number;
+  duration_min?: number;
+  modality?: string;
+  rpe?: number;
   notes?: string;
-  logged_at: string;
-  week_start_date: string;
+  week_number?: number;
+  program_instance_id?: string;
+  scheduled_session_id?: string;
+  created_at: string;
 }
 
 const STORAGE_KEY_SWAPS = 'conditioning_swaps';
-const STORAGE_KEY_LOGS = 'conditioning_logs';
 
 export function useConditioningData(trainingDays: number[], crossfitDays: number[] = []) {
+  const { user } = useAuth();
+  
   // Non-conditioning days = lifting days + crossfit days (both are "strength" days)
   const occupiedDays = [...new Set([...trainingDays, ...crossfitDays])];
   const nonLiftingDays = getNonLiftingDays(occupiedDays);
@@ -83,64 +91,79 @@ export function useConditioningData(trainingDays: number[], crossfitDays: number
   }, [getWeekStartDate]);
 
   /**
-   * Log a conditioning mission (complete or skip) - uses localStorage
+   * Log a conditioning mission to Supabase
    */
   const logConditioningMission = useCallback(async (
     dayIndex: number,
     conditioningType: ConditioningType,
     status: 'completed' | 'skipped',
-    durationMinutes?: number,
-    notes?: string
+    options?: {
+      durationMinutes?: number;
+      modality?: string;
+      rpe?: number;
+      notes?: string;
+      scheduledSessionId?: string;
+    }
   ): Promise<{ success: boolean; error?: string }> => {
+    if (!supabase || !user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
     try {
-      const weekStartDate = getWeekStartDate();
-      const logId = `${weekStartDate}-${dayIndex}`;
+      const sessionDate = new Date().toISOString().split('T')[0];
 
-      const newLog: ConditioningLog = {
-        id: logId,
-        day_index: dayIndex,
-        conditioning_type: conditioningType,
-        status,
-        duration_minutes: durationMinutes,
-        notes,
-        logged_at: new Date().toISOString(),
-        week_start_date: weekStartDate,
-      };
+      const { error } = await supabase
+        .from('conditioning_logs')
+        .insert({
+          user_id: user.id,
+          session_date: sessionDate,
+          conditioning_type: conditioningType,
+          status,
+          duration_min: options?.durationMinutes,
+          modality: options?.modality,
+          rpe: options?.rpe,
+          notes: options?.notes,
+          scheduled_session_id: options?.scheduledSessionId,
+        });
 
-      // Get existing logs from localStorage
-      const existingLogs: ConditioningLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_LOGS) || '[]'
-      );
-      
-      // Remove any existing log for this week/day combo
-      const filteredLogs = existingLogs.filter(log => log.id !== logId);
-      filteredLogs.push(newLog);
-      
-      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(filteredLogs));
+      if (error) {
+        console.error('Error logging conditioning:', error);
+        return { success: false, error: error.message };
+      }
+
       return { success: true };
     } catch (error) {
       console.error('Error logging conditioning mission:', error);
       return { success: false, error: 'Failed to save log' };
     }
-  }, [getWeekStartDate]);
+  }, [user]);
 
   /**
-   * Get conditioning log for a specific day this week
+   * Get conditioning log for a specific date
    */
-  const getConditioningLogForDay = useCallback((dayIndex: number): ConditioningLog | null => {
-    try {
-      const weekStartDate = getWeekStartDate();
-      const logId = `${weekStartDate}-${dayIndex}`;
+  const getConditioningLogForDate = useCallback(async (date: Date): Promise<ConditioningLog | null> => {
+    if (!supabase || !user) return null;
 
-      const logs: ConditioningLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_LOGS) || '[]'
-      );
+    try {
+      const dateStr = date.toISOString().split('T')[0];
       
-      return logs.find(log => log.id === logId) || null;
+      const { data, error } = await supabase
+        .from('conditioning_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('session_date', dateStr)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching conditioning log:', error);
+        return null;
+      }
+
+      return data as ConditioningLog | null;
     } catch {
       return null;
     }
-  }, [getWeekStartDate]);
+  }, [user]);
 
   return {
     nonLiftingDays,
@@ -148,7 +171,7 @@ export function useConditioningData(trainingDays: number[], crossfitDays: number
     swapConditioningType,
     isConditioningDay,
     logConditioningMission,
-    getConditioningLogForDay,
+    getConditioningLogForDate,
     swappedTypes
   };
 }
