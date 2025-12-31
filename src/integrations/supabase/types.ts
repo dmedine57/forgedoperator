@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      bike_logs: {
+        Row: {
+          created_at: string
+          distance_km: number | null
+          distance_mi: number | null
+          duration_min: number | null
+          id: string
+          notes: string | null
+          plan_key: string | null
+          program_instance_id: string | null
+          rpe: number | null
+          scheduled_session_id: string | null
+          session_date: string
+          session_type: string
+          time_seconds: number | null
+          user_id: string
+          week_number: number | null
+        }
+        Insert: {
+          created_at?: string
+          distance_km?: number | null
+          distance_mi?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date: string
+          session_type: string
+          time_seconds?: number | null
+          user_id: string
+          week_number?: number | null
+        }
+        Update: {
+          created_at?: string
+          distance_km?: number | null
+          distance_mi?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date?: string
+          session_type?: string
+          time_seconds?: number | null
+          user_id?: string
+          week_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bike_logs_program_instance_id_fkey"
+            columns: ["program_instance_id"]
+            isOneToOne: false
+            referencedRelation: "program_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bike_logs_scheduled_session_id_fkey"
+            columns: ["scheduled_session_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crossfit_logs: {
         Row: {
           created_at: string | null
@@ -24,8 +93,10 @@ export type Database = {
           metcon_score_type: string | null
           notes: string | null
           plan_key: string
+          program_instance_id: string | null
           rpe: number | null
           scale_option: string | null
+          scheduled_session_id: string | null
           session_date: string
           strength_exercise: string | null
           strength_reps: number | null
@@ -42,8 +113,10 @@ export type Database = {
           metcon_score_type?: string | null
           notes?: string | null
           plan_key: string
+          program_instance_id?: string | null
           rpe?: number | null
           scale_option?: string | null
+          scheduled_session_id?: string | null
           session_date: string
           strength_exercise?: string | null
           strength_reps?: number | null
@@ -60,8 +133,10 @@ export type Database = {
           metcon_score_type?: string | null
           notes?: string | null
           plan_key?: string
+          program_instance_id?: string | null
           rpe?: number | null
           scale_option?: string | null
+          scheduled_session_id?: string | null
           session_date?: string
           strength_exercise?: string | null
           strength_reps?: number | null
@@ -69,7 +144,22 @@ export type Database = {
           user_id?: string
           week_number?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crossfit_logs_program_instance_id_fkey"
+            columns: ["program_instance_id"]
+            isOneToOne: false
+            referencedRelation: "program_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crossfit_logs_scheduled_session_id_fkey"
+            columns: ["scheduled_session_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       exercise_logs: {
         Row: {
@@ -341,6 +431,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      run_logs: {
+        Row: {
+          created_at: string
+          distance_mi: number | null
+          duration_min: number | null
+          id: string
+          notes: string | null
+          plan_key: string | null
+          program_instance_id: string | null
+          rpe: number | null
+          scheduled_session_id: string | null
+          session_date: string
+          session_type: string
+          time_seconds: number | null
+          user_id: string
+          week_number: number | null
+        }
+        Insert: {
+          created_at?: string
+          distance_mi?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date: string
+          session_type: string
+          time_seconds?: number | null
+          user_id: string
+          week_number?: number | null
+        }
+        Update: {
+          created_at?: string
+          distance_mi?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date?: string
+          session_type?: string
+          time_seconds?: number | null
+          user_id?: string
+          week_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "run_logs_program_instance_id_fkey"
+            columns: ["program_instance_id"]
+            isOneToOne: false
+            referencedRelation: "program_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "run_logs_scheduled_session_id_fkey"
+            columns: ["scheduled_session_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       scheduled_sessions: {
         Row: {

@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { RUN_TEMPLATES, RunSessionType, RUN_PLANS } from '@/lib/runTemplates';
+import { RUN_TEMPLATES, RunSessionType, RUN_PLANS, RunLog } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -61,7 +61,21 @@ export default function RunDay() {
   const sessionType = getRunSessionForDayIndex(dayNum);
   const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getRunProgress(sessionType) : null;
-  const existingLog = sessionType ? getRunLogForToday(sessionType) : null;
+  
+  // Fetch existing log asynchronously
+  const [existingLog, setExistingLog] = useState<RunLog | null>(null);
+  const [logLoading, setLogLoading] = useState(true);
+  
+  useEffect(() => {
+    if (sessionType) {
+      getRunLogForToday(sessionType).then(log => {
+        setExistingLog(log);
+        setLogLoading(false);
+      });
+    } else {
+      setLogLoading(false);
+    }
+  }, [sessionType, getRunLogForToday]);
   
   // Get plan-specific prescription
   const currentWeek = getCurrentWeekNumber(trainingBlock?.start_date);
@@ -96,6 +110,15 @@ export default function RunDay() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  // Loading state
+  if (logLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
       </div>
     );
   }

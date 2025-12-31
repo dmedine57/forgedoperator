@@ -2,6 +2,7 @@
  * useCyclingData Hook
  * Provides bike session logging, progress tracking, and prescription helpers.
  * Settings (enabled, template_key, days) now come from useTrackSettings (Supabase).
+ * Logs are stored in Supabase bike_logs table.
  */
 
 import { useState, useCallback, useEffect } from 'react';
@@ -18,8 +19,9 @@ import {
 } from '@/lib/cyclingTemplates';
 import { onPlanChange } from '@/lib/planChangeEvent';
 import { useTrackSettings } from './useTrackSettings';
+import { useAuth } from './useAuth';
+import { supabase } from '@/lib/supabase';
 
-const STORAGE_KEY_BIKE_LOGS = 'bike_logs';
 const STORAGE_KEY_BIKE_PROGRESS = 'bike_progress';
 const STORAGE_KEY_BIKE_EXPLANATION_SEEN = 'bike_explanation_seen';
 
@@ -33,6 +35,7 @@ export interface BikePlanSettings {
 }
 
 export function useCyclingData() {
+  const { user } = useAuth();
   const {
     bikeEnabled,
     bikeTemplateKey,
@@ -181,7 +184,7 @@ export function useCyclingData() {
   }, []);
 
   /**
-   * Log a bike session
+   * Log a bike session to Supabase
    */
   const logBikeSession = useCallback(async (
     sessionType: BikeSessionType,
@@ -189,33 +192,40 @@ export function useCyclingData() {
     distanceMi?: number,
     rpe?: number,
     notes?: string,
-    timeSeconds?: number
+    timeSeconds?: number,
+    scheduledSessionId?: string,
+    programInstanceId?: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (!supabase || !user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
     try {
       const today = new Date().toISOString().split('T')[0];
-      const logId = `${today}-${sessionType}`;
       const weekNumber = getCurrentWeekNumber();
 
-      const newLog: BikeLog = {
-        id: logId,
-        session_date: today,
-        session_type: sessionType,
-        duration_min: durationMin,
-        distance_mi: distanceMi,
-        time_seconds: timeSeconds,
-        rpe,
-        notes,
-        week_number: weekNumber,
-        created_at: new Date().toISOString(),
-      };
+      // Insert log to Supabase
+      const { error } = await supabase
+        .from('bike_logs')
+        .insert({
+          user_id: user.id,
+          session_date: today,
+          session_type: sessionType,
+          duration_min: durationMin,
+          distance_mi: distanceMi,
+          time_seconds: timeSeconds,
+          rpe,
+          notes,
+          week_number: weekNumber,
+          plan_key: planKey,
+          scheduled_session_id: scheduledSessionId || null,
+          program_instance_id: programInstanceId || null,
+        });
 
-      // Save log
-      const existingLogs: BikeLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_BIKE_LOGS) || '[]'
-      );
-      const filteredLogs = existingLogs.filter(log => log.id !== logId);
-      filteredLogs.push(newLog);
-      localStorage.setItem(STORAGE_KEY_BIKE_LOGS, JSON.stringify(filteredLogs));
+      if (error) {
+        console.error('Error logging bike session:', error);
+        return { success: false, error: error.message };
+      }
 
       // Only update progress for regular session types (not TT/events)
       if (!['bike_tt_20min', 'bike_century_event'].includes(sessionType)) {
@@ -247,43 +257,79 @@ export function useCyclingData() {
       console.error('Error logging bike session:', error);
       return { success: false, error: 'Failed to save log' };
     }
-  }, [getBikeProgress, getCurrentWeekNumber]);
+  }, [user, planKey, getBikeProgress, getCurrentWeekNumber]);
 
   /**
-   * Get today's bike log if exists
+   * Get today's bike log if exists (from Supabase)
    */
-  const getBikeLogForToday = useCallback((sessionType: BikeSessionType): BikeLog | null => {
+  const getBikeLogForToday = useCallback(async (sessionType: BikeSessionType): Promise<BikeLog | null> => {
+    if (!supabase || !user) return null;
+
     try {
       const today = new Date().toISOString().split('T')[0];
-      const logId = `${today}-${sessionType}`;
 
-      const logs: BikeLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_BIKE_LOGS) || '[]'
-      );
+      const { data, error } = await supabase
+        .from('bike_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('session_date', today)
+        .eq('session_type', sessionType)
+        .maybeSingle();
       
-      return logs.find(log => log.id === logId) || null;
+      if (error || !data) return null;
+      
+      return {
+        id: data.id,
+        session_date: data.session_date,
+        session_type: data.session_type as BikeSessionType,
+        duration_min: data.duration_min,
+        distance_mi: data.distance_mi,
+        distance_km: data.distance_km,
+        time_seconds: data.time_seconds,
+        rpe: data.rpe,
+        notes: data.notes,
+        week_number: data.week_number,
+        created_at: data.created_at,
+      };
     } catch {
       return null;
     }
-  }, []);
+  }, [user]);
 
   /**
-   * Get bike history for a session type
+   * Get bike history for a session type (from Supabase)
    */
-  const getBikeHistory = useCallback((sessionType: BikeSessionType, limit: number = 5): BikeLog[] => {
+  const getBikeHistory = useCallback(async (sessionType: BikeSessionType, limit: number = 5): Promise<BikeLog[]> => {
+    if (!supabase || !user) return [];
+
     try {
-      const logs: BikeLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_BIKE_LOGS) || '[]'
-      );
+      const { data, error } = await supabase
+        .from('bike_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('session_type', sessionType)
+        .order('session_date', { ascending: false })
+        .limit(limit);
       
-      return logs
-        .filter(log => log.session_type === sessionType)
-        .sort((a, b) => new Date(b.session_date).getTime() - new Date(a.session_date).getTime())
-        .slice(0, limit);
+      if (error || !data) return [];
+      
+      return data.map(log => ({
+        id: log.id,
+        session_date: log.session_date,
+        session_type: log.session_type as BikeSessionType,
+        duration_min: log.duration_min,
+        distance_mi: log.distance_mi,
+        distance_km: log.distance_km,
+        time_seconds: log.time_seconds,
+        rpe: log.rpe,
+        notes: log.notes,
+        week_number: log.week_number,
+        created_at: log.created_at,
+      }));
     } catch {
       return [];
     }
-  }, []);
+  }, [user]);
 
   return {
     // Settings (from Supabase via useTrackSettings)

@@ -23,7 +23,6 @@ import { useAuth } from './useAuth';
 import { supabase } from '@/lib/supabase';
 import { useTrackSettings } from './useTrackSettings';
 
-const STORAGE_KEY_RUN_LOGS = 'run_logs';
 const STORAGE_KEY_RUN_PROGRESS = 'run_progress';
 const STORAGE_KEY_RUN_EXPLANATION_SEEN = 'run_explanation_seen';
 
@@ -202,7 +201,7 @@ export function useRunningData() {
   }, []);
 
   /**
-   * Log a run session (including assessments)
+   * Log a run session to Supabase (including assessments)
    */
   const logRunSession = useCallback(async (
     sessionType: RunSessionType,
@@ -210,33 +209,40 @@ export function useRunningData() {
     distanceMi?: number,
     rpe?: number,
     notes?: string,
-    timeSeconds?: number
+    timeSeconds?: number,
+    scheduledSessionId?: string,
+    programInstanceId?: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (!supabase || !user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
     try {
       const today = new Date().toISOString().split('T')[0];
-      const logId = `${today}-${sessionType}`;
 
-      const newLog: RunLog = {
-        id: logId,
-        session_date: today,
-        session_type: sessionType,
-        duration_min: durationMin,
-        distance_mi: distanceMi,
-        rpe,
-        notes,
-        time_seconds: timeSeconds,
-        created_at: new Date().toISOString(),
-      };
+      // Insert log to Supabase
+      const { error } = await supabase
+        .from('run_logs')
+        .insert({
+          user_id: user.id,
+          session_date: today,
+          session_type: sessionType,
+          duration_min: durationMin,
+          distance_mi: distanceMi,
+          rpe,
+          notes,
+          time_seconds: timeSeconds,
+          plan_key: planKey,
+          scheduled_session_id: scheduledSessionId || null,
+          program_instance_id: programInstanceId || null,
+        });
 
-      // Save log
-      const existingLogs: RunLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
-      );
-      const filteredLogs = existingLogs.filter(log => log.id !== logId);
-      filteredLogs.push(newLog);
-      localStorage.setItem(STORAGE_KEY_RUN_LOGS, JSON.stringify(filteredLogs));
+      if (error) {
+        console.error('Error logging run session:', error);
+        return { success: false, error: error.message };
+      }
 
-      // Update progress
+      // Update progress (still use localStorage for now)
       const currentProgress = getRunProgress(sessionType);
       const nextValues = calculateNextProgression(sessionType, currentProgress);
       
@@ -265,43 +271,75 @@ export function useRunningData() {
       console.error('Error logging run session:', error);
       return { success: false, error: 'Failed to save log' };
     }
-  }, [getRunProgress]);
+  }, [user, planKey, getRunProgress]);
 
   /**
-   * Get today's run log if exists
+   * Get today's run log if exists (from Supabase)
    */
-  const getRunLogForToday = useCallback((sessionType: RunSessionType): RunLog | null => {
+  const getRunLogForToday = useCallback(async (sessionType: RunSessionType): Promise<RunLog | null> => {
+    if (!supabase || !user) return null;
+
     try {
       const today = new Date().toISOString().split('T')[0];
-      const logId = `${today}-${sessionType}`;
 
-      const logs: RunLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
-      );
+      const { data, error } = await supabase
+        .from('run_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('session_date', today)
+        .eq('session_type', sessionType)
+        .maybeSingle();
       
-      return logs.find(log => log.id === logId) || null;
+      if (error || !data) return null;
+      
+      return {
+        id: data.id,
+        session_date: data.session_date,
+        session_type: data.session_type as RunSessionType,
+        duration_min: data.duration_min,
+        distance_mi: data.distance_mi,
+        rpe: data.rpe,
+        notes: data.notes,
+        time_seconds: data.time_seconds,
+        created_at: data.created_at,
+      };
     } catch {
       return null;
     }
-  }, []);
+  }, [user]);
 
   /**
-   * Get run history for a session type
+   * Get run history for a session type (from Supabase)
    */
-  const getRunHistory = useCallback((sessionType: RunSessionType, limit: number = 5): RunLog[] => {
+  const getRunHistory = useCallback(async (sessionType: RunSessionType, limit: number = 5): Promise<RunLog[]> => {
+    if (!supabase || !user) return [];
+
     try {
-      const logs: RunLog[] = JSON.parse(
-        localStorage.getItem(STORAGE_KEY_RUN_LOGS) || '[]'
-      );
+      const { data, error } = await supabase
+        .from('run_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('session_type', sessionType)
+        .order('session_date', { ascending: false })
+        .limit(limit);
       
-      return logs
-        .filter(log => log.session_type === sessionType)
-        .sort((a, b) => new Date(b.session_date).getTime() - new Date(a.session_date).getTime())
-        .slice(0, limit);
+      if (error || !data) return [];
+      
+      return data.map(log => ({
+        id: log.id,
+        session_date: log.session_date,
+        session_type: log.session_type as RunSessionType,
+        duration_min: log.duration_min,
+        distance_mi: log.distance_mi,
+        rpe: log.rpe,
+        notes: log.notes,
+        time_seconds: log.time_seconds,
+        created_at: log.created_at,
+      }));
     } catch {
       return [];
     }
-  }, []);
+  }, [user]);
 
   return {
     // Settings (from Supabase via useTrackSettings)
