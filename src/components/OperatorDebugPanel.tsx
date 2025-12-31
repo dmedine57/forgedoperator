@@ -203,7 +203,7 @@ export default function OperatorDebugPanel({ isOpen, onClose }: OperatorDebugPan
             <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">
               <span className="text-yellow-600">Trial End</span>
               <span className="text-yellow-200 text-xs">
-                {subscription?.trial_end_at ? new Date(subscription.trial_end_at).toLocaleDateString() : 'N/A'}
+                {subscription?.trial_ends_at ? new Date(subscription.trial_ends_at).toLocaleDateString() : 'N/A'}
               </span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-yellow-600/30">

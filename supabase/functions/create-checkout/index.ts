@@ -7,8 +7,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Price IDs for each plan
-const PRICE_IDS = {
+// Stripe price IDs (live mode)
+const PRICE_IDS: Record<string, string> = {
   monthly: "price_1SjvFOHfxNYUV7BJ3orSDTl8",
   quarterly: "price_1SjvFdHfxNYUV7BJz3rMaBa3",
   yearly: "price_1SjvFqHfxNYUV7BJsR4ZGSlN",
@@ -44,7 +44,7 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id, email: user.email });
 
     const { planId } = await req.json();
-    const priceId = PRICE_IDS[planId as keyof typeof PRICE_IDS];
+    const priceId = PRICE_IDS[planId];
     if (!priceId) throw new Error(`Invalid plan: ${planId}`);
     logStep("Plan selected", { planId, priceId });
 
@@ -66,10 +66,12 @@ serve(async (req) => {
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
       subscription_data: {
-        trial_period_days: 10, // 10-day free trial on Stripe
+        trial_period_days: 10, // 10-day free trial
       },
-      success_url: `${origin}/week?checkout=success`,
+      payment_method_collection: "always", // Collect card upfront
+      success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/paywall?checkout=canceled`,
+      client_reference_id: user.id,
       metadata: {
         user_id: user.id,
         plan_id: planId,

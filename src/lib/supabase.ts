@@ -51,7 +51,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 export type AppRole = "admin" | "operator";
 
 export type SubscriptionPlan = "monthly" | "quarterly" | "yearly";
-export type SubscriptionState = "trialing" | "active" | "expired";
+// Updated to match new Stripe webhook status values
+export type SubscriptionState = "INACTIVE" | "TRIAL" | "ACTIVE" | "CANCELED" | "trialing" | "active" | "expired";
 
 // Trial duration in days
 export const TRIAL_DURATION_DAYS = 10;
@@ -98,24 +99,20 @@ export interface UserRole {
 }
 
 export interface SubscriptionRecord {
-  id: string;
   user_id: string;
   status: SubscriptionState;
   plan: SubscriptionPlan | null;
-  trial_start_at: string | null;
-  trial_end_at: string | null;
+  trial_ends_at: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
-  current_period_start: string | null;
   current_period_end: string | null;
-  created_at: string;
   updated_at: string;
 }
 
 // Helper to compute trial days remaining
 export function getTrialDaysRemaining(subscription: SubscriptionRecord | null): number {
-  if (!subscription?.trial_end_at) return 0;
-  const endDate = new Date(subscription.trial_end_at);
+  if (!subscription?.trial_ends_at) return 0;
+  const endDate = new Date(subscription.trial_ends_at);
   const now = new Date();
   const diffMs = endDate.getTime() - now.getTime();
   return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
@@ -124,7 +121,9 @@ export function getTrialDaysRemaining(subscription: SubscriptionRecord | null): 
 // Check if user has app access (trialing or active)
 export function hasAppAccess(subscription: SubscriptionRecord | null): boolean {
   if (!subscription) return false;
-  return subscription.status === 'trialing' || subscription.status === 'active';
+  const status = subscription.status;
+  // Support both old and new status formats
+  return status === 'TRIAL' || status === 'ACTIVE' || status === 'trialing' || status === 'active';
 }
 
 export interface OperatorProfile {

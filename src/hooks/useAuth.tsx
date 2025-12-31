@@ -60,34 +60,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (subscriptionData) {
-      // Check if trial has expired
-      if (subscriptionData.status === 'trialing' && subscriptionData.trial_end_at) {
-        const trialEndDate = new Date(subscriptionData.trial_end_at);
+      // Check if trial has expired (for TRIAL status with trial_ends_at)
+      const status = subscriptionData.status;
+      if ((status === 'TRIAL' || status === 'trialing') && subscriptionData.trial_ends_at) {
+        const trialEndDate = new Date(subscriptionData.trial_ends_at);
         if (new Date() > trialEndDate) {
           // Trial expired - update status
           const { data: updatedSub } = await supabase
             .from('subscription_status')
-            .update({ status: 'expired', updated_at: new Date().toISOString() })
+            .update({ status: 'INACTIVE', updated_at: new Date().toISOString() })
             .eq('user_id', userId)
             .select()
             .single();
-          setSubscription(updatedSub || { ...subscriptionData, status: 'expired' });
+          setSubscription(updatedSub || { ...subscriptionData, status: 'INACTIVE' });
           return;
         }
       }
       setSubscription(subscriptionData);
     } else {
-      // Auto-create trial subscription for new users
-      const trialStartAt = new Date().toISOString();
-      const trialEndAt = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-      
+      // Create INACTIVE subscription row for new users (they must go through paywall)
       const { data: newSub, error } = await supabase
         .from('subscription_status')
         .insert({ 
           user_id: userId, 
-          status: 'trialing',
-          trial_start_at: trialStartAt,
-          trial_end_at: trialEndAt
+          status: 'INACTIVE',
         })
         .select()
         .single();
@@ -269,16 +265,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { error: error as Error | null };
     } else {
-      const trialStartAt = new Date().toISOString();
-      const trialEndAt = new Date(Date.now() + TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-      
       const { error } = await supabase
         .from('subscription_status')
         .insert({ 
           user_id: user.id, 
           status,
-          trial_start_at: trialStartAt,
-          trial_end_at: trialEndAt,
           ...updateData 
         });
 
