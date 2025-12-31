@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { startOfWeek, addDays } from 'date-fns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
@@ -344,18 +345,13 @@ export default function Week() {
                   // Check if this workout is completed (lift uses workout_log, others use date-based log lookup)
                   const isLiftCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
                   
-                  // For run/bike/crossfit/conditioning, check directly by date
-                  let isSessionCompleted = false;
-                  if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning') {
-                    // Calculate the date for this day of the week
-                    const dayDate = new Date();
-                    const currentDayIndex = dayDate.getDay();
-                    const dayDiff = index - currentDayIndex;
-                    const targetDate = new Date(dayDate);
-                    targetDate.setDate(targetDate.getDate() + dayDiff);
-                    
-                    isSessionCompleted = isDateCompleted(targetDate, card.type);
-                  }
+                   // For run/bike/crossfit/conditioning, check directly by date
+                   let isSessionCompleted = false;
+                   if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning') {
+                     const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+                     const targetDate = addDays(weekStart, index);
+                     isSessionCompleted = isDateCompleted(targetDate, card.type);
+                   }
                   
                   const isCompleted = isLiftCompleted || isSessionCompleted;
                   
