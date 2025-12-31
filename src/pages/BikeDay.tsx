@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
-import { BIKE_TEMPLATES, BikeSessionType, WeeklyBikePrescription, isTimedEventSession, getEventDistanceInfo } from '@/lib/cyclingTemplates';
+import { BIKE_TEMPLATES, BikeSessionType, WeeklyBikePrescription, isTimedEventSession, getEventDistanceInfo, BikeLog } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -84,7 +84,21 @@ export default function BikeDay() {
   
   const template = sessionType ? BIKE_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getBikeProgress(sessionType) : null;
-  const existingLog = sessionType ? getBikeLogForToday(sessionType) : null;
+  
+  // Fetch existing log asynchronously
+  const [existingLog, setExistingLog] = useState<BikeLog | null>(null);
+  const [logLoading, setLogLoading] = useState(true);
+  
+  useEffect(() => {
+    if (sessionType) {
+      getBikeLogForToday(sessionType).then(log => {
+        setExistingLog(log);
+        setLogLoading(false);
+      });
+    } else {
+      setLogLoading(false);
+    }
+  }, [sessionType, getBikeLogForToday]);
 
   // Check if this is a TT or Event session
   const isTimedSession = sessionType ? isTimedEventSession(sessionType) : false;
@@ -156,6 +170,15 @@ export default function BikeDay() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  // Loading state
+  if (logLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
       </div>
     );
   }

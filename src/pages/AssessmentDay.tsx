@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
-import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
+import { RUN_TEMPLATES, RunSessionType, RunLog } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -93,7 +93,21 @@ export default function AssessmentDay() {
   // Get config for this assessment type
   const config = assessmentType ? ASSESSMENT_CONFIGS[assessmentType] : null;
   const template = config ? RUN_TEMPLATES[config.sessionType] : null;
-  const existingLog = config ? getRunLogForToday(config.sessionType) : null;
+  
+  // Fetch existing log asynchronously
+  const [existingLog, setExistingLog] = useState<RunLog | null>(null);
+  const [logLoading, setLogLoading] = useState(true);
+  
+  useEffect(() => {
+    if (config) {
+      getRunLogForToday(config.sessionType).then(log => {
+        setExistingLog(log);
+        setLogLoading(false);
+      });
+    } else {
+      setLogLoading(false);
+    }
+  }, [config, getRunLogForToday]);
   
   // Calculate current week
   const getCurrentWeekNumber = () => {
@@ -209,22 +223,14 @@ export default function AssessmentDay() {
     }
   };
 
-  // Color scheme based on required vs optional
-  const colorScheme = assessmentInfo.isRequired ? {
-    bg: 'bg-amber-950/40',
-    border: 'border-amber-600/50',
-    text: 'text-amber-500',
-    subtext: 'text-amber-400/80',
-    iconBg: 'bg-amber-500/20',
-    btn: 'bg-amber-600 hover:bg-amber-700',
-  } : {
-    bg: 'bg-blue-950/40',
-    border: 'border-blue-600/50',
-    text: 'text-blue-400',
-    subtext: 'text-blue-300/80',
-    iconBg: 'bg-blue-500/20',
-    btn: 'bg-blue-600 hover:bg-blue-700',
-  };
+  // Loading state
+  if (logLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
+      </div>
+    );
+  }
 
   // Already completed today
   if (existingLog) {
