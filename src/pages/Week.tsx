@@ -351,9 +351,9 @@ export default function Week() {
                   // Check if this workout is completed (lift uses workout_log, others use scheduled_session_id)
                   const isLiftCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
                   
-                  // For run/bike/crossfit, check scheduled_session_id completion
+                  // For run/bike/crossfit/conditioning, check scheduled_session_id completion
                   let isSessionCompleted = false;
-                  if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit') {
+                  if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning') {
                     // Get the scheduled session for this day and modality
                     const dayDate = new Date();
                     const currentDayIndex = dayDate.getDay();

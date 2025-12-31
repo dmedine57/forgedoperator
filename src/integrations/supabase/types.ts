@@ -83,6 +83,69 @@ export type Database = {
           },
         ]
       }
+      conditioning_logs: {
+        Row: {
+          conditioning_type: string
+          created_at: string
+          duration_min: number | null
+          id: string
+          modality: string | null
+          notes: string | null
+          program_instance_id: string | null
+          rpe: number | null
+          scheduled_session_id: string | null
+          session_date: string
+          status: string
+          user_id: string
+          week_number: number | null
+        }
+        Insert: {
+          conditioning_type: string
+          created_at?: string
+          duration_min?: number | null
+          id?: string
+          modality?: string | null
+          notes?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date: string
+          status?: string
+          user_id: string
+          week_number?: number | null
+        }
+        Update: {
+          conditioning_type?: string
+          created_at?: string
+          duration_min?: number | null
+          id?: string
+          modality?: string | null
+          notes?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date?: string
+          status?: string
+          user_id?: string
+          week_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conditioning_logs_program_instance_id_fkey"
+            columns: ["program_instance_id"]
+            isOneToOne: false
+            referencedRelation: "program_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conditioning_logs_scheduled_session_id_fkey"
+            columns: ["scheduled_session_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crossfit_logs: {
         Row: {
           created_at: string | null

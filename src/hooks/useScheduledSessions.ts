@@ -100,8 +100,8 @@ export function useScheduledSessions(): UseScheduledSessionsReturn {
     const completedIds = new Set<string>();
 
     try {
-      // Query all three log tables in parallel
-      const [runResult, bikeResult, crossfitResult] = await Promise.all([
+      // Query all four log tables in parallel
+      const [runResult, bikeResult, crossfitResult, conditioningResult] = await Promise.all([
         supabase
           .from('run_logs')
           .select('scheduled_session_id')
@@ -116,6 +116,12 @@ export function useScheduledSessions(): UseScheduledSessionsReturn {
           .not('scheduled_session_id', 'is', null),
         supabase
           .from('crossfit_logs')
+          .select('scheduled_session_id')
+          .eq('user_id', user.id)
+          .in('scheduled_session_id', sessionIds)
+          .not('scheduled_session_id', 'is', null),
+        supabase
+          .from('conditioning_logs')
           .select('scheduled_session_id')
           .eq('user_id', user.id)
           .in('scheduled_session_id', sessionIds)
@@ -135,6 +141,11 @@ export function useScheduledSessions(): UseScheduledSessionsReturn {
       }
       if (crossfitResult.data) {
         crossfitResult.data.forEach(log => {
+          if (log.scheduled_session_id) completedIds.add(log.scheduled_session_id);
+        });
+      }
+      if (conditioningResult.data) {
+        conditioningResult.data.forEach(log => {
           if (log.scheduled_session_id) completedIds.add(log.scheduled_session_id);
         });
       }

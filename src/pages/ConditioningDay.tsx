@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
+import { useScheduledSessions } from '@/hooks/useScheduledSessions';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ConditioningType, 
@@ -55,7 +56,7 @@ export default function ConditioningDay() {
     logConditioningMission,
     isConditioningDay 
   } = useConditioningData(trainingDays);
-
+  const { getSessionForDate } = useScheduledSessions();
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const [conditioningType, setConditioningType] = useState<ConditioningType | null>(null);
   const [swapDialogOpen, setSwapDialogOpen] = useState(false);
@@ -83,12 +84,20 @@ export default function ConditioningDay() {
     if (!conditioningType) return;
     setIsSubmitting(true);
     
+    // Get the scheduled session for today to get the scheduled_session_id
+    const today = new Date();
+    const scheduledSession = getSessionForDate(today, 'conditioning');
+    
     const result = await logConditioningMission(
       dayIndexNum,
       conditioningType,
       'completed',
-      duration ? parseInt(duration) : undefined,
-      notes || undefined
+      {
+        durationMinutes: duration ? parseInt(duration) : undefined,
+        modality: selectedModality || undefined,
+        notes: notes || undefined,
+        scheduledSessionId: scheduledSession?.id,
+      }
     );
 
     if (result.success) {
@@ -103,12 +112,18 @@ export default function ConditioningDay() {
     if (!conditioningType) return;
     setIsSubmitting(true);
     
+    // Get the scheduled session for today
+    const today = new Date();
+    const scheduledSession = getSessionForDate(today, 'conditioning');
+    
     const result = await logConditioningMission(
       dayIndexNum,
       conditioningType,
       'skipped',
-      undefined,
-      notes || undefined
+      {
+        notes: notes || undefined,
+        scheduledSessionId: scheduledSession?.id,
+      }
     );
 
     if (result.success) {
