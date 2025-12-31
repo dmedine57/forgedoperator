@@ -65,32 +65,45 @@ export function useRunningData() {
     localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(settings));
   }, [settings]);
 
+  // Helper: update state + persist synchronously (so plan change listeners read the latest)
+  const updateSettings = useCallback((updater: (prev: RunPlanSettings) => RunPlanSettings) => {
+    setSettings(prev => {
+      const next = updater(prev);
+      // Important: write immediately so other listeners (including same-tab) can read fresh state
+      localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(next));
+      return next;
+    });
+    emitPlanChange();
+  }, []);
+
   // Re-read from localStorage when plan changes occur (e.g., from Profile page)
   // Also refetch lift plan enabled state from Supabase
   useEffect(() => {
     const handleStorageChange = () => {
       setSettings(readSettings());
     };
-    
+
     const handlePlanChange = async () => {
       setSettings(readSettings());
+
       // Refetch lift_plan_enabled from profile
       if (supabase && user) {
         const { data } = await supabase
           .from('profiles')
           .select('lift_plan_enabled')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
+
         if (data) {
           setLiftPlanEnabledState(data.lift_plan_enabled ?? true);
         }
       }
     };
-    
+
     // Listen for storage events (cross-tab) and custom plan change events (same-tab)
     window.addEventListener('storage', handleStorageChange);
     const unsubscribe = onPlanChange(handlePlanChange);
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       unsubscribe();
@@ -101,32 +114,34 @@ export function useRunningData() {
    * Enable/disable run plan
    */
   const setRunPlanEnabled = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, enabled }));
-    emitPlanChange();
-  }, []);
+    updateSettings(prev => ({ ...prev, enabled }));
+  }, [updateSettings]);
 
   /**
    * Set run days (exactly 3)
    */
   const setRunDays = useCallback((runDays: number[]) => {
-    setSettings(prev => ({ ...prev, runDays }));
-    emitPlanChange();
-  }, []);
+    updateSettings(prev => ({ ...prev, runDays }));
+  }, [updateSettings]);
 
   /**
    * Mark explanation as seen
    */
   const markExplanationSeen = useCallback(() => {
-    setSettings(prev => ({ ...prev, hasSeenExplanation: true }));
+    // No need to emit a plan change here; it doesn't affect the schedule.
+    setSettings(prev => {
+      const next = { ...prev, hasSeenExplanation: true };
+      localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(next));
+      return next;
+    });
   }, []);
 
   /**
    * Set run plan key
    */
   const setRunPlanKey = useCallback((planKey: RunPlanKey) => {
-    setSettings(prev => ({ ...prev, planKey }));
-    emitPlanChange();
-  }, []);
+    updateSettings(prev => ({ ...prev, planKey }));
+  }, [updateSettings]);
 
   /**
    * Get current plan info
