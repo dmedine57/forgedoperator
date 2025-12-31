@@ -107,6 +107,7 @@ export function useTrainingData() {
   const { user } = useAuth();
   const [trainingBlock, setTrainingBlock] = useState<TrainingBlock | null>(null);
   const [workouts, setWorkouts] = useState<WorkoutWithItems[]>([]);
+  const [completedWorkoutIds, setCompletedWorkoutIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [weekOverride, setWeekOverride] = useState<number | null>(devWeekOverride);
@@ -397,6 +398,30 @@ export function useTrainingData() {
     return { error: new Error('Failed to create new block') };
   };
 
+  // Fetch completion status for workouts in the current week
+  const fetchWeekCompletions = useCallback(async (workoutIds: string[]) => {
+    if (!supabase || !user || workoutIds.length === 0) return;
+    
+    // Get start of current week (Sunday)
+    const now = new Date();
+    const dayOfWeek = now.getDay();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - dayOfWeek);
+    weekStart.setHours(0, 0, 0, 0);
+    
+    const { data: logs } = await supabase
+      .from('workout_logs')
+      .select('workout_id, completed_at')
+      .eq('user_id', user.id)
+      .in('workout_id', workoutIds)
+      .gte('completed_at', weekStart.toISOString());
+    
+    if (logs) {
+      const completedIds = new Set(logs.map(l => l.workout_id));
+      setCompletedWorkoutIds(completedIds);
+    }
+  }, [user]);
+
   const fetchTrainingData = useCallback(async () => {
     if (!supabase || !user) {
       setLoading(false);
@@ -451,6 +476,9 @@ export function useTrainingData() {
           }));
 
           setWorkouts(workoutsWithItems);
+          
+          // Fetch completion status for this week's workouts
+          await fetchWeekCompletions(workoutData.map(w => w.id));
         }
       } else {
         // No active training block - check for any completed ones or create new
@@ -492,6 +520,11 @@ export function useTrainingData() {
   const getWorkoutForDay = (dayIndex: number): WorkoutWithItems | null => {
     return workouts.find(w => w.day_index === dayIndex) || null;
   };
+
+  // Check if a workout is completed this week
+  const isWorkoutCompleted = useCallback((workoutId: string): boolean => {
+    return completedWorkoutIds.has(workoutId);
+  }, [completedWorkoutIds]);
 
   const logWorkoutCompletion = async (workoutId: string, rpe?: number, notes?: string) => {
     if (!supabase || !user) return { error: new Error('Not authenticated') };
@@ -572,6 +605,7 @@ export function useTrainingData() {
     loading,
     error,
     getWorkoutForDay,
+    isWorkoutCompleted,
     logWorkoutCompletion,
     getWorkoutLogs,
     resetTrainingData,

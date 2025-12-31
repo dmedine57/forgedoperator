@@ -13,7 +13,7 @@ import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, CheckCircle2 } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -31,7 +31,7 @@ export default function Week() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signOut, checkStripeSubscription } = useAuth();
-  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getTrainingPhaseInfo } = useTrainingData();
+  const { workouts, trainingBlock, loading, getDeloadInfo, updateTrainingDays, newBlockBanner, dismissNewBlockBanner, variantUpdateBanner, dismissVariantUpdateBanner, getTrainingPhaseInfo, isWorkoutCompleted } = useTrainingData();
   const trainingDays = trainingBlock?.training_days || [];
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled, planKey, getAssessmentInfoForWeek } = useRunningData();
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
@@ -336,12 +336,16 @@ export default function Week() {
                     <FatigueWarningBanner warning={dayWarning} compact />
                   </div>
                 )}
-                {cards.map((card, cardIdx) => (
+                {cards.map((card, cardIdx) => {
+                  // Check if this workout is completed (only for lift type which has workout id)
+                  const isCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
+                  
+                  return (
                   <Card
                     key={`${day}-${card.type}`}
                     className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
                       isToday ? 'ring-1 ring-primary/50' : ''
-                    }`}
+                    } ${isCompleted ? 'border-green-500/50 bg-green-950/20' : ''}`}
                     onClick={() => {
                       if (card.type === 'lift') navigate(`/workout/${index}`);
                       else if (card.type === 'run') navigate(`/run/${index}`);
@@ -354,7 +358,9 @@ export default function Week() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <span className={`w-10 h-10 rounded flex items-center justify-center font-mono text-sm ${
-                            isToday
+                            isCompleted
+                              ? 'bg-green-500/20 text-green-400'
+                              : isToday
                               ? 'bg-primary text-primary-foreground'
                               : card.type === 'run'
                               ? 'bg-green-600/20 text-green-400'
@@ -365,12 +371,15 @@ export default function Week() {
                               : card.type === 'conditioning'
                               ? 'bg-accent/20 text-accent-foreground'
                               : 'bg-muted text-muted-foreground'
-                          }`}>{cardIdx === 0 ? day : ''}</span>
+                          }`}>
+                            {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : (cardIdx === 0 ? day : '')}
+                          </span>
                           <div>
-                            <CardTitle className="font-mono text-sm">
+                            <CardTitle className={`font-mono text-sm ${isCompleted ? 'text-green-400' : ''}`}>
                               {card.type === 'lift' 
                                 ? card.data.title?.toUpperCase() 
                                 : card.data.title.toUpperCase()}
+                              {isCompleted && <span className="ml-2 text-xs text-green-500">COMPLETE</span>}
                             </CardTitle>
                             <CardDescription className="font-mono text-xs">
                               {card.type === 'lift'
@@ -386,7 +395,9 @@ export default function Week() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          {card.type === 'lift' ? (
+                          {isCompleted ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-500" />
+                          ) : card.type === 'lift' ? (
                             <Dumbbell className="w-5 h-5 text-primary" />
                           ) : card.type === 'run' ? (
                             <Footprints className="w-5 h-5 text-green-500" />
@@ -402,7 +413,8 @@ export default function Week() {
                       </div>
                     </CardHeader>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             );
           })}
