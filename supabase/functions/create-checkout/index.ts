@@ -67,6 +67,10 @@ serve(async (req) => {
       mode: "subscription",
       subscription_data: {
         trial_period_days: 10, // 10-day free trial
+        metadata: {
+          user_id: user.id,
+          plan_id: planId,
+        },
       },
       payment_method_collection: "always", // Collect card upfront
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,

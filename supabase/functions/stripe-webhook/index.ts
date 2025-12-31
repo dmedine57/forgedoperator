@@ -88,17 +88,26 @@ serve(async (req) => {
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
         logStep("Subscription updated", { subscriptionId: subscription.id, status: subscription.status });
-        
-        // Find user by Stripe customer ID
+
         const customerId = subscription.customer as string;
+
+        // Find user by Stripe customer ID (preferred)
         const { data: subRecord } = await supabaseAdmin
           .from("subscription_status")
           .select("user_id")
           .eq("stripe_customer_id", customerId)
           .maybeSingle();
 
-        if (subRecord?.user_id) {
-          await updateSubscriptionStatus(supabaseAdmin, subRecord.user_id, subscription, customerId);
+        // Fallback: use metadata set on the subscription (from Checkout)
+        const metadataUserId = (subscription.metadata as Record<string, string> | null)?.user_id;
+
+        const userId = subRecord?.user_id ?? metadataUserId;
+
+        if (userId) {
+          if (!subRecord?.user_id && metadataUserId) {
+            logStep("Using metadata user_id fallback", { userId: metadataUserId, customerId });
+          }
+          await updateSubscriptionStatus(supabaseAdmin, userId, subscription, customerId);
         } else {
           logStep("WARN", { message: "No user found for customer", customerId });
         }
@@ -152,8 +161,8 @@ async function updateSubscriptionStatus(
   customerId: string
 ) {
   // Get plan key from product ID
-  const productId = subscription.items.data[0]?.price?.product as string;
-  const planKey = PRODUCT_TO_PLAN[productId] || null;
+  const productId = subscription.items.data[0]?.price?.product as string | undefined;
+  const planKey = productId ? (PRODUCT_TO_PLAN[productId] || null) : null;
 
   // Map Stripe subscription status to our status
   let status: string;
@@ -167,10 +176,14 @@ async function updateSubscriptionStatus(
     status = "INACTIVE";
   }
 
-  const trialEndsAt = subscription.trial_end 
-    ? new Date(subscription.trial_end * 1000).toISOString() 
+  const trialEndsAt = typeof subscription.trial_end === "number"
+    ? new Date(subscription.trial_end * 1000).toISOString()
     : null;
-  const currentPeriodEnd = new Date(subscription.current_period_end * 1000).toISOString();
+
+  // Guard against missing/undefined timestamps (prevents "Invalid time value")
+  const currentPeriodEnd = typeof subscription.current_period_end === "number"
+    ? new Date(subscription.current_period_end * 1000).toISOString()
+    : null;
 
   // First check if user already has a subscription_status row
   const { data: existing } = await supabaseAdmin

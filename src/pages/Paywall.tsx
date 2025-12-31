@@ -11,9 +11,10 @@ import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import { toast } from 'sonner';
 
 export default function Paywall() {
-  const { user, signOut, refreshProfile, subscription } = useAuth();
+  const { user, signOut, refreshProfile, subscription, checkStripeSubscription } = useAuth();
   const [debugOpen, setDebugOpen] = useState(false);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
+  const [refreshingAccess, setRefreshingAccess] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
@@ -77,6 +78,24 @@ export default function Paywall() {
       toast.error('Failed to start checkout. Please try again.');
     } finally {
       setProcessingPlan(null);
+    }
+  };
+
+
+  const handleRefreshAccess = async () => {
+    if (!supabase || !user || refreshingAccess) return;
+
+    setRefreshingAccess(true);
+    try {
+      await checkStripeSubscription?.();
+      await refreshProfile();
+      toast.success('Subscription synced. Redirecting…');
+      navigate('/week');
+    } catch (error) {
+      console.error('Refresh access error:', error);
+      toast.error('Could not refresh subscription status yet. Please try again in a moment.');
+    } finally {
+      setRefreshingAccess(false);
     }
   };
 
@@ -184,13 +203,31 @@ export default function Paywall() {
         ))}
       </div>
 
-      <Button 
-        variant="ghost" 
-        onClick={signOut}
-        className="text-xs font-mono text-muted-foreground z-10"
-      >
-        Sign out
-      </Button>
+      <div className="flex flex-col items-center gap-3 z-10">
+        <Button
+          variant="outline"
+          onClick={handleRefreshAccess}
+          disabled={refreshingAccess || !!processingPlan}
+          className="text-xs font-mono"
+        >
+          {refreshingAccess ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              REFRESHING…
+            </>
+          ) : (
+            'Already started your trial? Refresh access'
+          )}
+        </Button>
+
+        <Button 
+          variant="ghost" 
+          onClick={signOut}
+          className="text-xs font-mono text-muted-foreground"
+        >
+          Sign out
+        </Button>
+      </div>
 
       {/* DEV-only debug button */}
       {isDevToolsEnabled && (
