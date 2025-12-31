@@ -19,6 +19,12 @@ serve(async (req) => {
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
   const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
   
+  logStep("Config check", { 
+    hasStripeKey: !!stripeKey, 
+    hasWebhookSecret: !!webhookSecret,
+    webhookSecretPrefix: webhookSecret?.substring(0, 10) + "..."
+  });
+  
   if (!stripeKey || !webhookSecret) {
     logStep("ERROR", { message: "Missing Stripe configuration" });
     return new Response(JSON.stringify({ error: "Server configuration error" }), { status: 500 });
