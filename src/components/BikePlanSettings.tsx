@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Bike, Info, Check, AlertCircle } from 'lucide-react';
+import { Bike, Info, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { BikePlanKey, BIKE_PLANS } from '@/lib/cyclingTemplates';
 import { useToast } from '@/hooks/use-toast';
 
@@ -51,10 +51,11 @@ interface BikePlanSettingsProps {
   daysPerWeek: 2 | 3;
   hasSeenExplanation: boolean;
   currentWeekNumber: number;
-  onEnabledChange: (enabled: boolean) => void;
-  onPlanKeyChange: (planKey: BikePlanKey) => void;
-  onDaysPerWeekChange: (days: 2 | 3) => void;
-  onBikeDaysChange: (days: number[]) => void;
+  isLoading?: boolean;
+  onEnabledChange: (enabled: boolean) => void | Promise<void>;
+  onPlanKeyChange: (planKey: BikePlanKey) => void | Promise<void>;
+  onDaysPerWeekChange: (days: 2 | 3) => void | Promise<void>;
+  onBikeDaysChange: (days: number[]) => void | Promise<void>;
   onExplanationSeen: () => void;
 }
 
@@ -65,6 +66,7 @@ export default function BikePlanSettings({
   daysPerWeek,
   hasSeenExplanation,
   currentWeekNumber,
+  isLoading = false,
   onEnabledChange,
   onPlanKeyChange,
   onDaysPerWeekChange,
@@ -78,6 +80,7 @@ export default function BikePlanSettings({
   const [pendingDays, setPendingDays] = useState<number[]>(bikeDays);
   const [pendingDaysPerWeek, setPendingDaysPerWeek] = useState<2 | 3>(daysPerWeek);
   const [pendingPlanKey, setPendingPlanKey] = useState<BikePlanKey>(planKey);
+  const [isSaving, setIsSaving] = useState(false);
 
   const currentPlan = BIKE_PLANS[planKey];
   const isTTPlan = planKey === 'bike_40k_tt_v1';
@@ -85,7 +88,7 @@ export default function BikePlanSettings({
     ? (daysPerWeek === 3 ? TT_SESSION_LABELS_3DAY : TT_SESSION_LABELS_2DAY)
     : (daysPerWeek === 3 ? SESSION_LABELS_3DAY : SESSION_LABELS_2DAY);
 
-  const handleToggle = (checked: boolean) => {
+  const handleToggle = async (checked: boolean) => {
     if (checked) {
       if (!hasSeenExplanation || bikeDays.length !== daysPerWeek) {
         toast({
@@ -95,23 +98,33 @@ export default function BikePlanSettings({
         setShowExplanation(true);
         return;
       }
-      onEnabledChange(true);
+      setIsSaving(true);
+      await onEnabledChange(true);
+      setIsSaving(false);
       return;
     }
 
-    onEnabledChange(false);
+    setIsSaving(true);
+    await onEnabledChange(false);
+    setIsSaving(false);
   };
 
   const handlePlanChange = (newPlanKey: BikePlanKey) => {
     if (newPlanKey !== planKey) {
       setPendingPlanKey(newPlanKey);
+      // For event plans, update pending days per week
+      const newPlan = BIKE_PLANS[newPlanKey];
+      setPendingDaysPerWeek(newPlan.defaultDays as 2 | 3);
       setShowPlanSwitchModal(true);
     }
   };
 
-  const confirmPlanSwitch = () => {
-    onPlanKeyChange(pendingPlanKey);
+  const confirmPlanSwitch = async () => {
+    setIsSaving(true);
+    await onPlanKeyChange(pendingPlanKey);
+    setIsSaving(false);
     setShowPlanSwitchModal(false);
+    toast({ title: 'Plan Updated', description: `Switched to ${BIKE_PLANS[pendingPlanKey].name}` });
     
     // If new plan requires different day setup, open day picker
     const newPlan = BIKE_PLANS[pendingPlanKey];
@@ -152,12 +165,15 @@ export default function BikePlanSettings({
     }
   };
 
-  const handleDayPickerSave = () => {
+  const handleDayPickerSave = async () => {
     if (pendingDays.length === pendingDaysPerWeek) {
-      onDaysPerWeekChange(pendingDaysPerWeek);
-      onBikeDaysChange(pendingDays);
-      onEnabledChange(true);
+      setIsSaving(true);
+      await onDaysPerWeekChange(pendingDaysPerWeek);
+      await onBikeDaysChange(pendingDays);
+      await onEnabledChange(true);
+      setIsSaving(false);
       setShowDayPicker(false);
+      toast({ title: 'Bike Plan Enabled', description: 'Your bike days have been saved.' });
     }
   };
 
@@ -187,13 +203,13 @@ export default function BikePlanSettings({
             </Button>
           </CardTitle>
           <CardDescription className="font-mono text-xs">
-            {currentPlan.description}
+            Add bike missions (replaces conditioning)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Plan Selector */}
+          {/* Plan Selector (always visible) */}
           <div className="space-y-2">
-            <Label className="font-mono text-xs">PLAN</Label>
+            <Label className="font-mono text-xs text-muted-foreground">SELECT PLAN</Label>
             <Select value={planKey} onValueChange={(v) => handlePlanChange(v as BikePlanKey)}>
               <SelectTrigger className="font-mono">
                 <SelectValue />
@@ -206,6 +222,7 @@ export default function BikePlanSettings({
                 ))}
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground font-mono">{currentPlan.description}</p>
           </div>
 
           {/* Enable Toggle */}
@@ -213,11 +230,15 @@ export default function BikePlanSettings({
             <Label htmlFor="bike-plan-toggle" className="font-mono text-sm">
               Enable Bike Plan
             </Label>
-            <Switch
-              id="bike-plan-toggle"
-              checked={enabled}
-              onCheckedChange={handleToggle}
-            />
+            {isSaving || isLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            ) : (
+              <Switch
+                id="bike-plan-toggle"
+                checked={enabled}
+                onCheckedChange={handleToggle}
+              />
+            )}
           </div>
 
           {/* Week Progress (for Century plan) */}
@@ -269,6 +290,13 @@ export default function BikePlanSettings({
                 Change bike days
               </Button>
             </div>
+          )}
+
+          {/* Setup needed message */}
+          {!enabled && bikeDays.length !== daysPerWeek && (
+            <p className="text-xs text-amber-500 font-mono">
+              Select {daysPerWeek} bike days to enable
+            </p>
           )}
         </CardContent>
       </Card>
@@ -350,7 +378,8 @@ export default function BikePlanSettings({
             >
               CANCEL
             </Button>
-            <Button onClick={confirmPlanSwitch} className="font-mono">
+            <Button onClick={confirmPlanSwitch} disabled={isSaving} className="font-mono">
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               SWITCH PLAN
             </Button>
           </DialogFooter>
@@ -441,9 +470,10 @@ export default function BikePlanSettings({
             </Button>
             <Button
               onClick={handleDayPickerSave}
-              disabled={pendingDays.length !== pendingDaysPerWeek}
+              disabled={pendingDays.length !== pendingDaysPerWeek || isSaving}
               className="font-mono"
             >
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
               SAVE BIKE DAYS
             </Button>
           </DialogFooter>

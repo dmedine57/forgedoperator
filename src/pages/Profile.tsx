@@ -408,6 +408,7 @@ export default function Profile() {
           onExplanationSeen={markBikeExplanationSeen}
         />
 
+
         {/* CrossFit Plan Settings */}
         <CrossFitPlanSettings
           enabled={crossfitPlanEnabled}

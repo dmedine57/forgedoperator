@@ -1,3 +1,9 @@
+/**
+ * useRunningData Hook
+ * Provides run session logging, progress tracking, and prescription helpers.
+ * Settings (enabled, template_key, days) now come from useTrackSettings (Supabase).
+ */
+
 import { useState, useCallback, useEffect } from 'react';
 import {
   RunSessionType,
@@ -15,43 +21,42 @@ import {
 import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 import { useAuth } from './useAuth';
 import { supabase } from '@/lib/supabase';
+import { useTrackSettings } from './useTrackSettings';
 
-const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
 const STORAGE_KEY_RUN_LOGS = 'run_logs';
 const STORAGE_KEY_RUN_PROGRESS = 'run_progress';
+const STORAGE_KEY_RUN_EXPLANATION_SEEN = 'run_explanation_seen';
 
 export interface RunPlanSettings {
   enabled: boolean;
-  runDays: number[]; // exactly 3 days (Sun=0..Sat=6)
+  runDays: number[];
   hasSeenExplanation: boolean;
   planKey: RunPlanKey;
 }
 
-const DEFAULT_SETTINGS: RunPlanSettings = {
-  enabled: false,
-  runDays: [],
-  hasSeenExplanation: false,
-  planKey: 'run_base_3',
-};
-
 export function useRunningData() {
   const { user, profile } = useAuth();
+  const {
+    runEnabled,
+    runTemplateKey,
+    runDays,
+    setRunEnabled: setTrackRunEnabled,
+    setRunTemplateKey: setTrackRunTemplateKey,
+    setRunDays: setTrackRunDays,
+    isLoading: trackLoading,
+  } = useTrackSettings();
   
   // Lift plan enabled from Supabase profile
   const [liftPlanEnabled, setLiftPlanEnabledState] = useState<boolean>(true);
   
-  // Helper to read from localStorage
-  const readSettings = (): RunPlanSettings => {
+  // Explanation seen stored in localStorage (UI-only state)
+  const [hasSeenExplanation, setHasSeenExplanation] = useState<boolean>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY_RUN_PLAN);
-      return stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
+      return localStorage.getItem(STORAGE_KEY_RUN_EXPLANATION_SEEN) === 'true';
     } catch {
-      return DEFAULT_SETTINGS;
+      return false;
     }
-  };
-
-  // Load settings from localStorage
-  const [settings, setSettings] = useState<RunPlanSettings>(readSettings);
+  });
 
   // Sync lift plan enabled from profile
   useEffect(() => {
@@ -60,33 +65,9 @@ export function useRunningData() {
     }
   }, [profile]);
 
-  // Persist settings to localStorage
+  // Re-fetch lift_plan_enabled on plan change events
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(settings));
-  }, [settings]);
-
-  // Helper: update state + persist synchronously (so plan change listeners read the latest)
-  const updateSettings = useCallback((updater: (prev: RunPlanSettings) => RunPlanSettings) => {
-    setSettings(prev => {
-      const next = updater(prev);
-      // Important: write immediately so other listeners (including same-tab) can read fresh state
-      localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(next));
-      return next;
-    });
-    emitPlanChange();
-  }, []);
-
-  // Re-read from localStorage when plan changes occur (e.g., from Profile page)
-  // Also refetch lift plan enabled state from Supabase
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setSettings(readSettings());
-    };
-
     const handlePlanChange = async () => {
-      setSettings(readSettings());
-
-      // Refetch lift_plan_enabled from profile
       if (supabase && user) {
         const { data } = await supabase
           .from('profiles')
@@ -100,55 +81,47 @@ export function useRunningData() {
       }
     };
 
-    // Listen for storage events (cross-tab) and custom plan change events (same-tab)
-    window.addEventListener('storage', handleStorageChange);
     const unsubscribe = onPlanChange(handlePlanChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      unsubscribe();
-    };
+    return unsubscribe;
   }, [user]);
 
   /**
    * Enable/disable run plan
    */
-  const setRunPlanEnabled = useCallback((enabled: boolean) => {
-    updateSettings(prev => ({ ...prev, enabled }));
-  }, [updateSettings]);
+  const setRunPlanEnabled = useCallback(async (enabled: boolean) => {
+    await setTrackRunEnabled(enabled);
+  }, [setTrackRunEnabled]);
 
   /**
    * Set run days (exactly 3)
    */
-  const setRunDays = useCallback((runDays: number[]) => {
-    updateSettings(prev => ({ ...prev, runDays }));
-  }, [updateSettings]);
+  const setRunDaysHandler = useCallback(async (days: number[]) => {
+    await setTrackRunDays(days);
+  }, [setTrackRunDays]);
 
   /**
    * Mark explanation as seen
    */
   const markExplanationSeen = useCallback(() => {
-    // No need to emit a plan change here; it doesn't affect the schedule.
-    setSettings(prev => {
-      const next = { ...prev, hasSeenExplanation: true };
-      localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(next));
-      return next;
-    });
+    setHasSeenExplanation(true);
+    localStorage.setItem(STORAGE_KEY_RUN_EXPLANATION_SEEN, 'true');
   }, []);
 
   /**
    * Set run plan key
    */
-  const setRunPlanKey = useCallback((planKey: RunPlanKey) => {
-    updateSettings(prev => ({ ...prev, planKey }));
-  }, [updateSettings]);
+  const setRunPlanKey = useCallback(async (planKey: RunPlanKey) => {
+    await setTrackRunTemplateKey(planKey);
+  }, [setTrackRunTemplateKey]);
 
   /**
    * Get current plan info
    */
+  const planKey = (runTemplateKey || 'run_base_3') as RunPlanKey;
+  
   const getCurrentPlan = useCallback(() => {
-    return RUN_PLANS[settings.planKey] || RUN_PLANS['run_base_3'];
-  }, [settings.planKey]);
+    return RUN_PLANS[planKey] || RUN_PLANS['run_base_3'];
+  }, [planKey]);
 
   /**
    * Get prescription for a session type based on current plan and week
@@ -157,15 +130,15 @@ export function useRunningData() {
     sessionType: RunSessionType,
     weekNumber: number
   ) => {
-    return getPlanPrescription(settings.planKey, sessionType, weekNumber);
-  }, [settings.planKey]);
+    return getPlanPrescription(planKey, sessionType, weekNumber);
+  }, [planKey]);
 
   /**
    * Get assessment info for current week
    */
   const getAssessmentInfoForWeek = useCallback((weekNumber: number) => {
-    return getAssessmentInfo(settings.planKey, weekNumber);
-  }, [settings.planKey]);
+    return getAssessmentInfo(planKey, weekNumber);
+  }, [planKey]);
 
   /**
    * Set lift plan enabled (saves to Supabase)
@@ -182,17 +155,18 @@ export function useRunningData() {
     
     emitPlanChange();
   }, [user]);
+
   const isRunDay = useCallback((dayIndex: number): boolean => {
-    return settings.enabled && settings.runDays.includes(dayIndex);
-  }, [settings.enabled, settings.runDays]);
+    return runEnabled && runDays.includes(dayIndex);
+  }, [runEnabled, runDays]);
 
   /**
    * Get the run session type for a specific day
    */
   const getRunSessionForDayIndex = useCallback((dayIndex: number): RunSessionType | null => {
-    if (!settings.enabled) return null;
-    return getRunSessionForDay(settings.runDays, dayIndex);
-  }, [settings.enabled, settings.runDays]);
+    if (!runEnabled) return null;
+    return getRunSessionForDay(runDays, dayIndex);
+  }, [runEnabled, runDays]);
 
   /**
    * Get run progress for a session type
@@ -236,7 +210,7 @@ export function useRunningData() {
     distanceMi?: number,
     rpe?: number,
     notes?: string,
-    timeSeconds?: number // For timed assessments
+    timeSeconds?: number
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const today = new Date().toISOString().split('T')[0];
@@ -266,7 +240,6 @@ export function useRunningData() {
       const currentProgress = getRunProgress(sessionType);
       const nextValues = calculateNextProgression(sessionType, currentProgress);
       
-      // Check if we should reset completions counter (progression happened)
       const progressionHappened = 
         nextValues.suggested_duration_min > currentProgress.suggested_duration_min ||
         (nextValues.suggested_reps && nextValues.suggested_reps > (currentProgress.suggested_reps || 0));
@@ -331,16 +304,17 @@ export function useRunningData() {
   }, []);
 
   return {
-    // Settings
-    runPlanEnabled: settings.enabled,
-    runDays: settings.runDays,
-    hasSeenExplanation: settings.hasSeenExplanation,
-    planKey: settings.planKey,
+    // Settings (from Supabase via useTrackSettings)
+    runPlanEnabled: runEnabled,
+    runDays,
+    hasSeenExplanation,
+    planKey,
     liftPlanEnabled,
+    isLoading: trackLoading,
     
     // Actions
     setRunPlanEnabled,
-    setRunDays,
+    setRunDays: setRunDaysHandler,
     markExplanationSeen,
     setRunPlanKey,
     setLiftPlanEnabled,

@@ -402,6 +402,42 @@ export type Database = {
         }
         Relationships: []
       }
+      track_settings: {
+        Row: {
+          days_per_week: number | null
+          enabled: boolean
+          id: string
+          modality: string
+          start_date: string | null
+          template_key: string | null
+          training_days: number[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          days_per_week?: number | null
+          enabled?: boolean
+          id?: string
+          modality: string
+          start_date?: string | null
+          template_key?: string | null
+          training_days?: number[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          days_per_week?: number | null
+          enabled?: boolean
+          id?: string
+          modality?: string
+          start_date?: string | null
+          template_key?: string | null
+          training_days?: number[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       training_blocks: {
         Row: {
           block_sequence: number | null
