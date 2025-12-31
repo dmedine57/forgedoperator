@@ -21,6 +21,7 @@ import {
   TrendingUp,
   MapPin
 } from 'lucide-react';
+import KilroyFooter from '@/components/KilroyFooter';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -357,6 +358,9 @@ export default function RunDay() {
           </Card>
         )}
       </main>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }

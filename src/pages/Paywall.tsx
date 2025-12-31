@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Shield, Crosshair, Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
+import KilroyFooter from '@/components/KilroyFooter';
 import { toast } from 'sonner';
 
 export default function Paywall() {
@@ -239,6 +240,9 @@ export default function Paywall() {
           [DEV] Open Debug Panel
         </button>
       )}
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }

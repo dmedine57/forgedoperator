@@ -22,6 +22,7 @@ import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import TrialReminderBanner from '@/components/TrialReminderBanner';
 import PhaseIndicator from '@/components/PhaseIndicator';
 import VariantUpdateBanner from '@/components/VariantUpdateBanner';
+import KilroyFooter from '@/components/KilroyFooter';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -400,6 +401,9 @@ export default function Week() {
           })}
         </div>
       </main>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
 
       {/* Bottom Nav */}
       <nav className="border-t border-border/50 bg-card/50 backdrop-blur-sm sticky bottom-0">

@@ -17,6 +17,7 @@ import {
   Trophy,
   MapPin
 } from 'lucide-react';
+import KilroyFooter from '@/components/KilroyFooter';
 
 // Assessment type configs
 const ASSESSMENT_CONFIGS: Record<string, { 
@@ -414,6 +415,9 @@ export default function AssessmentDay() {
           </Card>
         )}
       </main>
+
+      {/* Kilroy Footer */}
+      <KilroyFooter />
     </div>
   );
 }
