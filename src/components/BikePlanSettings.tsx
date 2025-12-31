@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Bike, Info, Check, AlertCircle } from 'lucide-react';
 import { BikePlanKey, BIKE_PLANS } from '@/lib/cyclingTemplates';
+import { useToast } from '@/hooks/use-toast';
 
 const PLAN_OPTIONS: { key: BikePlanKey; label: string }[] = [
   { key: 'bike_base_2', label: 'Cycling Base (ongoing)' },
@@ -70,6 +71,7 @@ export default function BikePlanSettings({
   onBikeDaysChange,
   onExplanationSeen,
 }: BikePlanSettingsProps) {
+  const { toast } = useToast();
   const [showExplanation, setShowExplanation] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
   const [showPlanSwitchModal, setShowPlanSwitchModal] = useState(false);
@@ -86,13 +88,18 @@ export default function BikePlanSettings({
   const handleToggle = (checked: boolean) => {
     if (checked) {
       if (!hasSeenExplanation || bikeDays.length !== daysPerWeek) {
+        toast({
+          title: 'Bike plan setup',
+          description: `Select ${daysPerWeek} bike days to enable your bike missions.`,
+        });
         setShowExplanation(true);
-      } else {
-        onEnabledChange(true);
+        return;
       }
-    } else {
-      onEnabledChange(false);
+      onEnabledChange(true);
+      return;
     }
+
+    onEnabledChange(false);
   };
 
   const handlePlanChange = (newPlanKey: BikePlanKey) => {

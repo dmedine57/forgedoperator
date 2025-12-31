@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Footprints, Info, Check, AlertTriangle } from 'lucide-react';
 import { RunPlanKey, RUN_PLANS } from '@/lib/runTemplates';
+import { useToast } from '@/hooks/use-toast';
 
 const DAYS = [
   { index: 0, short: 'S', name: 'Sun' },
@@ -52,6 +53,7 @@ export default function RunPlanSettings({
   onExplanationSeen,
   onPlanKeyChange,
 }: RunPlanSettingsProps) {
+  const { toast } = useToast();
   const [showExplanation, setShowExplanation] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
   const [showPlanChangeModal, setShowPlanChangeModal] = useState(false);
@@ -60,17 +62,21 @@ export default function RunPlanSettings({
 
   const handleToggle = (checked: boolean) => {
     if (checked) {
-      // Turning ON
+      // Turning ON (requires setup)
       if (!hasSeenExplanation || runDays.length !== 3) {
-        // Show explanation modal
+        toast({
+          title: 'Run plan setup',
+          description: 'Select 3 run days to enable your run missions.',
+        });
         setShowExplanation(true);
-      } else {
-        onEnabledChange(true);
+        return;
       }
-    } else {
-      // Turning OFF
-      onEnabledChange(false);
+      onEnabledChange(true);
+      return;
     }
+
+    // Turning OFF
+    onEnabledChange(false);
   };
 
   const handleExplanationContinue = () => {
@@ -152,28 +158,26 @@ export default function RunPlanSettings({
             />
           </div>
 
+          {/* Plan Selector (always visible) */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs text-muted-foreground">RUN PLAN</Label>
+            <Select value={planKey} onValueChange={(v) => handlePlanChange(v as RunPlanKey)}>
+              <SelectTrigger className="font-mono">
+                <SelectValue placeholder="Select plan" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(RUN_PLANS).map((plan) => (
+                  <SelectItem key={plan.key} value={plan.key} className="font-mono">
+                    <span>{plan.name}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground font-mono">{currentPlan.description}</p>
+          </div>
+
           {enabled && (
             <>
-              {/* Plan Selector */}
-              <div className="space-y-2">
-                <Label className="font-mono text-xs text-muted-foreground">RUN PLAN</Label>
-                <Select value={planKey} onValueChange={(v) => handlePlanChange(v as RunPlanKey)}>
-                  <SelectTrigger className="font-mono">
-                    <SelectValue placeholder="Select plan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.values(RUN_PLANS).map((plan) => (
-                      <SelectItem key={plan.key} value={plan.key} className="font-mono">
-                        <span>{plan.name}</span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground font-mono">
-                  {currentPlan.description}
-                </p>
-              </div>
-
               {/* Run Days Display */}
               {runDays.length === 3 && (
                 <div className="bg-primary/5 rounded p-3 border border-primary/20">
