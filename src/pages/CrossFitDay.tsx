@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { CrossFitSession, CrossFitExercise, ScaleOption, CROSSFIT_PLANS, getSessionTimerConfig } from '@/lib/crossfitTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -46,12 +47,18 @@ export default function CrossFitDay() {
   } = useCrossFitData();
   const { getMostSevereWarning } = useFatigueWarnings();
   const { getSessionForDate } = useScheduledSessions();
+  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
   
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
   const session = getCrossFitSessionForDay(dayIndexNum);
   const sessionDayNumber = getSessionDayNumber(dayIndexNum);
   const currentPlan = CROSSFIT_PLANS[planKey];
+  
+  // Get scheduled session and check completion
+  const today = new Date();
+  const scheduledSession = getSessionForDate(today, 'crossfit');
+  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
   const isVariantB = planKey === 'crossfit_forge_fire_v1';
   const isVariantC = planKey === 'crossfit_operator_engine_v1';
   const isVariantD = planKey === 'crossfit_peak_test_v1';
@@ -159,6 +166,74 @@ export default function CrossFitDay() {
               <Button variant="outline" className="mt-6" onClick={() => navigate('/week')}>
                 Back to Week
               </Button>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  // Show completed state if already done
+  if (existingCompletion || showSummary) {
+    const summaryData = existingCompletion?.summary || {};
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+          <div className="container mx-auto px-4 py-3 flex items-center gap-3">
+            <CheckCircle2 className="w-6 h-6 text-green-500" />
+            <h1 className="text-lg font-mono font-bold">MISSION DEBRIEF</h1>
+          </div>
+        </header>
+        <main className="flex-1 container mx-auto px-4 py-6">
+          <Card className="bg-card/50 border-border/50 max-w-md mx-auto">
+            <CardHeader className="pb-2">
+              <CardTitle className="font-mono text-center text-green-500">
+                <CheckCircle2 className="w-12 h-12 mx-auto mb-2" />
+                CROSSFIT MISSION COMPLETE
+              </CardTitle>
+              <CardDescription className="text-center font-mono">
+                {session.title.toUpperCase()}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-muted/30 rounded-lg p-3">
+                <p className="text-xs font-mono text-muted-foreground mb-2 flex items-center gap-1">
+                  <Activity className="w-3 h-3" />
+                  EXECUTION SUMMARY
+                </p>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <p className="text-lg font-mono font-bold text-primary">
+                      {summaryData.strength_weight_lb || strengthWeight || '-'}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">TOP SET (lb)</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-mono font-bold">{summaryData.metcon_score || metconScore || '-'}</p>
+                    <p className="text-[10px] text-muted-foreground">METCON</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-mono font-bold">{summaryData.rpe || sessionRpe || '-'}</p>
+                    <p className="text-[10px] text-muted-foreground">RPE</p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                <Badge variant={(summaryData.scale_option || scaleOption) === 'rx' ? 'default' : 'secondary'} className="font-mono">
+                  {(summaryData.scale_option || scaleOption || 'rx').toUpperCase()}
+                </Badge>
+              </div>
+              {(summaryData.notes || notes) && (
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <p className="text-xs font-mono text-muted-foreground mb-1">AFTER ACTION NOTES</p>
+                  <p className="text-sm">{summaryData.notes || notes}</p>
+                </div>
+              )}
+              <div className="space-y-2 pt-2">
+                <Button className="w-full font-mono" onClick={() => navigate('/week')}>
+                  RETURN TO WEEK
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </main>

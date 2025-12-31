@@ -588,6 +588,44 @@ export type Database = {
         }
         Relationships: []
       }
+      session_completions: {
+        Row: {
+          completed_at: string
+          id: string
+          modality: string
+          scheduled_session_id: string
+          session_date: string
+          summary: Json | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          modality: string
+          scheduled_session_id: string
+          session_date: string
+          summary?: Json | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          modality?: string
+          scheduled_session_id?: string
+          session_date?: string
+          summary?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_completions_scheduled_session_id_fkey"
+            columns: ["scheduled_session_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_status: {
         Row: {
           current_period_end: string | null

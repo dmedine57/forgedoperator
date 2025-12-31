@@ -92,6 +92,7 @@ export function useConditioningData(trainingDays: number[], crossfitDays: number
 
   /**
    * Log a conditioning mission to Supabase
+   * Also upserts to session_completions for unified tracking
    */
   const logConditioningMission = useCallback(async (
     dayIndex: number,
@@ -129,6 +130,29 @@ export function useConditioningData(trainingDays: number[], crossfitDays: number
       if (error) {
         console.error('Error logging conditioning:', error);
         return { success: false, error: error.message };
+      }
+
+      // Upsert to session_completions if we have a scheduled_session_id
+      if (options?.scheduledSessionId) {
+        await supabase
+          .from('session_completions')
+          .upsert({
+            user_id: user.id,
+            scheduled_session_id: options.scheduledSessionId,
+            session_date: sessionDate,
+            modality: 'conditioning',
+            summary: {
+              conditioning_type: conditioningType,
+              status,
+              duration_min: options?.durationMinutes,
+              modality: options?.modality,
+              rpe: options?.rpe,
+              notes: options?.notes,
+            },
+            completed_at: new Date().toISOString(),
+          }, {
+            onConflict: 'user_id,scheduled_session_id',
+          });
       }
 
       return { success: true };

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useConditioningData } from '@/hooks/useConditioningData';
 import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ConditioningType, 
@@ -57,7 +58,13 @@ export default function ConditioningDay() {
     isConditioningDay 
   } = useConditioningData(trainingDays);
   const { getSessionForDate } = useScheduledSessions();
+  const { getCompletionForSession } = useSessionCompletions();
   const dayIndexNum = parseInt(dayIndex || '0', 10);
+  
+  // Get scheduled session and check completion
+  const today = new Date();
+  const scheduledSession = getSessionForDate(today, 'conditioning');
+  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
   const [conditioningType, setConditioningType] = useState<ConditioningType | null>(null);
   const [swapDialogOpen, setSwapDialogOpen] = useState(false);
   const [duration, setDuration] = useState('');
@@ -179,8 +186,9 @@ export default function ConditioningDay() {
 
   const template = CONDITIONING_TEMPLATES[conditioningType];
 
-  // Debrief screen
-  if (showDebrief) {
+  // Debrief screen (show if completed or has existing completion)
+  if (showDebrief || existingCompletion) {
+    const summaryData = existingCompletion?.summary || {};
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
@@ -209,23 +217,23 @@ export default function ConditioningDay() {
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div>
                     <p className="text-xl font-mono font-bold text-primary">
-                      {duration || '-'}
+                      {summaryData.duration_min || duration || '-'}
                     </p>
                     <p className="text-[10px] text-muted-foreground">DURATION (min)</p>
                   </div>
                   <div>
                     <p className="text-xl font-mono font-bold">
-                      {selectedModality || template.exercises ? 'Circuit' : '-'}
+                      {summaryData.modality || selectedModality || (template.exercises ? 'Circuit' : '-')}
                     </p>
                     <p className="text-[10px] text-muted-foreground">MODALITY</p>
                   </div>
                 </div>
               </div>
 
-              {notes && (
+              {(summaryData.notes || notes) && (
                 <div className="bg-muted/20 rounded-lg p-3">
                   <p className="text-xs font-mono text-muted-foreground mb-1">AFTER ACTION NOTES</p>
-                  <p className="text-sm font-mono">{notes}</p>
+                  <p className="text-sm font-mono">{summaryData.notes || notes}</p>
                 </div>
               )}
 

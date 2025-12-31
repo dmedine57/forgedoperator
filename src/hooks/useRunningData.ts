@@ -202,6 +202,7 @@ export function useRunningData() {
 
   /**
    * Log a run session to Supabase (including assessments)
+   * Also upserts to session_completions for unified tracking
    */
   const logRunSession = useCallback(async (
     sessionType: RunSessionType,
@@ -240,6 +241,28 @@ export function useRunningData() {
       if (error) {
         console.error('Error logging run session:', error);
         return { success: false, error: error.message };
+      }
+
+      // Upsert to session_completions if we have a scheduled_session_id
+      if (scheduledSessionId) {
+        await supabase
+          .from('session_completions')
+          .upsert({
+            user_id: user.id,
+            scheduled_session_id: scheduledSessionId,
+            session_date: today,
+            modality: 'run',
+            summary: {
+              duration_min: durationMin,
+              distance_mi: distanceMi,
+              rpe,
+              notes,
+              session_type: sessionType,
+            },
+            completed_at: new Date().toISOString(),
+          }, {
+            onConflict: 'user_id,scheduled_session_id',
+          });
       }
 
       // Update progress (still use localStorage for now)
