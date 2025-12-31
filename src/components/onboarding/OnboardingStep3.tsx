@@ -4,15 +4,10 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar, Clock, Dumbbell, AlertTriangle, Ruler, Footprints, Bike } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Calendar, Clock, Dumbbell, AlertTriangle, Ruler, Footprints, Bike, Zap, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const DAYS_PER_WEEK = [
-  { id: 3, label: '3 Days' },
-  { id: 4, label: '4 Days' },
-  { id: 5, label: '5 Days' },
-  { id: 6, label: '6 Days' },
-];
+import { useMemo } from 'react';
 
 const WEEKDAYS = [
   { index: 0, short: 'SUN', full: 'Sunday' },
@@ -47,7 +42,6 @@ const LIMITATION_OPTIONS = [
 ];
 
 interface OnboardingStep3Props {
-  daysPerWeek: number;
   trainingDays: number[];
   sessionLength: string;
   equipment: string[];
@@ -56,9 +50,10 @@ interface OnboardingStep3Props {
   heightIn: string;
   weightLb: string;
   currentActivities: string[];
+  liftingTemplatePref: string;
   runDays: number[];
   bikeDays: number[];
-  onDaysPerWeekChange: (days: number) => void;
+  crossfitDays: number[];
   onTrainingDaysChange: (days: number[]) => void;
   onSessionLengthChange: (length: string) => void;
   onEquipmentChange: (equipment: string[]) => void;
@@ -68,10 +63,10 @@ interface OnboardingStep3Props {
   onWeightChange: (weight: string) => void;
   onRunDaysChange: (days: number[]) => void;
   onBikeDaysChange: (days: number[]) => void;
+  onCrossfitDaysChange: (days: number[]) => void;
 }
 
 export default function OnboardingStep3({
-  daysPerWeek,
   trainingDays,
   sessionLength,
   equipment,
@@ -80,9 +75,10 @@ export default function OnboardingStep3({
   heightIn,
   weightLb,
   currentActivities,
+  liftingTemplatePref,
   runDays,
   bikeDays,
-  onDaysPerWeekChange,
+  crossfitDays,
   onTrainingDaysChange,
   onSessionLengthChange,
   onEquipmentChange,
@@ -92,15 +88,64 @@ export default function OnboardingStep3({
   onWeightChange,
   onRunDaysChange,
   onBikeDaysChange,
+  onCrossfitDaysChange,
 }: OnboardingStep3Props) {
-  const showRunDays = currentActivities.includes('running');
-  const showBikeDays = currentActivities.includes('cycling');
+  const hasLifting = currentActivities.includes('lifting');
+  const hasCrossfit = currentActivities.includes('crossfit');
+  const hasRunning = currentActivities.includes('running');
+  const hasCycling = currentActivities.includes('cycling');
+
+  // Determine required lifting days based on template
+  const liftingDaysRequired = useMemo(() => {
+    if (!hasLifting) return 0;
+    switch (liftingTemplatePref) {
+      case 'fb_3': return 3;
+      case 'ul_4': return 4;
+      case 'mg_5': return 5;
+      case 'recommend':
+      default:
+        return 4; // Default to 4-day if recommend
+    }
+  }, [hasLifting, liftingTemplatePref]);
+
+  const getLiftingTemplateName = () => {
+    switch (liftingTemplatePref) {
+      case 'fb_3': return '3-Day Full Body';
+      case 'ul_4': return '4-Day Upper/Lower Split';
+      case 'mg_5': return '5-Day Muscle Group Split';
+      case 'recommend':
+      default:
+        return '4-Day Upper/Lower Split';
+    }
+  };
+
+  // Primary activity days are either lifting or crossfit days
+  const primaryDays = hasLifting ? trainingDays : hasCrossfit ? crossfitDays : [];
+  
+  // Calculate conditioning days (days not used by primary activity)
+  const conditioningDays = useMemo(() => {
+    if (!hasLifting && !hasCrossfit) return [];
+    const allDays = [0, 1, 2, 3, 4, 5, 6];
+    return allDays.filter(d => !primaryDays.includes(d));
+  }, [primaryDays, hasLifting, hasCrossfit]);
 
   const toggleTrainingDay = (index: number) => {
     if (trainingDays.includes(index)) {
-      onTrainingDaysChange(trainingDays.filter((d) => d !== index));
-    } else if (trainingDays.length < daysPerWeek) {
+      if (trainingDays.length > 1) {
+        onTrainingDaysChange(trainingDays.filter((d) => d !== index).sort((a, b) => a - b));
+      }
+    } else if (trainingDays.length < liftingDaysRequired) {
       onTrainingDaysChange([...trainingDays, index].sort((a, b) => a - b));
+    }
+  };
+
+  const toggleCrossfitDay = (index: number) => {
+    if (crossfitDays.includes(index)) {
+      if (crossfitDays.length > 1) {
+        onCrossfitDaysChange(crossfitDays.filter((d) => d !== index).sort((a, b) => a - b));
+      }
+    } else if (crossfitDays.length < 4) {
+      onCrossfitDaysChange([...crossfitDays, index].sort((a, b) => a - b));
     }
   };
 
@@ -146,105 +191,120 @@ export default function OnboardingStep3({
     }
   };
 
-  const handleDaysPerWeekChange = (days: number) => {
-    onDaysPerWeekChange(days);
-    // Reset training days if current selection exceeds new limit
-    if (trainingDays.length > days) {
-      onTrainingDaysChange(trainingDays.slice(0, days));
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Days Per Week */}
-      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-primary" />
-            <CardTitle className="font-mono text-sm">HOW MANY DAYS PER WEEK CAN YOU TRAIN?</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={String(daysPerWeek)}
-            onValueChange={(v) => handleDaysPerWeekChange(Number(v))}
-            className="grid grid-cols-2 gap-3"
-          >
-            {DAYS_PER_WEEK.map((option) => (
-              <div
-                key={option.id}
-                className={`flex items-center justify-center p-3 rounded border transition-all cursor-pointer ${
-                  daysPerWeek === option.id
-                    ? 'bg-primary/10 border-primary/50'
-                    : 'border-border/50 hover:border-primary/30 hover:bg-card'
-                }`}
-                onClick={() => handleDaysPerWeekChange(option.id)}
-              >
-                <RadioGroupItem value={String(option.id)} id={`days-${option.id}`} className="sr-only" />
-                <Label htmlFor={`days-${option.id}`} className="font-mono text-sm cursor-pointer">
-                  {option.label}
-                </Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
-
-      {/* Training Day Picker */}
-      <Card className="bg-card/80 backdrop-blur-sm border-border/50">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-primary" />
-            <CardTitle className="font-mono text-sm">SELECT YOUR TRAINING DAYS</CardTitle>
-          </div>
-          <CardDescription className="font-mono text-xs">
-            Select exactly {daysPerWeek} days. ({trainingDays.length}/{daysPerWeek} selected)
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-7 gap-2">
-            {WEEKDAYS.map((day) => {
-              const isSelected = trainingDays.includes(day.index);
-              const isDisabled = !isSelected && trainingDays.length >= daysPerWeek;
-              const orderIndex = trainingDays.indexOf(day.index) + 1;
-
-              return (
-                <button
-                  key={day.index}
-                  type="button"
-                  disabled={isDisabled}
-                  onClick={() => toggleTrainingDay(day.index)}
-                  className={cn(
-                    'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
-                    isSelected
-                      ? 'bg-primary/20 border-primary text-primary'
-                      : isDisabled
-                      ? 'opacity-40 cursor-not-allowed border-border/30'
-                      : 'border-border/50 hover:border-primary/30 hover:bg-card cursor-pointer'
-                  )}
-                >
-                  <span className="font-mono text-xs">{day.short}</span>
-                  {isSelected && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-mono rounded-full flex items-center justify-center">
-                      {orderIndex}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs font-mono text-muted-foreground pt-3">
-            Sunday is considered the first day of the training week.
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Run Days - shown if running is a current activity */}
-      {showRunDays && (
+      {/* Lifting Day Picker */}
+      {hasLifting && (
         <Card className="bg-card/80 backdrop-blur-sm border-border/50">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <Footprints className="w-4 h-4 text-primary" />
+              <Dumbbell className="w-4 h-4 text-primary" />
+              <CardTitle className="font-mono text-sm">SELECT YOUR LIFTING DAYS</CardTitle>
+            </div>
+            <CardDescription className="font-mono text-xs">
+              {getLiftingTemplateName()} — select exactly {liftingDaysRequired} days. ({trainingDays.length}/{liftingDaysRequired} selected)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-2">
+              {WEEKDAYS.map((day) => {
+                const isSelected = trainingDays.includes(day.index);
+                const isDisabled = !isSelected && trainingDays.length >= liftingDaysRequired;
+                const orderIndex = trainingDays.indexOf(day.index) + 1;
+
+                return (
+                  <button
+                    key={day.index}
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={() => toggleTrainingDay(day.index)}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
+                      isSelected
+                        ? 'bg-primary/20 border-primary text-primary'
+                        : isDisabled
+                        ? 'opacity-40 cursor-not-allowed border-border/30'
+                        : 'border-border/50 hover:border-primary/30 hover:bg-card cursor-pointer'
+                    )}
+                  >
+                    <span className="font-mono text-xs">{day.short}</span>
+                    {isSelected && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-mono rounded-full flex items-center justify-center">
+                        {orderIndex}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* CrossFit Day Picker */}
+      {hasCrossfit && (
+        <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-amber-500" />
+              <CardTitle className="font-mono text-sm">SELECT YOUR CROSSFIT DAYS</CardTitle>
+            </div>
+            <CardDescription className="font-mono text-xs">
+              CrossFit is a 4-day program — select exactly 4 days. ({crossfitDays.length}/4 selected)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-2">
+              {WEEKDAYS.map((day) => {
+                const isSelected = crossfitDays.includes(day.index);
+                const isDisabled = !isSelected && crossfitDays.length >= 4;
+                const orderIndex = crossfitDays.indexOf(day.index) + 1;
+
+                return (
+                  <button
+                    key={day.index}
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={() => toggleCrossfitDay(day.index)}
+                    className={cn(
+                      'relative flex flex-col items-center justify-center p-2 rounded border transition-all',
+                      isSelected
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-400'
+                        : isDisabled
+                        ? 'opacity-40 cursor-not-allowed border-border/30'
+                        : 'border-border/50 hover:border-amber-500/30 hover:bg-card cursor-pointer'
+                    )}
+                  >
+                    <span className="font-mono text-xs">{day.short}</span>
+                    {isSelected && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-white text-[10px] font-mono rounded-full flex items-center justify-center">
+                        {orderIndex}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Conditioning Days Info */}
+      {(hasLifting || hasCrossfit) && !hasRunning && !hasCycling && conditioningDays.length > 0 && (
+        <Alert className="border-muted-foreground/30 bg-muted/30">
+          <Info className="h-4 w-4" />
+          <AlertDescription className="font-mono text-xs">
+            Your other days ({conditioningDays.map(d => WEEKDAYS[d].short).join(', ')}) will have optional conditioning missions (Aerobic Base, Intervals, or Chassis).
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Run Days - shown if running is selected */}
+      {hasRunning && (
+        <Card className="bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Footprints className="w-4 h-4 text-blue-500" />
               <CardTitle className="font-mono text-sm">SELECT YOUR RUN DAYS</CardTitle>
             </div>
             <CardDescription className="font-mono text-xs">
@@ -257,6 +317,7 @@ export default function OnboardingStep3({
                 const isSelected = runDays.includes(day.index);
                 const isDisabled = !isSelected && runDays.length >= 3;
                 const orderIndex = runDays.indexOf(day.index) + 1;
+                const isOverlap = primaryDays.includes(day.index);
 
                 return (
                   <button
@@ -279,23 +340,26 @@ export default function OnboardingStep3({
                         {orderIndex}
                       </span>
                     )}
+                    {isOverlap && isSelected && (
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 );
               })}
             </div>
             <p className="text-xs font-mono text-muted-foreground pt-3">
-              Run days can overlap with lifting days — missions will stack.
+              Run days can overlap with lifting/CrossFit — missions will stack.
             </p>
           </CardContent>
         </Card>
       )}
 
-      {/* Bike Days - shown if cycling is a current activity */}
-      {showBikeDays && (
+      {/* Bike Days - shown if cycling is selected */}
+      {hasCycling && (
         <Card className="bg-card/80 backdrop-blur-sm border-border/50">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <Bike className="w-4 h-4 text-primary" />
+              <Bike className="w-4 h-4 text-orange-500" />
               <CardTitle className="font-mono text-sm">SELECT YOUR BIKE DAYS</CardTitle>
             </div>
             <CardDescription className="font-mono text-xs">
@@ -308,6 +372,7 @@ export default function OnboardingStep3({
                 const isSelected = bikeDays.includes(day.index);
                 const isDisabled = !isSelected && bikeDays.length >= 3;
                 const orderIndex = bikeDays.indexOf(day.index) + 1;
+                const isOverlap = primaryDays.includes(day.index);
 
                 return (
                   <button
@@ -330,17 +395,21 @@ export default function OnboardingStep3({
                         {orderIndex}
                       </span>
                     )}
+                    {isOverlap && isSelected && (
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 );
               })}
             </div>
             <p className="text-xs font-mono text-muted-foreground pt-3">
-              Bike days can overlap with lifting days — missions will stack.
+              Bike days can overlap with lifting/CrossFit — missions will stack.
             </p>
           </CardContent>
         </Card>
       )}
 
+      {/* Session Length */}
       <Card className="bg-card/80 backdrop-blur-sm border-border/50">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
