@@ -74,6 +74,8 @@ export interface Profile {
   training_focus: TrainingFocus | null;
   height_in: number | null;
   weight_lb: number | null;
+  // Lift plan toggle
+  lift_plan_enabled: boolean;
   // CrossFit fields
   crossfit_plan_enabled: boolean;
   crossfit_plan_key: string | null;

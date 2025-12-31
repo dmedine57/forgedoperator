@@ -13,6 +13,8 @@ import {
   getAssessmentInfo,
 } from '@/lib/runTemplates';
 import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
+import { useAuth } from './useAuth';
+import { supabase } from '@/lib/supabase';
 
 const STORAGE_KEY_RUN_PLAN = 'run_plan_settings';
 const STORAGE_KEY_RUN_LOGS = 'run_logs';
@@ -23,7 +25,6 @@ export interface RunPlanSettings {
   runDays: number[]; // exactly 3 days (Sun=0..Sat=6)
   hasSeenExplanation: boolean;
   planKey: RunPlanKey;
-  liftPlanEnabled: boolean; // New: controls whether lifting sessions show
 }
 
 const DEFAULT_SETTINGS: RunPlanSettings = {
@@ -31,10 +32,14 @@ const DEFAULT_SETTINGS: RunPlanSettings = {
   runDays: [],
   hasSeenExplanation: false,
   planKey: 'run_base_3',
-  liftPlanEnabled: true,
 };
 
 export function useRunningData() {
+  const { user, profile } = useAuth();
+  
+  // Lift plan enabled from Supabase profile
+  const [liftPlanEnabled, setLiftPlanEnabledState] = useState<boolean>(true);
+  
   // Helper to read from localStorage
   const readSettings = (): RunPlanSettings => {
     try {
@@ -48,26 +53,49 @@ export function useRunningData() {
   // Load settings from localStorage
   const [settings, setSettings] = useState<RunPlanSettings>(readSettings);
 
+  // Sync lift plan enabled from profile
+  useEffect(() => {
+    if (profile) {
+      setLiftPlanEnabledState(profile.lift_plan_enabled ?? true);
+    }
+  }, [profile]);
+
   // Persist settings to localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_RUN_PLAN, JSON.stringify(settings));
   }, [settings]);
 
   // Re-read from localStorage when plan changes occur (e.g., from Profile page)
+  // Also refetch lift plan enabled state from Supabase
   useEffect(() => {
     const handleStorageChange = () => {
       setSettings(readSettings());
     };
     
+    const handlePlanChange = async () => {
+      setSettings(readSettings());
+      // Refetch lift_plan_enabled from profile
+      if (supabase && user) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('lift_plan_enabled')
+          .eq('id', user.id)
+          .single();
+        if (data) {
+          setLiftPlanEnabledState(data.lift_plan_enabled ?? true);
+        }
+      }
+    };
+    
     // Listen for storage events (cross-tab) and custom plan change events (same-tab)
     window.addEventListener('storage', handleStorageChange);
-    const unsubscribe = onPlanChange(handleStorageChange);
+    const unsubscribe = onPlanChange(handlePlanChange);
     
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       unsubscribe();
     };
-  }, []);
+  }, [user]);
 
   /**
    * Enable/disable run plan
@@ -125,12 +153,20 @@ export function useRunningData() {
   }, [settings.planKey]);
 
   /**
-   * Set lift plan enabled
+   * Set lift plan enabled (saves to Supabase)
    */
-  const setLiftPlanEnabled = useCallback((enabled: boolean) => {
-    setSettings(prev => ({ ...prev, liftPlanEnabled: enabled }));
+  const setLiftPlanEnabled = useCallback(async (enabled: boolean) => {
+    if (!supabase || !user) return;
+    
+    setLiftPlanEnabledState(enabled);
+    
+    await supabase
+      .from('profiles')
+      .update({ lift_plan_enabled: enabled, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+    
     emitPlanChange();
-  }, []);
+  }, [user]);
   const isRunDay = useCallback((dayIndex: number): boolean => {
     return settings.enabled && settings.runDays.includes(dayIndex);
   }, [settings.enabled, settings.runDays]);
@@ -285,7 +321,7 @@ export function useRunningData() {
     runDays: settings.runDays,
     hasSeenExplanation: settings.hasSeenExplanation,
     planKey: settings.planKey,
-    liftPlanEnabled: settings.liftPlanEnabled,
+    liftPlanEnabled,
     
     // Actions
     setRunPlanEnabled,
