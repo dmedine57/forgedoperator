@@ -15,6 +15,7 @@ import {
   DEFAULT_CROSSFIT_DAYS,
   CrossFitSession 
 } from '@/lib/crossfitTemplates';
+import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 
 export interface CrossFitLog {
   id: string;
@@ -154,12 +155,14 @@ export function useCrossFitData(): UseCrossFitDataResult {
     }
     
     await updateProfile(updates);
+    emitPlanChange();
   }, [user, crossfitStartDate]);
   
   // Change plan key
   const setCrossFitPlanKey = useCallback(async (key: CrossFitPlanKey) => {
     setPlanKeyState(key);
     await updateProfile({ crossfit_plan_key: key });
+    emitPlanChange();
   }, [user]);
   
   // Change training days
@@ -169,6 +172,7 @@ export function useCrossFitData(): UseCrossFitDataResult {
     
     setCrossfitDaysState(days);
     await updateProfile({ crossfit_days: days });
+    emitPlanChange();
   }, [user]);
   
   // Mark explanation as seen
