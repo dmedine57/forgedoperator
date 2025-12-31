@@ -557,6 +557,7 @@ export type Database = {
           reps: string | null
           rest_seconds: number | null
           sets: number | null
+          slot_key: string | null
           user_id: string
           workout_id: string
         }
@@ -570,6 +571,7 @@ export type Database = {
           reps?: string | null
           rest_seconds?: number | null
           sets?: number | null
+          slot_key?: string | null
           user_id: string
           workout_id: string
         }
@@ -583,6 +585,7 @@ export type Database = {
           reps?: string | null
           rest_seconds?: number | null
           sets?: number | null
+          slot_key?: string | null
           user_id?: string
           workout_id?: string
         }
