@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
+
 const logStep = (step: string, details?: unknown) => {
   console.log(`[STRIPE-WEBHOOK] ${step}`, details ? JSON.stringify(details) : "");
 };
@@ -34,7 +36,13 @@ serve(async (req) => {
   const body = await req.text();
 
   try {
-    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
+    event = await stripe.webhooks.constructEventAsync(
+      body,
+      signature,
+      webhookSecret,
+      undefined,
+      cryptoProvider
+    );
     logStep("Event received", { type: event.type, id: event.id });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
