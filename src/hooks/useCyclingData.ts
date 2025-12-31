@@ -185,6 +185,7 @@ export function useCyclingData() {
 
   /**
    * Log a bike session to Supabase
+   * Also upserts to session_completions for unified tracking
    */
   const logBikeSession = useCallback(async (
     sessionType: BikeSessionType,
@@ -225,6 +226,28 @@ export function useCyclingData() {
       if (error) {
         console.error('Error logging bike session:', error);
         return { success: false, error: error.message };
+      }
+
+      // Upsert to session_completions if we have a scheduled_session_id
+      if (scheduledSessionId) {
+        await supabase
+          .from('session_completions')
+          .upsert({
+            user_id: user.id,
+            scheduled_session_id: scheduledSessionId,
+            session_date: today,
+            modality: 'bike',
+            summary: {
+              duration_min: durationMin,
+              distance_mi: distanceMi,
+              rpe,
+              notes,
+              session_type: sessionType,
+            },
+            completed_at: new Date().toISOString(),
+          }, {
+            onConflict: 'user_id,scheduled_session_id',
+          });
       }
 
       // Only update progress for regular session types (not TT/events)

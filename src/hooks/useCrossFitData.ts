@@ -182,6 +182,7 @@ export function useCrossFitData(): UseCrossFitDataResult {
   }, [user]);
   
   // Log a CrossFit session
+  // Also upserts to session_completions for unified tracking
   const logCrossFitSession = useCallback(async (
     log: Omit<CrossFitLog, 'id' | 'user_id' | 'created_at'> & { scheduled_session_id?: string }
   ): Promise<{ error: Error | null }> => {
@@ -194,7 +195,32 @@ export function useCrossFitData(): UseCrossFitDataResult {
         user_id: user.id,
       });
     
-    return { error: error ? new Error(error.message) : null };
+    if (error) return { error: new Error(error.message) };
+
+    // Upsert to session_completions if we have a scheduled_session_id
+    if (log.scheduled_session_id) {
+      await supabase
+        .from('session_completions')
+        .upsert({
+          user_id: user.id,
+          scheduled_session_id: log.scheduled_session_id,
+          session_date: log.session_date,
+          modality: 'crossfit',
+          summary: {
+            metcon_name: log.metcon_name,
+            metcon_score: log.metcon_score,
+            strength_weight_lb: log.strength_weight_lb,
+            scale_option: log.scale_option,
+            rpe: log.rpe,
+            notes: log.notes,
+          },
+          completed_at: new Date().toISOString(),
+        }, {
+          onConflict: 'user_id,scheduled_session_id',
+        });
+    }
+    
+    return { error: null };
   }, [user]);
   
   // Get logs for a specific session day number

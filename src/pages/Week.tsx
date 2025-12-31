@@ -8,6 +8,7 @@ import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { toast } from 'sonner';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
@@ -44,21 +45,14 @@ export default function Week() {
     crossfitPlanEnabled ? crossfitDays : []
   );
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { sessions, getCompletedSessionIds, getSessionForDate } = useScheduledSessions();
-  const [completedSessionIds, setCompletedSessionIds] = useState<Set<string>>(new Set());
+  const { sessions, getSessionForDate } = useScheduledSessions();
+  const { completedSessionIds, isLoading: completionsLoading } = useSessionCompletions();
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
   
   const deloadInfo = getDeloadInfo();
   const todayWarning = getMostSevereWarning(today);
-
-  // Load completed session IDs for Run/Bike/CrossFit
-  useEffect(() => {
-    if (sessions.length > 0) {
-      getCompletedSessionIds().then(setCompletedSessionIds);
-    }
-  }, [sessions, getCompletedSessionIds]);
 
   // Check subscription after successful checkout
   useEffect(() => {

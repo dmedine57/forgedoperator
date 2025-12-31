@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { RUN_TEMPLATES, RunSessionType, RUN_PLANS, RunLog } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +54,8 @@ export default function RunDay() {
     getCurrentPlan 
   } = useRunningData();
   const { getMostSevereWarning } = useFatigueWarnings();
+  const { getSessionForDate } = useScheduledSessions();
+  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
 
   const dayNum = parseInt(dayIndex || '0');
   const dayName = DAYS[dayNum];
@@ -62,7 +66,14 @@ export default function RunDay() {
   const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getRunProgress(sessionType) : null;
   
-  // Fetch existing log asynchronously
+  // Get scheduled session for this day
+  const today = new Date();
+  const scheduledSession = getSessionForDate(today, 'run');
+  
+  // Check if already completed via session_completions
+  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  
+  // Fetch existing log asynchronously (backup check)
   const [existingLog, setExistingLog] = useState<RunLog | null>(null);
   const [logLoading, setLogLoading] = useState(true);
   
@@ -115,13 +126,16 @@ export default function RunDay() {
   }
 
   // Loading state
-  if (logLoading) {
+  if (logLoading || completionsLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
       </div>
     );
   }
+
+  // Check for scheduled session ID
+  const scheduledSessionId = scheduledSession?.id;
 
   const handleComplete = async () => {
     setIsLogging(true);
@@ -131,7 +145,10 @@ export default function RunDay() {
       durationMin ? parseInt(durationMin) : undefined,
       distanceMi ? parseFloat(distanceMi) : undefined,
       rpe ? parseInt(rpe) : undefined,
-      notes || undefined
+      notes || undefined,
+      undefined,
+      scheduledSessionId,
+      undefined
     );
 
     setIsLogging(false);
@@ -151,8 +168,10 @@ export default function RunDay() {
     }
   };
 
-  // Already completed today
-  if (existingLog) {
+  // Already completed (check completion first, then log as fallback)
+  const completionData = existingCompletion?.summary;
+  if (existingCompletion || existingLog) {
+    const displayData = completionData || existingLog;
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
@@ -183,26 +202,26 @@ export default function RunDay() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              {existingLog.duration_min && (
+              {(displayData?.duration_min || displayData?.duration_min === 0) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Clock className="w-4 h-4 text-muted-foreground" />
-                  <span>{existingLog.duration_min} min</span>
+                  <span>{displayData.duration_min} min</span>
                 </div>
               )}
-              {existingLog.distance_mi && (
+              {(displayData?.distance_mi || displayData?.distance_mi === 0) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span>{existingLog.distance_mi} mi</span>
+                  <span>{displayData.distance_mi} mi</span>
                 </div>
               )}
-              {existingLog.rpe && (
+              {displayData?.rpe && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Target className="w-4 h-4 text-muted-foreground" />
-                  <span>RPE {existingLog.rpe}</span>
+                  <span>RPE {displayData.rpe}</span>
                 </div>
               )}
-              {existingLog.notes && (
-                <p className="text-sm text-muted-foreground italic">{existingLog.notes}</p>
+              {displayData?.notes && (
+                <p className="text-sm text-muted-foreground italic">{displayData.notes}</p>
               )}
             </CardContent>
           </Card>

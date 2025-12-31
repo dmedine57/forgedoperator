@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { useScheduledSessions } from '@/hooks/useScheduledSessions';
+import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { BIKE_TEMPLATES, BikeSessionType, WeeklyBikePrescription, isTimedEventSession, getEventDistanceInfo, BikeLog } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -71,6 +73,8 @@ export default function BikeDay() {
     currentWeekNumber,
   } = useCyclingData();
   const { getMostSevereWarning } = useFatigueWarnings();
+  const { getSessionForDate } = useScheduledSessions();
+  const { getCompletionForSession, isLoading: completionsLoading } = useSessionCompletions();
 
   const dayNum = parseInt(dayIndex || '0');
   const dayName = DAYS[dayNum];
@@ -85,7 +89,14 @@ export default function BikeDay() {
   const template = sessionType ? BIKE_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getBikeProgress(sessionType) : null;
   
-  // Fetch existing log asynchronously
+  // Get scheduled session for this day
+  const today = new Date();
+  const scheduledSession = getSessionForDate(today, 'bike');
+  
+  // Check if already completed via session_completions
+  const existingCompletion = scheduledSession ? getCompletionForSession(scheduledSession.id) : undefined;
+  
+  // Fetch existing log asynchronously (backup check)
   const [existingLog, setExistingLog] = useState<BikeLog | null>(null);
   const [logLoading, setLogLoading] = useState(true);
   
@@ -175,13 +186,16 @@ export default function BikeDay() {
   }
 
   // Loading state
-  if (logLoading) {
+  if (logLoading || completionsLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
       </div>
     );
   }
+
+  // Check for scheduled session ID
+  const scheduledSessionId = scheduledSession?.id;
 
   const validateTimeInput = (): boolean => {
     if (!isTimedSession) return true;
@@ -245,7 +259,9 @@ export default function BikeDay() {
       distanceMi ? parseFloat(distanceMi) : undefined,
       rpe ? parseInt(rpe) : undefined,
       notes || undefined,
-      timeSeconds
+      timeSeconds,
+      scheduledSessionId,
+      undefined
     );
 
     setIsLogging(false);
@@ -265,8 +281,10 @@ export default function BikeDay() {
     }
   };
 
-  // Already completed today
-  if (existingLog) {
+  // Already completed (check completion first, then log as fallback)
+  const completionData = existingCompletion?.summary;
+  if (existingCompletion || existingLog) {
+    const displayData = completionData || existingLog;
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
@@ -297,32 +315,32 @@ export default function BikeDay() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              {existingLog.time_seconds && (
+              {(displayData?.time_seconds || (existingLog?.time_seconds)) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Timer className="w-4 h-4 text-muted-foreground" />
-                  <span>{formatSecondsToTime(existingLog.time_seconds, existingLog.time_seconds >= 3600 ? 'h:mm:ss' : 'mm:ss')}</span>
+                  <span>{formatSecondsToTime(displayData?.time_seconds || existingLog?.time_seconds!, (displayData?.time_seconds || existingLog?.time_seconds!) >= 3600 ? 'h:mm:ss' : 'mm:ss')}</span>
                 </div>
               )}
-              {existingLog.duration_min && !existingLog.time_seconds && (
+              {(displayData?.duration_min || (existingLog?.duration_min && !displayData?.time_seconds && !existingLog?.time_seconds)) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Clock className="w-4 h-4 text-muted-foreground" />
-                  <span>{existingLog.duration_min} min</span>
+                  <span>{displayData?.duration_min || existingLog?.duration_min} min</span>
                 </div>
               )}
-              {existingLog.distance_mi && (
+              {(displayData?.distance_mi || existingLog?.distance_mi) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span>{existingLog.distance_mi} miles</span>
+                  <span>{displayData?.distance_mi || existingLog?.distance_mi} miles</span>
                 </div>
               )}
-              {existingLog.rpe && (
+              {(displayData?.rpe || existingLog?.rpe) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Target className="w-4 h-4 text-muted-foreground" />
-                  <span>RPE {existingLog.rpe}</span>
+                  <span>RPE {displayData?.rpe || existingLog?.rpe}</span>
                 </div>
               )}
-              {existingLog.notes && (
-                <p className="text-sm text-muted-foreground italic">{existingLog.notes}</p>
+              {(displayData?.notes || existingLog?.notes) && (
+                <p className="text-sm text-muted-foreground italic">{displayData?.notes || existingLog?.notes}</p>
               )}
             </CardContent>
           </Card>
