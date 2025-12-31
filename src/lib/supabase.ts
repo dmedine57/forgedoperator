@@ -32,7 +32,8 @@ const supabaseUrl = SUPABASE_URL || envUrl || devConfig.url;
 const supabaseAnonKey = SUPABASE_ANON_KEY || envAnonKey || devConfig.anonKey;
 
 // Track which source we're using
-export const configSource: 'env' | 'localStorage' | 'none' = 
+export const configSource: 'hardcoded' | 'env' | 'localStorage' | 'none' = 
+  (SUPABASE_URL && SUPABASE_ANON_KEY) ? 'hardcoded' :
   (envUrl && envAnonKey) ? 'env' : 
   (devConfig.url && devConfig.anonKey) ? 'localStorage' : 
   'none';
