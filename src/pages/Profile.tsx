@@ -34,6 +34,7 @@ import {
   Inbox,
   ExternalLink,
   Loader2,
+  Download,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -505,7 +506,7 @@ export default function Profile() {
 
         {/* Exercise Library Link */}
         <Card className="bg-card/50 border-border/50">
-          <CardContent className="py-4">
+          <CardContent className="py-4 space-y-3">
             <Button 
               variant="outline" 
               className="w-full"
@@ -513,6 +514,14 @@ export default function Profile() {
             >
               <Dumbbell className="w-4 h-4 mr-2" />
               EXERCISE LIBRARY
+            </Button>
+            <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={() => navigate('/install')}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              INSTALL APP
             </Button>
           </CardContent>
         </Card>
