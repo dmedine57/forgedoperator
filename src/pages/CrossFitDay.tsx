@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { startOfWeek, addDays, format } from 'date-fns';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
@@ -45,7 +46,7 @@ export default function CrossFitDay() {
     logCrossFitSession 
   } = useCrossFitData();
   const { getMostSevereWarning } = useFatigueWarnings();
-  const { getCompletionForDate, isLoading: completionsLoading } = useSessionCompletions();
+  const { getCompletionForDate, isLoading: completionsLoading, refetch: refetchCompletions } = useSessionCompletions();
   
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
@@ -53,9 +54,16 @@ export default function CrossFitDay() {
   const sessionDayNumber = getSessionDayNumber(dayIndexNum);
   const currentPlan = CROSSFIT_PLANS[planKey];
   
+  // Calculate the correct date for this day of the week (same logic as Week view)
+  const targetDate = useMemo(() => {
+    const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+    return addDays(weekStart, dayIndexNum);
+  }, [dayIndexNum]);
+  
+  const sessionDateStr = format(targetDate, 'yyyy-MM-dd');
+  
   // Check if already completed via date-based lookup
-  const today = new Date();
-  const existingCompletion = getCompletionForDate(today, 'crossfit');
+  const existingCompletion = getCompletionForDate(targetDate, 'crossfit');
   const isVariantB = planKey === 'crossfit_forge_fire_v1';
   const isVariantC = planKey === 'crossfit_operator_engine_v1';
   const isVariantD = planKey === 'crossfit_peak_test_v1';
@@ -112,10 +120,9 @@ export default function CrossFitDay() {
     
     setIsSubmitting(true);
     
-    // No longer using scheduled_session_id - we track by date now
-    
+    // Use the calculated sessionDateStr to ensure correct date logging
     const { error } = await logCrossFitSession({
-      session_date: new Date().toISOString().split('T')[0],
+      session_date: sessionDateStr,
       plan_key: planKey,
       day_number: sessionDayNumber,
       week_number: currentWeekNumber,
@@ -128,7 +135,7 @@ export default function CrossFitDay() {
       scale_option: scaleOption,
       rpe: sessionRpe || undefined,
       notes: notes || undefined,
-      scheduled_session_id: undefined, // Not needed, we track by date
+      scheduled_session_id: undefined,
     });
     
     setIsSubmitting(false);
@@ -138,6 +145,8 @@ export default function CrossFitDay() {
       return;
     }
     
+    // Refetch completions so Week view updates immediately
+    await refetchCompletions();
     setShowSummary(true);
   };
 
