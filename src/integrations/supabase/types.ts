@@ -564,26 +564,35 @@ export type Database = {
       scheduled_sessions: {
         Row: {
           created_at: string
+          day_index: number | null
           id: string
+          modality: string | null
           payload: Json | null
           program_instance_id: string
           session_date: string
+          title: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
+          day_index?: number | null
           id?: string
+          modality?: string | null
           payload?: Json | null
           program_instance_id: string
           session_date: string
+          title?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          day_index?: number | null
           id?: string
+          modality?: string | null
           payload?: Json | null
           program_instance_id?: string
           session_date?: string
+          title?: string | null
           user_id?: string
         }
         Relationships: []
