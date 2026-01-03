@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useCyclingData } from "@/hooks/useCyclingData";
 import { useFatigueWarnings } from "@/hooks/useFatigueWarnings";
 import { useSessionCompletions } from "@/hooks/useSessionCompletions";
-import { BIKE_TEMPLATES, isTimedEventSession, getEventDistanceInfo } from "@/lib/cyclingTemplates";
+import {
+  BIKE_TEMPLATES,
+  BikeSessionType,
+  WeeklyBikePrescription,
+  isTimedEventSession,
+  getEventDistanceInfo,
+  BikeLog,
+} from "@/lib/cyclingTemplates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -18,7 +25,7 @@ import KilroyFooter from "@/components/KilroyFooter";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function parseTimeToSeconds(timeStr: string, format: "mm:ss" | "h:mm:ss"): number | null {
-  const parts = timeStr.split(":").map((p) => parseInt(p.trim(), 10));
+  const parts = timeStr.split(":").map((p) => parseInt(p.trim()));
 
   if (format === "h:mm:ss") {
     if (parts.length === 3 && parts.every((p) => !isNaN(p))) {
@@ -33,7 +40,6 @@ function parseTimeToSeconds(timeStr: string, format: "mm:ss" | "h:mm:ss"): numbe
       return parts[0] * 60 + parts[1];
     }
   }
-
   return null;
 }
 
@@ -53,46 +59,23 @@ export default function BikeDay() {
   const navigate = useNavigate();
   const { dayIndex } = useParams();
   const { toast } = useToast();
-
-  const { getBikeSessionForDayIndex, getBikeProgress, logBikeSession, isBikeDay, bikePlanKey } = useCyclingData();
-
+  const {
+    getBikeSessionForDayIndex,
+    getBikeProgress,
+    getBikeLogForToday,
+    logBikeSession,
+    isBikeDay,
+    bikePlanKey,
+    currentWeekNumber,
+  } = useCyclingData();
   const { getMostSevereWarning } = useFatigueWarnings();
   const { getCompletionForDate, isLoading: completionsLoading } = useSessionCompletions();
 
-  const dayNum = Number.parseInt(dayIndex || "", 10);
-
-  // Guard: invalid day index
-  if (Number.isNaN(dayNum) || dayNum < 0 || dayNum > 6) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Bike className="w-8 h-8 text-muted-foreground" />
-              <div>
-                <CardTitle className="font-mono">INVALID DAY</CardTitle>
-                <CardDescription>That bike mission day is not valid.</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate("/week")} className="w-full">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Week
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
+  const dayNum = parseInt(dayIndex || "0");
   const dayName = DAYS[dayNum];
-
-  // Week + date targeting (Sunday start to match Week.tsx)
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 }); // Sunday start (matches Week.tsx)
   const targetDate = addDays(weekStart, dayNum);
   const targetDateStr = format(targetDate, "yyyy-MM-dd");
-
   const fatigueWarning = getMostSevereWarning(dayNum);
 
   // Get bike session for this day
@@ -104,13 +87,29 @@ export default function BikeDay() {
   const template = sessionType ? BIKE_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getBikeProgress(sessionType) : null;
 
-  // Date-based completion check (authoritative)
+  // Check if already completed via date-based lookup
   const existingCompletion = getCompletionForDate(targetDate, "bike");
+
+  // Fetch existing log asynchronously (backup check)
+  const [existingLog, setExistingLog] = useState<BikeLog | null>(null);
+  const [logLoading, setLogLoading] = useState(true);
+
+  useEffect(() => {
+    if (sessionType) {
+      getBikeLogForToday(sessionType).then((log) => {
+        setExistingLog(log);
+        setLogLoading(false);
+      });
+    } else {
+      setLogLoading(false);
+    }
+  }, [sessionType, getBikeLogForToday]);
 
   // Check if this is a TT or Event session
   const isTimedSession = sessionType ? isTimedEventSession(sessionType) : false;
   const eventDistanceInfo = sessionType ? getEventDistanceInfo(sessionType) : null;
   const isLongEvent = sessionType === "bike_century_event" || sessionType === "bike_sportive_50mi";
+  const is40kTT = sessionType === "bike_tt_40k";
 
   // Form state
   const [missionStarted, setMissionStarted] = useState(false);
@@ -151,7 +150,7 @@ export default function BikeDay() {
 
   const prescriptionDetails = getPrescriptionDetails();
 
-  // If not a bike day, redirect UI
+  // If not a bike day, redirect
   if (!isBikeDay(dayNum) || !template || !sessionType) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
@@ -177,7 +176,7 @@ export default function BikeDay() {
   }
 
   // Loading state
-  if (completionsLoading) {
+  if (logLoading || completionsLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground font-mono animate-pulse">Loading...</p>
@@ -185,14 +184,16 @@ export default function BikeDay() {
     );
   }
 
+  // No scheduled session ID needed - we track by date now
+
   const validateTimeInput = (): boolean => {
     if (!isTimedSession) return true;
 
-    const fmt: "mm:ss" | "h:mm:ss" = isLongEvent ? "h:mm:ss" : "mm:ss";
-    const seconds = parseTimeToSeconds(timeInput, fmt);
+    const format = isLongEvent ? "h:mm:ss" : "mm:ss";
+    const seconds = parseTimeToSeconds(timeInput, format);
 
     if (!seconds) {
-      setTimeError(`Enter time as ${fmt === "h:mm:ss" ? "h:mm:ss (e.g., 5:30:00)" : "mm:ss (e.g., 20:00)"}`);
+      setTimeError(`Enter time as ${format === "h:mm:ss" ? "h:mm:ss (e.g., 5:30:00)" : "mm:ss (e.g., 20:00)"}`);
       return false;
     }
 
@@ -204,16 +205,19 @@ export default function BikeDay() {
       }
     } else if (sessionType === "bike_tt_40k") {
       if (seconds < 2400 || seconds > 7200) {
+        // 40 min to 2 hours
         setTimeError("Time should be between 40:00 and 2:00:00");
         return false;
       }
     } else if (sessionType === "bike_century_event") {
       if (seconds < 10800 || seconds > 43200) {
+        // 3 hours to 12 hours
         setTimeError("Time should be between 3:00:00 and 12:00:00");
         return false;
       }
     } else if (sessionType === "bike_sportive_50mi") {
       if (seconds < 5400 || seconds > 21600) {
+        // 1.5 hours to 6 hours
         setTimeError("Time should be between 1:30:00 and 6:00:00");
         return false;
       }
@@ -224,7 +228,9 @@ export default function BikeDay() {
   };
 
   const handleComplete = async () => {
-    if (isTimedSession && !validateTimeInput()) return;
+    if (isTimedSession && !validateTimeInput()) {
+      return;
+    }
 
     setIsLogging(true);
 
@@ -232,18 +238,18 @@ export default function BikeDay() {
     let durationMinValue: number | undefined;
 
     if (isTimedSession && timeInput) {
-      const fmt: "mm:ss" | "h:mm:ss" = isLongEvent ? "h:mm:ss" : "mm:ss";
-      timeSeconds = parseTimeToSeconds(timeInput, fmt) || undefined;
+      const format = isLongEvent ? "h:mm:ss" : "mm:ss";
+      timeSeconds = parseTimeToSeconds(timeInput, format) || undefined;
       durationMinValue = timeSeconds ? Math.round(timeSeconds / 60) : undefined;
     } else if (durationMin) {
-      durationMinValue = Number.parseInt(durationMin, 10);
+      durationMinValue = parseInt(durationMin);
     }
 
     const result = await logBikeSession(
       sessionType,
       durationMinValue,
-      distanceMi ? Number.parseFloat(distanceMi) : undefined,
-      rpe ? Number.parseInt(rpe, 10) : undefined,
+      distanceMi ? parseFloat(distanceMi) : undefined,
+      rpe ? parseInt(rpe) : undefined,
       notes || undefined,
       timeSeconds,
       undefined, // scheduledSessionId - not needed, we track by date
@@ -268,10 +274,10 @@ export default function BikeDay() {
     }
   };
 
-  // Already completed (date-based)
+  // Already completed (check completion first, then log as fallback)
+  const completionData = existingCompletion?.summary;
   if (existingCompletion) {
     const displayData = existingCompletion.summary;
-
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
@@ -302,40 +308,39 @@ export default function BikeDay() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              {!!displayData?.time_seconds && (
+              {(displayData?.time_seconds || existingLog?.time_seconds) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Timer className="w-4 h-4 text-muted-foreground" />
                   <span>
                     {formatSecondsToTime(
-                      displayData.time_seconds,
-                      displayData.time_seconds >= 3600 ? "h:mm:ss" : "mm:ss",
+                      displayData?.time_seconds || existingLog?.time_seconds!,
+                      (displayData?.time_seconds || existingLog?.time_seconds!) >= 3600 ? "h:mm:ss" : "mm:ss",
                     )}
                   </span>
                 </div>
               )}
-
-              {!!displayData?.duration_min && !displayData?.time_seconds && (
+              {(displayData?.duration_min ||
+                (existingLog?.duration_min && !displayData?.time_seconds && !existingLog?.time_seconds)) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Clock className="w-4 h-4 text-muted-foreground" />
-                  <span>{displayData.duration_min} min</span>
+                  <span>{displayData?.duration_min || existingLog?.duration_min} min</span>
                 </div>
               )}
-
-              {!!displayData?.distance_mi && (
+              {(displayData?.distance_mi || existingLog?.distance_mi) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span>{displayData.distance_mi} miles</span>
+                  <span>{displayData?.distance_mi || existingLog?.distance_mi} miles</span>
                 </div>
               )}
-
-              {!!displayData?.rpe && (
+              {(displayData?.rpe || existingLog?.rpe) && (
                 <div className="flex items-center gap-2 text-sm font-mono">
                   <Target className="w-4 h-4 text-muted-foreground" />
-                  <span>RPE {displayData.rpe}</span>
+                  <span>RPE {displayData?.rpe || existingLog?.rpe}</span>
                 </div>
               )}
-
-              {!!displayData?.notes && <p className="text-sm text-muted-foreground italic">{displayData.notes}</p>}
+              {(displayData?.notes || existingLog?.notes) && (
+                <p className="text-sm text-muted-foreground italic">{displayData?.notes || existingLog?.notes}</p>
+              )}
             </CardContent>
           </Card>
 
@@ -387,7 +392,6 @@ export default function BikeDay() {
               </div>
             </div>
           </CardHeader>
-
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">{template.instruction}</p>
 
@@ -419,7 +423,7 @@ export default function BikeDay() {
               <div className="bg-primary/5 rounded p-3 border border-primary/20">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <p className="text-xs font-mono text-primary">TODAY&apos;S TARGET</p>
+                  <p className="text-xs font-mono text-primary">TODAY'S TARGET</p>
                 </div>
                 <p className="font-mono text-lg">{prescriptionDetails.duration}</p>
               </div>
@@ -441,7 +445,6 @@ export default function BikeDay() {
                 Record your {template.title.toLowerCase()} details
               </CardDescription>
             </CardHeader>
-
             <CardContent className="space-y-4">
               {/* Time Entry for TT/Events */}
               {isTimedSession ? (
