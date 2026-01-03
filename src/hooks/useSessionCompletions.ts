@@ -42,6 +42,8 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
 
   const fetchCompletions = useCallback(async () => {
     if (!supabase || !user) {
+      // Important: clear prior user's state to avoid cross-account bleed in the UI.
+      setCompletions([]);
       setIsLoading(false);
       return;
     }

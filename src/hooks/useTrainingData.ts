@@ -565,7 +565,17 @@ export function useTrainingData() {
     if (!supabase || !user) return { error: new Error('Not authenticated') };
 
     try {
-      // Delete in order: logs, items, workouts, blocks (foreign key constraints)
+      // Clear ALL user-owned training artifacts so Week indicators reset cleanly.
+      // Delete in order where FKs exist.
+      await supabase.from('session_completions').delete().eq('user_id', user.id);
+
+      // Modality logs (drive Week completion badges)
+      await supabase.from('run_logs').delete().eq('user_id', user.id);
+      await supabase.from('bike_logs').delete().eq('user_id', user.id);
+      await supabase.from('crossfit_logs').delete().eq('user_id', user.id);
+      await supabase.from('conditioning_logs').delete().eq('user_id', user.id);
+
+      // Strength training structure/logs
       await supabase.from('workout_logs').delete().eq('user_id', user.id);
       await supabase.from('workout_items').delete().eq('user_id', user.id);
       await supabase.from('workouts').delete().eq('user_id', user.id);
@@ -573,7 +583,7 @@ export function useTrainingData() {
 
       setTrainingBlock(null);
       setWorkouts([]);
-      
+
       return { error: null };
     } catch (err) {
       return { error: err instanceof Error ? err : new Error('Failed to reset training data') };
