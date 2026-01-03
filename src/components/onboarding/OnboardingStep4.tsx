@@ -2,12 +2,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle } from 'lucide-react';
+import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle, Sparkles } from 'lucide-react';
 
 interface TrackRecommendation {
   id: string;
   name: string;
   description: string;
+  reason?: string; // Personalized explanation for why this is recommended
   icon: React.ComponentType<{ className?: string }>;
   isRecommended: boolean;
   isOptional: boolean;
@@ -54,7 +55,7 @@ export default function OnboardingStep4({
               >
                 <div className="flex items-start gap-3">
                   <Icon className={`w-5 h-5 mt-0.5 ${isEnabled ? 'text-primary' : 'text-muted-foreground'}`} />
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
                       <Label className="font-mono text-sm font-medium">{track.name}</Label>
                       <span
@@ -68,6 +69,14 @@ export default function OnboardingStep4({
                       </span>
                     </div>
                     <p className="text-xs font-mono text-muted-foreground">{track.description}</p>
+                    {track.reason && (
+                      <div className="flex items-start gap-1.5 pt-1">
+                        <Sparkles className="w-3 h-3 text-primary mt-0.5 shrink-0" />
+                        <p className="text-[11px] font-mono text-primary/80 italic">
+                          {track.reason}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <Switch
@@ -111,12 +120,34 @@ export function generateTrackRecommendations(
 ): TrackRecommendation[] {
   const tracks: TrackRecommendation[] = [];
 
+  const focusLabels: Record<string, string> = {
+    strength: 'Strength',
+    hybrid: 'Hybrid',
+    endurance: 'Endurance',
+    crossfit: 'CrossFit',
+    general: 'General Fitness',
+  };
+
+  const focusLabel = focusLabels[focusMode] || focusMode;
+
   // Lift track - always recommended unless crossfit-only
   if (focusMode !== 'crossfit') {
+    let reason = '';
+    if (focusMode === 'strength') {
+      reason = `Your ${focusLabel} focus makes structured lifting your primary driver.`;
+    } else if (focusMode === 'hybrid') {
+      reason = `${focusLabel} training pairs lifting with endurance for balanced fitness.`;
+    } else if (focusMode === 'endurance') {
+      reason = `Even with ${focusLabel} focus, strength work supports injury prevention.`;
+    } else {
+      reason = `Strength training builds the foundation for ${focusLabel.toLowerCase()} goals.`;
+    }
+
     tracks.push({
       id: 'lift',
       name: 'Strength Track',
       description: 'Primary lifting program based on your experience and availability.',
+      reason,
       icon: Dumbbell,
       isRecommended: true,
       isOptional: false,
@@ -126,12 +157,24 @@ export function generateTrackRecommendations(
   // Run track
   const hasRunning = currentActivities.includes('running');
   if (focusMode === 'endurance' || focusMode === 'hybrid' || hasRunning) {
+    const isRecommended = focusMode === 'endurance' || focusMode === 'hybrid';
+    let reason = '';
+    
+    if (focusMode === 'endurance') {
+      reason = 'Your Endurance focus prioritizes aerobic development.';
+    } else if (focusMode === 'hybrid') {
+      reason = 'Hybrid training benefits from structured run sessions.';
+    } else if (hasRunning) {
+      reason = 'You indicated running as a current activity.';
+    }
+
     tracks.push({
       id: 'run_base',
       name: 'Run Base Track',
       description: '3-day endurance program focused on aerobic capacity and durability.',
+      reason,
       icon: Timer,
-      isRecommended: focusMode === 'endurance' || focusMode === 'hybrid',
+      isRecommended,
       isOptional: true,
     });
   }
@@ -139,12 +182,24 @@ export function generateTrackRecommendations(
   // Bike track
   const hasCycling = currentActivities.includes('cycling');
   if (focusMode === 'endurance' || hasCycling) {
+    const isRecommended = focusMode === 'endurance' && hasCycling;
+    let reason = '';
+    
+    if (focusMode === 'endurance' && hasCycling) {
+      reason = 'Your Endurance focus + cycling experience makes this ideal.';
+    } else if (hasCycling) {
+      reason = 'You indicated cycling as a current activity.';
+    } else if (focusMode === 'endurance') {
+      reason = 'Cycling provides low-impact endurance training.';
+    }
+
     tracks.push({
       id: 'bike_base',
       name: 'Cycling Base Track',
       description: '2–3 day endurance program focused on sustained output.',
+      reason,
       icon: Bike,
-      isRecommended: focusMode === 'endurance' && hasCycling,
+      isRecommended,
       isOptional: true,
     });
   }
@@ -152,12 +207,22 @@ export function generateTrackRecommendations(
   // CrossFit track
   const hasCrossfit = currentActivities.includes('crossfit');
   if (focusMode === 'crossfit' || hasCrossfit) {
+    const isRecommended = focusMode === 'crossfit';
+    let reason = '';
+    
+    if (focusMode === 'crossfit') {
+      reason = 'Your CrossFit focus means high-intensity mixed-modal is your priority.';
+    } else if (hasCrossfit) {
+      reason = 'You indicated CrossFit as a current activity.';
+    }
+
     tracks.push({
       id: 'crossfit',
       name: 'CrossFit Track',
       description: 'High-intensity mixed-modal training (60–75 min sessions).',
+      reason,
       icon: Zap,
-      isRecommended: focusMode === 'crossfit',
+      isRecommended,
       isOptional: focusMode !== 'crossfit',
     });
   }
@@ -168,6 +233,7 @@ export function generateTrackRecommendations(
       id: 'lift',
       name: 'Strength Track',
       description: 'Primary lifting program based on your experience and availability.',
+      reason: 'Strength training is the foundation for general fitness.',
       icon: Dumbbell,
       isRecommended: true,
       isOptional: false,
