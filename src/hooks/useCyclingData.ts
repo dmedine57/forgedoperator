@@ -5,7 +5,7 @@
  * Logs are stored in Supabase bike_logs table.
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from "react";
 import {
   BikeSessionType,
   BikeProgress,
@@ -16,14 +16,14 @@ import {
   calculateNextProgression,
   getBikeSessionForEventPlan,
   BIKE_PLANS,
-} from '@/lib/cyclingTemplates';
-import { onPlanChange } from '@/lib/planChangeEvent';
-import { useTrackSettings } from './useTrackSettings';
-import { useAuth } from './useAuth';
-import { supabase } from '@/lib/supabase';
+} from "@/lib/cyclingTemplates";
+import { onPlanChange } from "@/lib/planChangeEvent";
+import { useTrackSettings } from "./useTrackSettings";
+import { useAuth } from "./useAuth";
+import { supabase } from "@/lib/supabase";
 
-const STORAGE_KEY_BIKE_PROGRESS = 'bike_progress';
-const STORAGE_KEY_BIKE_EXPLANATION_SEEN = 'bike_explanation_seen';
+const STORAGE_KEY_BIKE_PROGRESS = "bike_progress";
+const STORAGE_KEY_BIKE_EXPLANATION_SEEN = "bike_explanation_seen";
 
 export interface BikePlanSettings {
   enabled: boolean;
@@ -53,7 +53,7 @@ export function useCyclingData() {
   // Explanation seen stored in localStorage (UI-only state)
   const [hasSeenExplanation, setHasSeenExplanation] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY_BIKE_EXPLANATION_SEEN) === 'true';
+      return localStorage.getItem(STORAGE_KEY_BIKE_EXPLANATION_SEEN) === "true";
     } catch {
       return false;
     }
@@ -74,82 +74,97 @@ export function useCyclingData() {
   /**
    * Enable/disable bike plan
    */
-  const setBikePlanEnabled = useCallback(async (enabled: boolean) => {
-    await setTrackBikeEnabled(enabled);
-  }, [setTrackBikeEnabled]);
+  const setBikePlanEnabled = useCallback(
+    async (enabled: boolean) => {
+      await setTrackBikeEnabled(enabled);
+    },
+    [setTrackBikeEnabled],
+  );
 
   /**
    * Set bike plan key (switching plans)
    */
-  const setBikePlanKey = useCallback(async (planKey: BikePlanKey) => {
-    const plan = BIKE_PLANS[planKey];
-    const newDaysPerWeek = bikeDaysPerWeek > plan.maxDays ? plan.maxDays : bikeDaysPerWeek;
-    const newBikeDays = bikeDays.slice(0, newDaysPerWeek);
+  const setBikePlanKey = useCallback(
+    async (planKey: BikePlanKey) => {
+      const plan = BIKE_PLANS[planKey];
+      const newDaysPerWeek = bikeDaysPerWeek > plan.maxDays ? plan.maxDays : bikeDaysPerWeek;
+      const newBikeDays = bikeDays.slice(0, newDaysPerWeek);
 
-    await updateTrackSetting('bike', {
-      template_key: planKey,
-      days_per_week: newDaysPerWeek,
-      training_days: newBikeDays,
-      start_date: planKey !== 'bike_base_2' ? new Date().toISOString().split('T')[0] : null,
-    });
-  }, [bikeDaysPerWeek, bikeDays, updateTrackSetting]);
+      await updateTrackSetting("bike", {
+        template_key: planKey,
+        days_per_week: newDaysPerWeek,
+        training_days: newBikeDays,
+        start_date: planKey !== "bike_base_2" ? new Date().toISOString().split("T")[0] : null,
+      });
+    },
+    [bikeDaysPerWeek, bikeDays, updateTrackSetting],
+  );
 
   /**
    * Set days per week (2 or 3)
    */
-  const setDaysPerWeek = useCallback(async (daysPerWeek: 2 | 3) => {
-    const newBikeDays = daysPerWeek < bikeDays.length ? bikeDays.slice(0, daysPerWeek) : bikeDays;
-    await updateTrackSetting('bike', { 
-      days_per_week: daysPerWeek, 
-      training_days: newBikeDays 
-    });
-  }, [bikeDays, updateTrackSetting]);
+  const setDaysPerWeek = useCallback(
+    async (daysPerWeek: 2 | 3) => {
+      const newBikeDays = daysPerWeek < bikeDays.length ? bikeDays.slice(0, daysPerWeek) : bikeDays;
+      await updateTrackSetting("bike", {
+        days_per_week: daysPerWeek,
+        training_days: newBikeDays,
+      });
+    },
+    [bikeDays, updateTrackSetting],
+  );
 
   /**
    * Set bike days
    */
-  const setBikeDays = useCallback(async (days: number[]) => {
-    await setTrackBikeDays(days);
-  }, [setTrackBikeDays]);
+  const setBikeDays = useCallback(
+    async (days: number[]) => {
+      await setTrackBikeDays(days);
+    },
+    [setTrackBikeDays],
+  );
 
   /**
    * Mark explanation as seen
    */
   const markExplanationSeen = useCallback(() => {
     setHasSeenExplanation(true);
-    localStorage.setItem(STORAGE_KEY_BIKE_EXPLANATION_SEEN, 'true');
+    localStorage.setItem(STORAGE_KEY_BIKE_EXPLANATION_SEEN, "true");
   }, []);
 
   /**
    * Check if a day is a bike day
    */
-  const planKey = (bikeTemplateKey || 'bike_base_2') as BikePlanKey;
-  
-  const isBikeDay = useCallback((dayIndex: number): boolean => {
-    return bikeEnabled && bikeDays.includes(dayIndex);
-  }, [bikeEnabled, bikeDays]);
+  const planKey = (bikeTemplateKey || "bike_base_2") as BikePlanKey;
+
+  const isBikeDay = useCallback(
+    (dayIndex: number): boolean => {
+      return bikeEnabled && bikeDays.includes(dayIndex);
+    },
+    [bikeEnabled, bikeDays],
+  );
 
   /**
    * Get the bike session info for a specific day
    */
-  const getBikeSessionForDayIndex = useCallback((dayIndex: number): {
-    sessionType: BikeSessionType;
-    prescription: WeeklyBikePrescription | null;
-    weekNumber: number;
-  } | null => {
-    if (!bikeEnabled) return null;
-    
-    const weekNumber = getCurrentWeekNumber();
-    const result = getBikeSessionForEventPlan(
-      bikeDays,
-      dayIndex,
-      weekNumber,
-      planKey
-    );
-    
-    if (!result) return null;
-    return { ...result, weekNumber };
-  }, [bikeEnabled, bikeDays, planKey, getCurrentWeekNumber]);
+  const getBikeSessionForDayIndex = useCallback(
+    (
+      dayIndex: number,
+    ): {
+      sessionType: BikeSessionType;
+      prescription: WeeklyBikePrescription | null;
+      weekNumber: number;
+    } | null => {
+      if (!bikeEnabled) return null;
+
+      const weekNumber = getCurrentWeekNumber();
+      const result = getBikeSessionForEventPlan(bikeDays, dayIndex, weekNumber, planKey);
+
+      if (!result) return null;
+      return { ...result, weekNumber };
+    },
+    [bikeEnabled, bikeDays, planKey, getCurrentWeekNumber],
+  );
 
   /**
    * Get bike progress for a session type
@@ -158,7 +173,7 @@ export function useCyclingData() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY_BIKE_PROGRESS);
       const progressMap: Record<string, BikeProgress> = stored ? JSON.parse(stored) : {};
-      
+
       if (progressMap[sessionType]) {
         return progressMap[sessionType];
       }
@@ -187,28 +202,27 @@ export function useCyclingData() {
    * Log a bike session to Supabase
    * Also upserts to session_completions for unified tracking
    */
-  const logBikeSession = useCallback(async (
-    sessionType: BikeSessionType,
-    durationMin?: number,
-    distanceMi?: number,
-    rpe?: number,
-    notes?: string,
-    timeSeconds?: number,
-    scheduledSessionId?: string,
-    programInstanceId?: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    if (!supabase || !user) {
-      return { success: false, error: 'Not authenticated' };
-    }
+  const logBikeSession = useCallback(
+    async (
+      sessionType: BikeSessionType,
+      durationMin?: number,
+      distanceMi?: number,
+      rpe?: number,
+      notes?: string,
+      timeSeconds?: number,
+      scheduledSessionId?: string,
+      programInstanceId?: string,
+    ): Promise<{ success: boolean; error?: string }> => {
+      if (!supabase || !user) {
+        return { success: false, error: "Not authenticated" };
+      }
 
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      const weekNumber = getCurrentWeekNumber();
+      try {
+        const session_date = sessionDate || new Date().toISOString().split("T")[0];
+        const weekNumber = getCurrentWeekNumber();
 
-      // Insert log to Supabase
-      const { error } = await supabase
-        .from('bike_logs')
-        .insert({
+        // Insert log to Supabase
+        const { error } = await supabase.from("bike_logs").insert({
           user_id: user.id,
           session_date: today,
           session_type: sessionType,
@@ -223,136 +237,145 @@ export function useCyclingData() {
           program_instance_id: programInstanceId || null,
         });
 
-      if (error) {
-        console.error('Error logging bike session:', error);
-        return { success: false, error: error.message };
-      }
+        if (error) {
+          console.error("Error logging bike session:", error);
+          return { success: false, error: error.message };
+        }
 
-      // Upsert to session_completions if we have a scheduled_session_id
-      if (scheduledSessionId) {
-        await supabase
-          .from('session_completions')
-          .upsert({
-            user_id: user.id,
-            scheduled_session_id: scheduledSessionId,
-            session_date: today,
-            modality: 'bike',
-            summary: {
-              duration_min: durationMin,
-              distance_mi: distanceMi,
-              rpe,
-              notes,
-              session_type: sessionType,
+        // Upsert to session_completions if we have a scheduled_session_id
+        if (scheduledSessionId) {
+          await supabase.from("session_completions").upsert(
+            {
+              user_id: user.id,
+              scheduled_session_id: scheduledSessionId,
+              session_date: today,
+              modality: "bike",
+              summary: {
+                duration_min: durationMin,
+                distance_mi: distanceMi,
+                rpe,
+                notes,
+                session_type: sessionType,
+              },
+              completed_at: new Date().toISOString(),
             },
-            completed_at: new Date().toISOString(),
-          }, {
-            onConflict: 'user_id,scheduled_session_id',
-          });
+            {
+              onConflict: "user_id,scheduled_session_id",
+            },
+          );
+        }
+
+        // Only update progress for regular session types (not TT/events)
+        if (!["bike_tt_20min", "bike_century_event"].includes(sessionType)) {
+          const currentProgress = getBikeProgress(sessionType);
+          const nextValues = calculateNextProgression(sessionType, currentProgress);
+
+          const progressionHappened =
+            nextValues.suggested_duration_min > currentProgress.suggested_duration_min ||
+            (nextValues.suggested_reps && nextValues.suggested_reps > (currentProgress.suggested_reps || 0));
+
+          const updatedProgress: BikeProgress = {
+            session_type: sessionType,
+            last_duration_min: durationMin,
+            last_reps: sessionType === "intervals_ride" ? currentProgress.suggested_reps : undefined,
+            suggested_duration_min: nextValues.suggested_duration_min,
+            suggested_reps: nextValues.suggested_reps,
+            completions_since_increase: progressionHappened ? 0 : currentProgress.completions_since_increase + 1,
+            updated_at: new Date().toISOString(),
+          };
+
+          const stored = localStorage.getItem(STORAGE_KEY_BIKE_PROGRESS);
+          const progressMap: Record<string, BikeProgress> = stored ? JSON.parse(stored) : {};
+          progressMap[sessionType] = updatedProgress;
+          localStorage.setItem(STORAGE_KEY_BIKE_PROGRESS, JSON.stringify(progressMap));
+        }
+
+        return { success: true };
+      } catch (error) {
+        console.error("Error logging bike session:", error);
+        return { success: false, error: "Failed to save log" };
       }
-
-      // Only update progress for regular session types (not TT/events)
-      if (!['bike_tt_20min', 'bike_century_event'].includes(sessionType)) {
-        const currentProgress = getBikeProgress(sessionType);
-        const nextValues = calculateNextProgression(sessionType, currentProgress);
-        
-        const progressionHappened = 
-          nextValues.suggested_duration_min > currentProgress.suggested_duration_min ||
-          (nextValues.suggested_reps && nextValues.suggested_reps > (currentProgress.suggested_reps || 0));
-
-        const updatedProgress: BikeProgress = {
-          session_type: sessionType,
-          last_duration_min: durationMin,
-          last_reps: sessionType === 'intervals_ride' ? currentProgress.suggested_reps : undefined,
-          suggested_duration_min: nextValues.suggested_duration_min,
-          suggested_reps: nextValues.suggested_reps,
-          completions_since_increase: progressionHappened ? 0 : currentProgress.completions_since_increase + 1,
-          updated_at: new Date().toISOString(),
-        };
-
-        const stored = localStorage.getItem(STORAGE_KEY_BIKE_PROGRESS);
-        const progressMap: Record<string, BikeProgress> = stored ? JSON.parse(stored) : {};
-        progressMap[sessionType] = updatedProgress;
-        localStorage.setItem(STORAGE_KEY_BIKE_PROGRESS, JSON.stringify(progressMap));
-      }
-
-      return { success: true };
-    } catch (error) {
-      console.error('Error logging bike session:', error);
-      return { success: false, error: 'Failed to save log' };
-    }
-  }, [user, planKey, getBikeProgress, getCurrentWeekNumber]);
+    },
+    [user, planKey, getBikeProgress, getCurrentWeekNumber],
+  );
 
   /**
    * Get today's bike log if exists (from Supabase)
    */
-  const getBikeLogForToday = useCallback(async (sessionType: BikeSessionType): Promise<BikeLog | null> => {
-    if (!supabase || !user) return null;
+  const getBikeLogForToday = useCallback(
+    async (sessionType: BikeSessionType): Promise<BikeLog | null> => {
+      if (!supabase || !user) return null;
 
-    try {
-      const today = new Date().toISOString().split('T')[0];
+      try {
+        const today = new Date().toISOString().split("T")[0];
 
-      const { data, error } = await supabase
-        .from('bike_logs')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('session_date', today)
-        .eq('session_type', sessionType)
-        .maybeSingle();
-      
-      if (error || !data) return null;
-      
-      return {
-        id: data.id,
-        session_date: data.session_date,
-        session_type: data.session_type as BikeSessionType,
-        duration_min: data.duration_min,
-        distance_mi: data.distance_mi,
-        distance_km: data.distance_km,
-        time_seconds: data.time_seconds,
-        rpe: data.rpe,
-        notes: data.notes,
-        week_number: data.week_number,
-        created_at: data.created_at,
-      };
-    } catch {
-      return null;
-    }
-  }, [user]);
+        const { data, error } = await supabase
+          .from("bike_logs")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("session_date", today)
+          .eq("session_type", sessionType)
+          .maybeSingle();
+
+        if (error || !data) return null;
+
+        return {
+          id: data.id,
+          session_date: data.session_date,
+          session_type: data.session_type as BikeSessionType,
+          duration_min: data.duration_min,
+          distance_mi: data.distance_mi,
+          distance_km: data.distance_km,
+          time_seconds: data.time_seconds,
+          rpe: data.rpe,
+          notes: data.notes,
+          week_number: data.week_number,
+          created_at: data.created_at,
+        };
+      } catch {
+        return null;
+      }
+    },
+    [user],
+  );
 
   /**
    * Get bike history for a session type (from Supabase)
    */
-  const getBikeHistory = useCallback(async (sessionType: BikeSessionType, limit: number = 5): Promise<BikeLog[]> => {
-    if (!supabase || !user) return [];
+  const getBikeHistory = useCallback(
+    async (sessionType: BikeSessionType, limit: number = 5): Promise<BikeLog[]> => {
+      if (!supabase || !user) return [];
 
-    try {
-      const { data, error } = await supabase
-        .from('bike_logs')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('session_type', sessionType)
-        .order('session_date', { ascending: false })
-        .limit(limit);
-      
-      if (error || !data) return [];
-      
-      return data.map(log => ({
-        id: log.id,
-        session_date: log.session_date,
-        session_type: log.session_type as BikeSessionType,
-        duration_min: log.duration_min,
-        distance_mi: log.distance_mi,
-        distance_km: log.distance_km,
-        time_seconds: log.time_seconds,
-        rpe: log.rpe,
-        notes: log.notes,
-        week_number: log.week_number,
-        created_at: log.created_at,
-      }));
-    } catch {
-      return [];
-    }
-  }, [user]);
+      try {
+        const { data, error } = await supabase
+          .from("bike_logs")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("session_type", sessionType)
+          .order("session_date", { ascending: false })
+          .limit(limit);
+
+        if (error || !data) return [];
+
+        return data.map((log) => ({
+          id: log.id,
+          session_date: log.session_date,
+          session_type: log.session_type as BikeSessionType,
+          duration_min: log.duration_min,
+          distance_mi: log.distance_mi,
+          distance_km: log.distance_km,
+          time_seconds: log.time_seconds,
+          rpe: log.rpe,
+          notes: log.notes,
+          week_number: log.week_number,
+          created_at: log.created_at,
+        }));
+      } catch {
+        return [];
+      }
+    },
+    [user],
+  );
 
   return {
     // Settings (from Supabase via useTrackSettings)
@@ -363,24 +386,24 @@ export function useCyclingData() {
     hasSeenExplanation,
     planStartDate: bikeStartDate,
     isLoading: trackLoading,
-    
+
     // Computed
     currentWeekNumber: getCurrentWeekNumber(),
-    
+
     // Actions
     setBikePlanEnabled,
     setBikePlanKey,
     setDaysPerWeek,
     setBikeDays,
     markExplanationSeen,
-    
+
     // Query helpers
     isBikeDay,
     getBikeSessionForDayIndex,
     getBikeProgress,
     getBikeLogForToday,
     getBikeHistory,
-    
+
     // Logging
     logBikeSession,
   };
