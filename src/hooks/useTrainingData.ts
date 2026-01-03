@@ -173,6 +173,22 @@ export function useTrainingData() {
     return { error };
   };
 
+  // Update variant cycle for manual variant selection
+  const updateVariantCycle = async (newVariant: number) => {
+    if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
+
+    const { error } = await supabase
+      .from('training_blocks')
+      .update({ variant_cycle: newVariant })
+      .eq('id', trainingBlock.id);
+
+    if (!error) {
+      setTrainingBlock(prev => prev ? { ...prev, variant_cycle: newVariant } : null);
+    }
+
+    return { error };
+  };
+
   // Update training days and reassign workouts
   const updateTrainingDays = async (newDays: number[]) => {
     if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
@@ -622,6 +638,7 @@ export function useTrainingData() {
     refetch: fetchTrainingData,
     getDeloadInfo,
     updateDeloadSettings,
+    updateVariantCycle,
     weekOverride,
     switchProgram,
     setTestWeekOverride,
