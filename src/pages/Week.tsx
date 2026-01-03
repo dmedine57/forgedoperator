@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { startOfWeek, addDays } from 'date-fns';
+import { startOfWeek, addDays, addWeeks, format } from 'date-fns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrainingData } from '@/hooks/useTrainingData';
@@ -16,7 +16,7 @@ import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, CheckCircle2 } from 'lucide-react';
+import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, CheckCircle2 } from 'lucide-react';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -50,9 +50,15 @@ export default function Week() {
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const [weekOffset, setWeekOffset] = useState(0); // 0 = current week, 1-4 = future weeks
   
   const deloadInfo = getDeloadInfo();
   const todayWarning = getMostSevereWarning(today);
+  
+  // Calculate the week start based on offset
+  const currentWeekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+  const displayedWeekStart = addWeeks(currentWeekStart, weekOffset);
+  const isCurrentWeek = weekOffset === 0;
 
   // Check subscription after successful checkout
   useEffect(() => {
@@ -123,11 +129,44 @@ export default function Week() {
         {/* Trial Reminder */}
         <TrialReminderBanner />
 
-        {/* Week Header with Phase Indicator */}
+        {/* Week Header with Navigation */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-mono font-bold">THIS WEEK</h2>
+            <div className="flex items-center gap-2">
+              {/* Back to current week - only show when viewing future */}
+              {!isCurrentWeek && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setWeekOffset(0)}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+              )}
+              <div>
+                <h2 className="text-xl font-mono font-bold">
+                  {isCurrentWeek ? 'THIS WEEK' : `WEEK +${weekOffset}`}
+                </h2>
+                {!isCurrentWeek && (
+                  <p className="text-xs font-mono text-muted-foreground">
+                    {format(displayedWeekStart, 'MMM d')} – {format(addDays(displayedWeekStart, 6), 'MMM d')}
+                  </p>
+                )}
+              </div>
+              {/* Forward navigation - up to 4 weeks */}
+              {weekOffset < 4 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setWeekOffset(prev => Math.min(prev + 1, 4))}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
             {loading && (
               <span className="text-xs text-muted-foreground animate-pulse ml-2">Loading...</span>
             )}
@@ -142,10 +181,34 @@ export default function Week() {
           {crossfitPlanEnabled && (
             <CrossFitPhaseIndicator 
               planKey={crossfitPlanKey} 
-              currentWeek={crossfitWeekNumber} 
+              currentWeek={crossfitWeekNumber + weekOffset} 
             />
           )}
         </div>
+        
+        {/* Preview Mode Banner */}
+        {!isCurrentWeek && (
+          <Card className="bg-blue-950/40 border-blue-600/50 mb-4">
+            <CardHeader className="py-2 px-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-blue-400" />
+                  <CardDescription className="text-xs text-blue-300/80 font-mono">
+                    Previewing future week — read-only view
+                  </CardDescription>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setWeekOffset(0)}
+                  className="text-blue-400 text-xs font-mono h-6 px-2"
+                >
+                  Back to Today
+                </Button>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
 
         {/* Variant/Phase Update Banner */}
         {variantUpdateBanner && (() => {
@@ -273,25 +336,33 @@ export default function Week() {
 
         {/* Days Grid */}
         <div className="grid grid-cols-7 gap-2 mb-8">
-          {DAYS.map((day, index) => (
-            <div
-              key={day}
-              className={`text-center py-2 rounded font-mono text-xs ${
-                index === today
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-card/50 text-muted-foreground'
-              }`}
-            >
-              {day}
-            </div>
-          ))}
+          {DAYS.map((day, index) => {
+            const dayDate = addDays(displayedWeekStart, index);
+            const isToday = isCurrentWeek && index === today;
+            
+            return (
+              <div
+                key={day}
+                className={`text-center py-2 rounded font-mono text-xs ${
+                  isToday
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card/50 text-muted-foreground'
+                }`}
+              >
+                <div>{day}</div>
+                {!isCurrentWeek && (
+                  <div className="text-[10px] opacity-70">{format(dayDate, 'd')}</div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Workout Cards */}
         <div className="space-y-3">
           {DAYS.map((day, index) => {
             const workout = getWorkoutForDay(index);
-            const isToday = index === today;
+            const isToday = isCurrentWeek && index === today;
             const runSession = isRunDay(index) ? getRunSessionForDayIndex(index) : null;
             const runTemplate = runSession ? RUN_TEMPLATES[runSession] : null;
             const bikeInfo = isBikeDay(index) ? getBikeSessionForDayIndex(index) : null;
@@ -302,7 +373,7 @@ export default function Week() {
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
             // Get fatigue warning for this day (but not today, that's shown above)
-            const dayWarning = index !== today ? getMostSevereWarning(index) : null;
+            const dayWarning = isCurrentWeek && index !== today ? getMostSevereWarning(index) : null;
             
             // Cards to show for this day
             const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'conditioning' | 'crossfit'; data: any }> = [];
@@ -344,31 +415,40 @@ export default function Week() {
                 )}
                 {cards.map((card, cardIdx) => {
                   // Check if this workout is completed (lift uses workout_log, others use date-based log lookup)
-                  const isLiftCompleted = card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
+                  // Only check completions for current week
+                  const isLiftCompleted = isCurrentWeek && card.type === 'lift' && card.data.id ? isWorkoutCompleted(card.data.id) : false;
                   
-                   // For run/bike/crossfit/conditioning, check directly by date
+                   // For run/bike/crossfit/conditioning, check directly by date (only for current week)
                    let isSessionCompleted = false;
-                   if (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning') {
-                     const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
-                     const targetDate = addDays(weekStart, index);
+                   if (isCurrentWeek && (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning')) {
+                     const targetDate = addDays(displayedWeekStart, index);
                      isSessionCompleted = isDateCompleted(targetDate, card.type);
                    }
                   
                   const isCompleted = isLiftCompleted || isSessionCompleted;
                   
+                  // Handler for card click - only navigate for current week
+                  const handleCardClick = () => {
+                    if (!isCurrentWeek) {
+                      toast.info('This is a preview of a future week. Navigate back to this week to log workouts.');
+                      return;
+                    }
+                    if (card.type === 'lift') navigate(`/workout/${index}`);
+                    else if (card.type === 'run') navigate(`/run/${index}`);
+                    else if (card.type === 'bike') navigate(`/bike/${index}`);
+                    else if (card.type === 'crossfit') navigate(`/crossfit/${index}`);
+                    else navigate(`/conditioning/${index}`);
+                  };
+                  
                   return (
                   <Card
                     key={`${day}-${card.type}`}
-                    className={`bg-card/50 border-border/50 transition-all cursor-pointer hover:bg-card/70 ${
+                    className={`bg-card/50 border-border/50 transition-all ${
+                      isCurrentWeek ? 'cursor-pointer hover:bg-card/70' : 'cursor-default opacity-80'
+                    } ${
                       isToday ? 'ring-1 ring-primary/50' : ''
                     } ${isCompleted ? 'border-green-500/50 bg-green-950/20' : ''}`}
-                    onClick={() => {
-                      if (card.type === 'lift') navigate(`/workout/${index}`);
-                      else if (card.type === 'run') navigate(`/run/${index}`);
-                      else if (card.type === 'bike') navigate(`/bike/${index}`);
-                      else if (card.type === 'crossfit') navigate(`/crossfit/${index}`);
-                      else navigate(`/conditioning/${index}`);
-                    }}
+                    onClick={handleCardClick}
                   >
                     <CardHeader className="py-3 px-4">
                       <div className="flex items-center justify-between">
