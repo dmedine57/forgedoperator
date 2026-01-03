@@ -41,6 +41,7 @@ import TrainingDayPicker from '@/components/TrainingDayPicker';
 import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
+import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
 import KilroyFooter from '@/components/KilroyFooter';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
@@ -58,7 +59,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, role, subscription, signOut, refreshProfile } = useAuth();
-  const { trainingBlock, switchProgram, updateTrainingDays, refetch: refetchTrainingData } = useTrainingData();
+  const { trainingBlock, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
   const { 
     runPlanEnabled, 
     runDays, 
@@ -334,35 +335,25 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Strength Plan Toggle */}
-        <Card className="bg-card/50 border-border/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-mono text-lg">
-              <Dumbbell className="w-5 h-5 text-primary" />
-              STRENGTH PLAN
-            </CardTitle>
-            <CardDescription className="font-mono text-xs">
-              Show lifting missions on your schedule
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="lift-plan-toggle" className="font-mono text-sm">
-                Enable Lifting
-              </Label>
-              <Switch
-                id="lift-plan-toggle"
-                checked={liftPlanEnabled}
-                onCheckedChange={setLiftPlanEnabled}
-              />
-            </div>
-            {!liftPlanEnabled && (
-              <p className="text-xs text-muted-foreground font-mono mt-2">
-                Your lifting history and progress are preserved.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        {/* Strength Plan Settings with Variant Selector */}
+        <StrengthPlanSettings
+          enabled={liftPlanEnabled}
+          currentVariant={getVariantCycle()}
+          currentWeekNumber={getDeloadInfo().currentWeek}
+          blockSequence={trainingBlock?.block_sequence || 1}
+          templateKey={currentTemplateKey}
+          templateTitle={PROGRAM_TEMPLATES[currentTemplateKey]?.shortTitle || '4-Day Upper/Lower'}
+          onEnabledChange={setLiftPlanEnabled}
+          onVariantChange={async (variant) => {
+            const { error } = await updateVariantCycle(variant);
+            if (error) {
+              toast({ variant: 'destructive', title: 'Error', description: error.message });
+            } else {
+              await refetchTrainingData();
+              toast({ title: 'Variant Updated', description: `Switched to Variant ${String.fromCharCode(65 + variant)}` });
+            }
+          }}
+        />
 
         {/* Program Selection - only show if lifting enabled */}
         {liftPlanEnabled && (
