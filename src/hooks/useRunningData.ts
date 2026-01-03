@@ -212,21 +212,22 @@ export function useRunningData() {
     notes?: string,
     timeSeconds?: number,
     scheduledSessionId?: string,
-    programInstanceId?: string
+    programInstanceId?: string,
+    sessionDate?: string
   ): Promise<{ success: boolean; error?: string }> => {
     if (!supabase || !user) {
       return { success: false, error: 'Not authenticated' };
     }
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const session_date = sessionDate || new Date().toISOString().split('T')[0];
 
       // Insert log to Supabase
       const { error } = await supabase
         .from('run_logs')
         .insert({
           user_id: user.id,
-          session_date: today,
+          session_date,
           session_type: sessionType,
           duration_min: durationMin,
           distance_mi: distanceMi,
@@ -250,7 +251,7 @@ export function useRunningData() {
           .upsert({
             user_id: user.id,
             scheduled_session_id: scheduledSessionId,
-            session_date: today,
+            session_date,
             modality: 'run',
             summary: {
               duration_min: durationMin,

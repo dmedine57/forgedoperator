@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { startOfWeek, addDays, format } from 'date-fns';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
@@ -59,14 +60,18 @@ export default function RunDay() {
   const dayName = DAYS[dayNum];
   const fatigueWarning = getMostSevereWarning(dayNum);
   
+  // Calculate the target date for this day
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+  const targetDate = addDays(weekStart, dayNum);
+  const targetDateStr = format(targetDate, 'yyyy-MM-dd');
+  
   // Get run session for this day
   const sessionType = getRunSessionForDayIndex(dayNum);
   const template = sessionType ? RUN_TEMPLATES[sessionType] : null;
   const progress = sessionType ? getRunProgress(sessionType) : null;
   
-  // Check if already completed via date-based lookup
-  const today = new Date();
-  const existingCompletion = getCompletionForDate(today, 'run');
+  // Check if already completed via date-based lookup for this specific day
+  const existingCompletion = getCompletionForDate(targetDate, 'run');
   
   // Fetch existing log asynchronously (backup check)
   const [existingLog, setExistingLog] = useState<RunLog | null>(null);
@@ -142,7 +147,8 @@ export default function RunDay() {
       notes || undefined,
       undefined, // timeSeconds
       undefined, // scheduledSessionId - not needed, we track by date
-      undefined  // programInstanceId
+      undefined, // programInstanceId
+      targetDateStr // session date for this specific day
     );
 
     setIsLogging(false);
