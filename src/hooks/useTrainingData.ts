@@ -609,10 +609,10 @@ export function useTrainingData() {
   const dismissNewBlockBanner = () => setNewBlockBanner(false);
   const dismissVariantUpdateBanner = () => setVariantUpdateBanner(false);
   
-  // Get current variant cycle for UI display (phase-aware)
+  // Get current variant cycle for UI display - use stored variant_cycle from DB
   const getVariantCycle = (): number => {
-    const deloadInfo = getDeloadInfo();
-    return getPhaseVariantCycle(deloadInfo.phase);
+    // Use the stored variant_cycle from the training block (allows manual override)
+    return trainingBlock?.variant_cycle ?? 0;
   };
   
   // Get current training phase
