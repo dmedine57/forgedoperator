@@ -135,7 +135,8 @@ export default function Week() {
           {trainingBlock && liftPlanEnabled && !crossfitPlanEnabled && (
             <PhaseIndicator 
               blockSequence={trainingBlock.block_sequence || 0} 
-              currentWeek={currentWeek} 
+              currentWeek={currentWeek}
+              variantCycle={trainingBlock.variant_cycle ?? undefined}
             />
           )}
           {crossfitPlanEnabled && (

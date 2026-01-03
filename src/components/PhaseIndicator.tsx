@@ -4,6 +4,7 @@ import { TrainingPhase, getTrainingPhase } from '@/lib/supabase';
 interface PhaseIndicatorProps {
   blockSequence: number;
   currentWeek: number;
+  variantCycle?: number; // Manual variant override (0=A, 1=B, 2=C, 3=D)
 }
 
 const PHASE_CONFIG: Record<TrainingPhase, {
@@ -57,8 +58,22 @@ const PHASE_CONFIG: Record<TrainingPhase, {
   },
 };
 
-export default function PhaseIndicator({ blockSequence, currentWeek }: PhaseIndicatorProps) {
-  const phase = getTrainingPhase(blockSequence, currentWeek);
+export default function PhaseIndicator({ blockSequence, currentWeek, variantCycle }: PhaseIndicatorProps) {
+  // If variantCycle is provided, map it directly to a phase for display
+  // Otherwise fall back to calculating from block sequence
+  const getPhaseFromVariant = (variant: number): TrainingPhase => {
+    switch (variant) {
+      case 0: return 'base_a';
+      case 1: return 'base_b';
+      case 2: return 'base_c';
+      case 3: return 'peak';
+      default: return 'base_a';
+    }
+  };
+  
+  const phase = variantCycle !== undefined 
+    ? getPhaseFromVariant(variantCycle) 
+    : getTrainingPhase(blockSequence, currentWeek);
   const config = PHASE_CONFIG[phase];
   
   // Calculate position in 10-block cycle (1-indexed for display)
