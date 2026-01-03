@@ -19,6 +19,7 @@ import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import AdminFeedback from "./pages/AdminFeedback";
+import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ function AppRouter() {
       <Routes>
         <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/install" element={<Install />} />
         <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
@@ -83,6 +85,7 @@ function AppRouter() {
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
+      <Route path="/install" element={<Install />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
       <Route path="/auth" element={<Navigate to="/" replace />} />
