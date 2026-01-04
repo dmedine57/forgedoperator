@@ -44,7 +44,8 @@ const handler = async (req: Request): Promise<Response> => {
     
     console.log(`New user registered: ${email}`);
 
-    const emailResponse = await resend.emails.send({
+    // Send admin notification
+    const adminEmailResponse = await resend.emails.send({
       from: "Forged Operator <onboarding@resend.dev>",
       to: ["dmedine57@gmail.com"],
       subject: "🆕 New User Registration - Forged Operator",
@@ -65,9 +66,117 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Admin notification sent:", adminEmailResponse);
 
-    return new Response(JSON.stringify({ success: true, emailResponse }), {
+    // Send welcome email to new user
+    let welcomeEmailResponse = null;
+    if (email) {
+      welcomeEmailResponse = await resend.emails.send({
+        from: "Forged Operator <onboarding@resend.dev>",
+        to: [email],
+        subject: "Welcome to Forged Operator",
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #1a1a1a; color: #e5e5e5; padding: 40px 30px;">
+            <h1 style="color: #ffffff; font-size: 28px; margin-bottom: 24px; font-weight: 700;">
+              Welcome to Forged Operator.
+            </h1>
+            
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px; color: #e5e5e5;">
+              You're officially onboard, and we're glad you're here.
+            </p>
+            
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 32px; color: #a3a3a3;">
+              Since Forged Operator is still in an early release phase, a few quick steps will help you get the best experience and allow us to improve the app quickly based on real feedback.
+            </p>
+            
+            <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+              <h2 style="color: #ffffff; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                Step 1: Complete Your Onboarding
+              </h2>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 12px;">
+                When you first log in, you'll be guided through a short onboarding flow. This sets your goals, availability, and training focus so the app can build the right Battle Rhythm for you.
+              </p>
+              <p style="font-size: 15px; line-height: 1.6; color: #e5e5e5; font-style: italic;">
+                Take your time and answer honestly—this drives everything that follows.
+              </p>
+            </div>
+            
+            <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+              <h2 style="color: #ffffff; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                Step 2: Install the App to Your Phone
+              </h2>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 16px;">
+                Forged Operator works best when installed like a native app.
+              </p>
+              <p style="font-size: 15px; line-height: 1.6; color: #e5e5e5; margin-bottom: 8px;">
+                To do this:
+              </p>
+              <ul style="font-size: 15px; line-height: 1.8; color: #a3a3a3; padding-left: 20px; margin-bottom: 16px;">
+                <li>Go to the <strong style="color: #e5e5e5;">Profile</strong> section inside the app</li>
+                <li>Look for the <strong style="color: #e5e5e5;">Install App</strong> button</li>
+                <li>Follow the prompt to add Forged Operator to your home screen</li>
+              </ul>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3;">
+                Once installed, it will open full-screen like a normal app and be easier to access daily.
+              </p>
+            </div>
+            
+            <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+              <h2 style="color: #ffffff; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                Step 3: Where to Leave Feedback
+              </h2>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 16px;">
+                Your feedback matters—especially at this stage.
+              </p>
+              <p style="font-size: 15px; line-height: 1.6; color: #e5e5e5; margin-bottom: 8px;">
+                To send feedback:
+              </p>
+              <ul style="font-size: 15px; line-height: 1.8; color: #a3a3a3; padding-left: 20px; margin-bottom: 16px;">
+                <li>Open the <strong style="color: #e5e5e5;">Profile</strong> section</li>
+                <li>Tap <strong style="color: #e5e5e5;">Feedback</strong></li>
+                <li>Share what you noticed, liked, or think could be improved</li>
+              </ul>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3;">
+                If something feels confusing, slow, or broken, that's exactly the kind of input we're looking for.
+              </p>
+            </div>
+            
+            <div style="background-color: #3b2a1a; border-left: 4px solid #f59e0b; border-radius: 4px; padding: 20px; margin-bottom: 32px;">
+              <h3 style="color: #fbbf24; font-size: 16px; margin-bottom: 8px; font-weight: 600;">
+                If You Notice a Glitch or Issue
+              </h3>
+              <p style="font-size: 15px; line-height: 1.6; color: #e5e5e5; margin-bottom: 8px;">
+                If possible, please take a screenshot of the issue before submitting feedback. Screenshots help us diagnose and fix problems much faster.
+              </p>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3;">
+                Even a quick note like "this screen didn't load" or "this button didn't work" is helpful.
+              </p>
+            </div>
+            
+            <div style="border-top: 1px solid #404040; padding-top: 24px; margin-top: 32px;">
+              <p style="font-size: 15px; line-height: 1.6; color: #e5e5e5; margin-bottom: 20px;">
+                Thanks again for being part of Forged Operator—especially as an early user. Your input is directly shaping how this system evolves.
+              </p>
+              <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 8px;">
+                Train with discipline.<br/>
+                Build sustainable performance.
+              </p>
+              <p style="font-size: 15px; color: #737373; margin-top: 24px;">
+                — The Forged Operator Team
+              </p>
+            </div>
+          </div>
+        `,
+      });
+
+      console.log("Welcome email sent:", welcomeEmailResponse);
+    }
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      adminEmail: adminEmailResponse,
+      welcomeEmail: welcomeEmailResponse 
+    }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
