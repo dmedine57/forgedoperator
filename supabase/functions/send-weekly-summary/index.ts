@@ -311,7 +311,7 @@ const handler = async (req: Request): Promise<Response> => {
       try {
         const html = generateUserEmailHtml(stats);
         await resend.emails.send({
-          from: "Forged Operator <onboarding@resend.dev>",
+          from: "Forged Operator <noreply@mail.forgedoperator.com>",
           to: [stats.email],
           subject: "⚔️ Your Weekly SITREP - Forged Operator",
           html,
@@ -328,7 +328,7 @@ const handler = async (req: Request): Promise<Response> => {
     try {
       const adminHtml = generateAdminEmailHtml(userStats);
       await resend.emails.send({
-        from: "Forged Operator <onboarding@resend.dev>",
+        from: "Forged Operator <noreply@mail.forgedoperator.com>",
         to: ["dmedine57@gmail.com"],
         subject: `📊 Weekly Admin Report - ${userStats.length} Active Users`,
         html: adminHtml,
