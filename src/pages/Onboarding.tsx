@@ -193,10 +193,13 @@ export default function Onboarding() {
       // Determine the lifting template to use
       const templateKey = determineLiftingTemplate();
 
-      // Step 1: Update profile with all onboarding data + onboarding_complete
+      // Step 1: Upsert profile with all onboarding data + onboarding_complete
+      // Using upsert to handle both new users (no profile yet) and existing users
       const { error: profileError } = await supabase
         .from('profiles')
-        .update({
+        .upsert({
+          id: user.id,
+          email: user.email,
           primary_goals: objectives,
           focus_mode: focusMode,
           experience_level: experienceLevel,
@@ -219,8 +222,7 @@ export default function Onboarding() {
           lifting_days_per_week: daysPerWeek,
           onboarding_complete: true,
           updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
+        }, { onConflict: 'id' });
 
       if (profileError) {
         const errMsg = profileError.message || 'Unknown error';
