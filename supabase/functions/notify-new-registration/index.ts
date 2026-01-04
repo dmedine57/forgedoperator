@@ -146,7 +146,7 @@ const sendWelcomeToAll = async (): Promise<Response> => {
 
     try {
       const emailResponse = await resend.emails.send({
-        from: "Forged Operator <onboarding@resend.dev>",
+        from: "Forged Operator <noreply@mail.forgedoperator.com>",
         to: [profile.email],
         subject: "Welcome to Forged Operator",
         html: welcomeHtml,
@@ -154,6 +154,9 @@ const sendWelcomeToAll = async (): Promise<Response> => {
 
       console.log(`Welcome email sent to ${profile.email}:`, emailResponse);
       results.push({ email: profile.email, success: true, response: emailResponse });
+      
+      // Rate limit: wait 600ms between emails to stay under 2 req/sec
+      await new Promise(resolve => setTimeout(resolve, 600));
     } catch (err: any) {
       console.error(`Failed to send to ${profile.email}:`, err);
       results.push({ email: profile.email, success: false, error: err.message });
@@ -202,7 +205,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send admin notification
     const adminEmailResponse = await resend.emails.send({
-      from: "Forged Operator <onboarding@resend.dev>",
+      from: "Forged Operator <noreply@mail.forgedoperator.com>",
       to: ["dmedine57@gmail.com"],
       subject: "🆕 New User Registration - Forged Operator",
       html: `
@@ -228,7 +231,7 @@ const handler = async (req: Request): Promise<Response> => {
     let welcomeEmailResponse = null;
     if (email) {
       welcomeEmailResponse = await resend.emails.send({
-        from: "Forged Operator <onboarding@resend.dev>",
+        from: "Forged Operator <noreply@mail.forgedoperator.com>",
         to: [email],
         subject: "Welcome to Forged Operator",
         html: getWelcomeEmailHtml(),
