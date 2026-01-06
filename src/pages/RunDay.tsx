@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { startOfWeek, addDays, format } from 'date-fns';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
+import { useWorkoutDraft, generateDraftKey, CardioDraftState } from '@/hooks/useWorkoutDraft';
+import { useAuth } from '@/hooks/useAuth';
 import { RUN_TEMPLATES, RunSessionType, RUN_PLANS, RunLog } from '@/lib/runTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
+import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { 
   ArrowLeft, 
   Play, 
@@ -42,6 +45,7 @@ export default function RunDay() {
   const navigate = useNavigate();
   const { dayIndex } = useParams();
   const { toast } = useToast();
+  const { user } = useAuth();
   const { trainingBlock } = useTrainingData();
   const { 
     getRunSessionForDayIndex, 
@@ -93,14 +97,41 @@ export default function RunDay() {
   const prescription = sessionType ? getPrescriptionForSession(sessionType, currentWeek) : null;
   const currentPlan = getCurrentPlan();
 
-  // Form state
-  const [missionStarted, setMissionStarted] = useState(false);
-  const [durationMin, setDurationMin] = useState<string>(
-    progress?.suggested_duration_min?.toString() || ''
+  // Draft key for persistence
+  const draftKey = useMemo(() => 
+    generateDraftKey(user?.id, targetDateStr, 'run', dayNum),
+    [user?.id, targetDateStr, dayNum]
   );
-  const [distanceMi, setDistanceMi] = useState<string>('');
-  const [rpe, setRpe] = useState<string>('');
-  const [notes, setNotes] = useState<string>('');
+
+  // Initial draft state
+  const initialDraftState: CardioDraftState = useMemo(() => ({
+    workoutType: 'run',
+    sessionType: sessionType || '',
+    dayIndex: dayNum,
+    sessionStarted: false,
+    durationMin: progress?.suggested_duration_min?.toString() || '',
+    distanceMi: '',
+    timeInput: '',
+    rpe: '',
+    notes: '',
+    lastUpdated: Date.now()
+  }), [sessionType, dayNum, progress?.suggested_duration_min]);
+
+  // Use draft hook
+  const {
+    draftState,
+    setDraftState,
+    showResumeBanner,
+    resumeDraft,
+    discardDraft,
+    clearDraft,
+    saveDraft
+  } = useWorkoutDraft<CardioDraftState>({
+    draftKey,
+    initialState: initialDraftState,
+    debounceMs: 300
+  });
+
   const [isLogging, setIsLogging] = useState(false);
 
   // If not a run day, redirect
@@ -141,10 +172,10 @@ export default function RunDay() {
     
     const result = await logRunSession(
       sessionType,
-      durationMin ? parseInt(durationMin) : undefined,
-      distanceMi ? parseFloat(distanceMi) : undefined,
-      rpe ? parseInt(rpe) : undefined,
-      notes || undefined,
+      draftState.durationMin ? parseInt(draftState.durationMin) : undefined,
+      draftState.distanceMi ? parseFloat(draftState.distanceMi) : undefined,
+      draftState.rpe ? parseInt(draftState.rpe) : undefined,
+      draftState.notes || undefined,
       undefined, // timeSeconds
       undefined, // scheduledSessionId - not needed, we track by date
       undefined, // programInstanceId
@@ -154,16 +185,18 @@ export default function RunDay() {
     setIsLogging(false);
 
     if (result.success) {
+      clearDraft(); // Clear draft on success
       toast({
         title: 'Run Mission Complete',
         description: `${template.title} logged successfully.`,
       });
       navigate('/week');
     } else {
+      saveDraft(); // Save draft on failure
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: result.error || 'Failed to log run.',
+        title: 'Save Failed',
+        description: 'Your progress is safe. ' + (result.error || 'Failed to log run.'),
       });
     }
   };
@@ -256,8 +289,17 @@ export default function RunDay() {
       </header>
 
       <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
+        {/* Resume Banner */}
+        {showResumeBanner && (
+          <DraftResumeBanner
+            onResume={resumeDraft}
+            onDiscard={discardDraft}
+            workoutType="run session"
+          />
+        )}
+
         {/* Fatigue Warning */}
-        {fatigueWarning && !missionStarted && (
+        {fatigueWarning && !draftState.sessionStarted && (
           <FatigueWarningBanner warning={fatigueWarning} />
         )}
 
@@ -312,10 +354,10 @@ export default function RunDay() {
         </Card>
 
         {/* Mission Controls */}
-        {!missionStarted ? (
+        {!draftState.sessionStarted ? (
           <Button 
             className="w-full font-mono py-6 text-lg"
-            onClick={() => setMissionStarted(true)}
+            onClick={() => setDraftState(prev => ({ ...prev, sessionStarted: true }))}
           >
             <Play className="w-5 h-5 mr-2" />
             START RUN MISSION
@@ -338,8 +380,8 @@ export default function RunDay() {
                 <Input
                   type="number"
                   placeholder={progress?.suggested_duration_min?.toString() || '20'}
-                  value={durationMin}
-                  onChange={(e) => setDurationMin(e.target.value)}
+                  value={draftState.durationMin}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, durationMin: e.target.value }))}
                   className="font-mono"
                 />
               </div>
@@ -354,8 +396,8 @@ export default function RunDay() {
                   type="number"
                   step="0.1"
                   placeholder="e.g., 3.5"
-                  value={distanceMi}
-                  onChange={(e) => setDistanceMi(e.target.value)}
+                  value={draftState.distanceMi}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, distanceMi: e.target.value }))}
                   className="font-mono"
                 />
               </div>
@@ -371,8 +413,8 @@ export default function RunDay() {
                   min={1}
                   max={10}
                   placeholder="e.g., 6"
-                  value={rpe}
-                  onChange={(e) => setRpe(e.target.value)}
+                  value={draftState.rpe}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, rpe: e.target.value }))}
                   className="font-mono"
                 />
               </div>
@@ -382,8 +424,8 @@ export default function RunDay() {
                 <Label className="font-mono text-xs">AFTER ACTION NOTES</Label>
                 <Textarea
                   placeholder="How did it feel? Any observations..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  value={draftState.notes}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, notes: e.target.value }))}
                   className="font-mono min-h-[80px]"
                 />
               </div>

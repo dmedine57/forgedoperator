@@ -635,6 +635,130 @@ export type Database = {
           },
         ]
       }
+      strength_log_exercises: {
+        Row: {
+          created_at: string
+          exercise_key: string | null
+          exercise_name: string
+          id: string
+          order_index: number
+          slot_key: string | null
+          strength_log_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_key?: string | null
+          exercise_name: string
+          id?: string
+          order_index?: number
+          slot_key?: string | null
+          strength_log_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_key?: string | null
+          exercise_name?: string
+          id?: string
+          order_index?: number
+          slot_key?: string | null
+          strength_log_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_log_exercises_strength_log_id_fkey"
+            columns: ["strength_log_id"]
+            isOneToOne: false
+            referencedRelation: "strength_logs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_log_sets: {
+        Row: {
+          created_at: string
+          id: string
+          is_complete: boolean
+          reps: number | null
+          rpe: number | null
+          set_index: number
+          strength_log_exercise_id: string
+          user_id: string
+          weight: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_complete?: boolean
+          reps?: number | null
+          rpe?: number | null
+          set_index?: number
+          strength_log_exercise_id: string
+          user_id: string
+          weight?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_complete?: boolean
+          reps?: number | null
+          rpe?: number | null
+          set_index?: number
+          strength_log_exercise_id?: string
+          user_id?: string
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_log_sets_strength_log_exercise_id_fkey"
+            columns: ["strength_log_exercise_id"]
+            isOneToOne: false
+            referencedRelation: "strength_log_exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_logs: {
+        Row: {
+          created_at: string
+          day_index: number | null
+          id: string
+          notes: string | null
+          program_key: string | null
+          rpe: number | null
+          session_date: string
+          updated_at: string
+          user_id: string
+          workout_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          day_index?: number | null
+          id?: string
+          notes?: string | null
+          program_key?: string | null
+          rpe?: number | null
+          session_date: string
+          updated_at?: string
+          user_id: string
+          workout_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          day_index?: number | null
+          id?: string
+          notes?: string | null
+          program_key?: string | null
+          rpe?: number | null
+          session_date?: string
+          updated_at?: string
+          user_id?: string
+          workout_id?: string | null
+        }
+        Relationships: []
+      }
       subscription_status: {
         Row: {
           current_period_end: string | null

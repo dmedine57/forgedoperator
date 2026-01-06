@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useCyclingData } from "@/hooks/useCyclingData";
 import { useFatigueWarnings } from "@/hooks/useFatigueWarnings";
 import { useSessionCompletions } from "@/hooks/useSessionCompletions";
+import { useWorkoutDraft, generateDraftKey, CardioDraftState } from "@/hooks/useWorkoutDraft";
+import { useAuth } from "@/hooks/useAuth";
 import {
   BIKE_TEMPLATES,
   BikeSessionType,
@@ -18,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import FatigueWarningBanner from "@/components/FatigueWarningBanner";
+import DraftResumeBanner from "@/components/DraftResumeBanner";
 import { startOfWeek, addDays, format } from "date-fns";
 import { ArrowLeft, Play, Check, Clock, Target, Bike, TrendingUp, MapPin, Timer, AlertCircle } from "lucide-react";
 import KilroyFooter from "@/components/KilroyFooter";
@@ -59,6 +62,7 @@ export default function BikeDay() {
   const navigate = useNavigate();
   const { dayIndex } = useParams();
   const { toast } = useToast();
+  const { user } = useAuth();
   const {
     getBikeSessionForDayIndex,
     getBikeProgress,
@@ -111,14 +115,42 @@ export default function BikeDay() {
   const isLongEvent = sessionType === "bike_century_event" || sessionType === "bike_sportive_50mi";
   const is40kTT = sessionType === "bike_tt_40k";
 
-  // Form state
-  const [missionStarted, setMissionStarted] = useState(false);
-  const [durationMin, setDurationMin] = useState<string>("");
-  const [distanceMi, setDistanceMi] = useState<string>(eventDistanceInfo?.distance_mi?.toString() || "");
-  const [distanceKm, setDistanceKm] = useState<string>(eventDistanceInfo?.distance_km?.toString() || "");
-  const [timeInput, setTimeInput] = useState<string>("");
-  const [rpe, setRpe] = useState<string>("");
-  const [notes, setNotes] = useState<string>("");
+  // Draft key for persistence
+  const draftKey = useMemo(() => 
+    generateDraftKey(user?.id, targetDateStr, 'bike', dayNum),
+    [user?.id, targetDateStr, dayNum]
+  );
+
+  // Initial draft state
+  const initialDraftState: CardioDraftState = useMemo(() => ({
+    workoutType: 'bike',
+    sessionType: sessionType || '',
+    dayIndex: dayNum,
+    sessionStarted: false,
+    durationMin: '',
+    distanceMi: eventDistanceInfo?.distance_mi?.toString() || '',
+    distanceKm: eventDistanceInfo?.distance_km?.toString() || '',
+    timeInput: '',
+    rpe: '',
+    notes: '',
+    lastUpdated: Date.now()
+  }), [sessionType, dayNum, eventDistanceInfo]);
+
+  // Use draft hook
+  const {
+    draftState,
+    setDraftState,
+    showResumeBanner,
+    resumeDraft,
+    discardDraft,
+    clearDraft,
+    saveDraft
+  } = useWorkoutDraft<CardioDraftState>({
+    draftKey,
+    initialState: initialDraftState,
+    debounceMs: 300
+  });
+
   const [isLogging, setIsLogging] = useState(false);
   const [timeError, setTimeError] = useState<string>("");
 
@@ -189,11 +221,11 @@ export default function BikeDay() {
   const validateTimeInput = (): boolean => {
     if (!isTimedSession) return true;
 
-    const format = isLongEvent ? "h:mm:ss" : "mm:ss";
-    const seconds = parseTimeToSeconds(timeInput, format);
+    const fmt = isLongEvent ? "h:mm:ss" : "mm:ss";
+    const seconds = parseTimeToSeconds(draftState.timeInput, fmt);
 
     if (!seconds) {
-      setTimeError(`Enter time as ${format === "h:mm:ss" ? "h:mm:ss (e.g., 5:30:00)" : "mm:ss (e.g., 20:00)"}`);
+      setTimeError(`Enter time as ${fmt === "h:mm:ss" ? "h:mm:ss (e.g., 5:30:00)" : "mm:ss (e.g., 20:00)"}`);
       return false;
     }
 
@@ -237,20 +269,20 @@ export default function BikeDay() {
     let timeSeconds: number | undefined;
     let durationMinValue: number | undefined;
 
-    if (isTimedSession && timeInput) {
-      const format = isLongEvent ? "h:mm:ss" : "mm:ss";
-      timeSeconds = parseTimeToSeconds(timeInput, format) || undefined;
+    if (isTimedSession && draftState.timeInput) {
+      const fmt = isLongEvent ? "h:mm:ss" : "mm:ss";
+      timeSeconds = parseTimeToSeconds(draftState.timeInput, fmt) || undefined;
       durationMinValue = timeSeconds ? Math.round(timeSeconds / 60) : undefined;
-    } else if (durationMin) {
-      durationMinValue = parseInt(durationMin);
+    } else if (draftState.durationMin) {
+      durationMinValue = parseInt(draftState.durationMin);
     }
 
     const result = await logBikeSession(
       sessionType,
       durationMinValue,
-      distanceMi ? parseFloat(distanceMi) : undefined,
-      rpe ? parseInt(rpe) : undefined,
-      notes || undefined,
+      draftState.distanceMi ? parseFloat(draftState.distanceMi) : undefined,
+      draftState.rpe ? parseInt(draftState.rpe) : undefined,
+      draftState.notes || undefined,
       timeSeconds,
       undefined, // scheduledSessionId - not needed, we track by date
       undefined, // programInstanceId
@@ -260,12 +292,19 @@ export default function BikeDay() {
     setIsLogging(false);
 
     if (result.success) {
+      clearDraft(); // Clear draft on success
       toast({
         title: "Ride Mission Complete",
         description: `${template.title} logged successfully.`,
       });
       navigate("/week");
     } else {
+      saveDraft(); // Save draft on failure
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Your progress is safe. " + (result.error || "Failed to log ride."),
+      });
       toast({
         variant: "destructive",
         title: "Error",
@@ -372,8 +411,17 @@ export default function BikeDay() {
       </header>
 
       <main className="flex-1 container mx-auto px-4 py-6 space-y-6">
+        {/* Resume Banner */}
+        {showResumeBanner && (
+          <DraftResumeBanner
+            onResume={resumeDraft}
+            onDiscard={discardDraft}
+            workoutType="bike session"
+          />
+        )}
+
         {/* Fatigue Warning */}
-        {fatigueWarning && !missionStarted && <FatigueWarningBanner warning={fatigueWarning} />}
+        {fatigueWarning && !draftState.sessionStarted && <FatigueWarningBanner warning={fatigueWarning} />}
 
         {/* Mission Briefing */}
         <Card className="bg-card/50 border-border/50">
@@ -432,8 +480,8 @@ export default function BikeDay() {
         </Card>
 
         {/* Mission Controls */}
-        {!missionStarted ? (
-          <Button className="w-full font-mono py-6 text-lg" onClick={() => setMissionStarted(true)}>
+        {!draftState.sessionStarted ? (
+          <Button className="w-full font-mono py-6 text-lg" onClick={() => setDraftState(prev => ({ ...prev, sessionStarted: true }))}>
             <Play className="w-5 h-5 mr-2" />
             START MISSION
           </Button>
@@ -456,9 +504,9 @@ export default function BikeDay() {
                   <Input
                     type="text"
                     placeholder={isLongEvent ? "e.g., 5:30:00" : "e.g., 20:00"}
-                    value={timeInput}
+                    value={draftState.timeInput}
                     onChange={(e) => {
-                      setTimeInput(e.target.value);
+                      setDraftState(prev => ({ ...prev, timeInput: e.target.value }));
                       setTimeError("");
                     }}
                     className={`font-mono ${timeError ? "border-destructive" : ""}`}
@@ -478,8 +526,8 @@ export default function BikeDay() {
                         ? prescriptionDetails.duration.replace(" min", "")
                         : progress?.suggested_duration_min?.toString() || "45"
                     }
-                    value={durationMin}
-                    onChange={(e) => setDurationMin(e.target.value)}
+                    value={draftState.durationMin}
+                    onChange={(e) => setDraftState(prev => ({ ...prev, durationMin: e.target.value }))}
                     className="font-mono"
                   />
                 </div>
@@ -500,9 +548,11 @@ export default function BikeDay() {
                       ? eventDistanceInfo.distance_mi?.toString() || eventDistanceInfo.distance_km?.toString() || ""
                       : "e.g., 12.5"
                   }
-                  value={eventDistanceInfo?.unit === "km" ? distanceKm : distanceMi}
+                  value={eventDistanceInfo?.unit === "km" ? (draftState.distanceKm || '') : draftState.distanceMi}
                   onChange={(e) =>
-                    eventDistanceInfo?.unit === "km" ? setDistanceKm(e.target.value) : setDistanceMi(e.target.value)
+                    eventDistanceInfo?.unit === "km" 
+                      ? setDraftState(prev => ({ ...prev, distanceKm: e.target.value }))
+                      : setDraftState(prev => ({ ...prev, distanceMi: e.target.value }))
                   }
                   className="font-mono"
                   disabled={!!eventDistanceInfo}
@@ -520,8 +570,8 @@ export default function BikeDay() {
                   min="1"
                   max="10"
                   placeholder="Rate of Perceived Exertion"
-                  value={rpe}
-                  onChange={(e) => setRpe(e.target.value)}
+                  value={draftState.rpe}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, rpe: e.target.value }))}
                   className="font-mono"
                 />
               </div>
@@ -531,8 +581,8 @@ export default function BikeDay() {
                 <Label className="font-mono text-xs">AFTER ACTION NOTES</Label>
                 <Textarea
                   placeholder="How did it feel? Any observations..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  value={draftState.notes}
+                  onChange={(e) => setDraftState(prev => ({ ...prev, notes: e.target.value }))}
                   className="font-mono min-h-[80px]"
                 />
               </div>
@@ -540,7 +590,7 @@ export default function BikeDay() {
               <Button
                 className="w-full font-mono py-6"
                 onClick={handleComplete}
-                disabled={isLogging || (isTimedSession && !timeInput)}
+                disabled={isLogging || (isTimedSession && !draftState.timeInput)}
               >
                 <Check className="w-5 h-5 mr-2" />
                 {isLogging ? "LOGGING..." : "MISSION COMPLETE"}
