@@ -1,9 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { format, startOfWeek, addDays } from 'date-fns';
 import { useTrainingData, WorkoutWithItems, getDeloadSets, getDeloadWeight } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
 import { useMissionDebriefs, DebriefMetrics } from '@/hooks/useMissionDebriefs';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
+import { useStrengthLogs, ExerciseLogData, SetLogData } from '@/hooks/useStrengthLogs';
+import { useWorkoutDraft, generateDraftKey, StrengthDraftState, SetData, ExerciseDraft } from '@/hooks/useWorkoutDraft';
+import { useAuth } from '@/hooks/useAuth';
 import { MissionDebrief } from '@/lib/supabase';
 import { getVariantLabel } from '@/lib/programTemplates';
 import { getEffectiveVariantCycle } from '@/lib/exerciseSlots';
@@ -20,6 +24,7 @@ import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import RestTimerControl from '@/components/RestTimerControl';
 import FloatingRestTimer from '@/components/FloatingRestTimer';
 import KilroyFooter from '@/components/KilroyFooter';
+import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -32,37 +37,35 @@ import {
   Flame,
   Activity,
   AlertTriangle,
-  Shuffle
+  Shuffle,
+  Plus,
+  Trash2,
+  Copy
 } from 'lucide-react';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-interface ExerciseInputs {
-  weight: string;
-  reps: string;
-  rpe: number | null;
-}
 
 export default function WorkoutDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { workouts, loading, logWorkoutCompletion, getDeloadInfo, getVariantCycle } = useTrainingData();
+  const { user } = useAuth();
+  const { workouts, loading, trainingBlock, logWorkoutCompletion, getDeloadInfo, getVariantCycle } = useTrainingData();
   const { getSuggestedWeight, getLastExecution, getExerciseHistory, getStreakCount, processProgression, loading: progressLoading } = useProgression();
   const { calculateMetrics, createDebrief, updateDebriefNotes } = useMissionDebriefs();
   const { getMostSevereWarning } = useFatigueWarnings();
+  const { createStrengthLog, getPreviousExerciseLog } = useStrengthLogs();
   
   const deloadInfo = getDeloadInfo();
   const dayIndexNum = parseInt(dayIndex || '0', 10);
   const fatigueWarning = getMostSevereWarning(dayIndexNum);
   
+  // Calculate target date for this day
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
+  const targetDate = addDays(weekStart, dayIndexNum);
+  const targetDateStr = format(targetDate, 'yyyy-MM-dd');
+  
   const [workout, setWorkout] = useState<WorkoutWithItems | null>(null);
-  const [sessionStarted, setSessionStarted] = useState(false);
-  const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
-  const [exerciseInputs, setExerciseInputs] = useState<Record<string, ExerciseInputs>>({});
-  const [sessionRpe, setSessionRpe] = useState<number | null>(null);
-  const [notes, setNotes] = useState('');
-  const [debriefNotes, setDebriefNotes] = useState('');
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [progressionResults, setProgressionResults] = useState<Array<{exerciseName: string; outcome: string}>>([]);
@@ -72,6 +75,7 @@ export default function WorkoutDay() {
   const [missionHistoryOpen, setMissionHistoryOpen] = useState(false);
   const [currentDebrief, setCurrentDebrief] = useState<MissionDebrief | null>(null);
   const [debriefMetrics, setDebriefMetrics] = useState<DebriefMetrics | null>(null);
+  const [debriefNotes, setDebriefNotes] = useState('');
   const variantCycle = getVariantCycle();
   
   // Check if Variant D should be downgraded due to fatigue
@@ -80,12 +84,45 @@ export default function WorkoutDay() {
     fatigueWarning?.severity || null
   );
 
+  // Generate draft key
+  const draftKey = useMemo(() => 
+    generateDraftKey(user?.id, targetDateStr, 'strength', dayIndexNum),
+    [user?.id, targetDateStr, dayIndexNum]
+  );
+
+  // Initial draft state
+  const initialDraftState: StrengthDraftState = useMemo(() => ({
+    workoutType: 'strength',
+    workoutId: workout?.id || '',
+    dayIndex: dayIndexNum,
+    sessionStarted: false,
+    completedExercises: [],
+    exercises: [],
+    sessionRpe: null,
+    notes: '',
+    lastUpdated: Date.now()
+  }), [workout?.id, dayIndexNum]);
+
+  // Use draft hook
+  const {
+    draftState,
+    setDraftState,
+    showResumeBanner,
+    resumeDraft,
+    discardDraft,
+    clearDraft,
+    saveDraft
+  } = useWorkoutDraft<StrengthDraftState>({
+    draftKey,
+    initialState: initialDraftState,
+    debounceMs: 300
+  });
+
   const openHistory = useCallback((exerciseName: string, slotKey?: string) => {
     setSelectedExercise(exerciseName);
     setSelectedSlotKey(slotKey || undefined);
     setHistoryModalOpen(true);
   }, []);
-
 
   // Set workout when data loads
   useEffect(() => {
@@ -95,100 +132,244 @@ export default function WorkoutDay() {
     }
   }, [workouts, loading, dayIndexNum]);
 
-  // Initialize exercise inputs only once when workout is set and progression data is ready
+  // Initialize exercise drafts when workout loads
   useEffect(() => {
-    if (workout && !progressLoading && Object.keys(exerciseInputs).length === 0) {
-      const initialInputs: Record<string, ExerciseInputs> = {};
-      workout.items.forEach(item => {
-        if (item.name) {
-          const suggested = getSuggestedWeight(item.name, item.slot_key || undefined);
-          initialInputs[item.id] = {
-            weight: suggested > 0 ? suggested.toString() : '',
-            reps: '',
-            rpe: null
+    if (workout && !progressLoading && draftState.exercises.length === 0 && !showResumeBanner) {
+      const exercises: ExerciseDraft[] = workout.items.map(item => {
+        const suggested = item.name ? getSuggestedWeight(item.name, item.slot_key || undefined) : 0;
+        const numSets = deloadInfo.isDeloadWeek ? getDeloadSets(item.sets || 3, deloadInfo.isTransitionDeload) : (item.sets || 3);
+        const deloadSuggested = deloadInfo.isDeloadWeek ? getDeloadWeight(suggested, deloadInfo.isTransitionDeload) : suggested;
+        
+        const sets: SetData[] = Array.from({ length: numSets }, (_, i) => ({
+          setIndex: i,
+          weight: deloadSuggested > 0 ? deloadSuggested.toString() : '',
+          reps: '',
+          rpe: null,
+          isComplete: false
+        }));
+
+        return {
+          exerciseId: item.id,
+          exerciseName: item.name || '',
+          slotKey: item.slot_key || undefined,
+          sets
+        };
+      });
+
+      setDraftState(prev => ({
+        ...prev,
+        workoutId: workout.id,
+        exercises
+      }));
+    }
+  }, [workout, progressLoading, draftState.exercises.length, showResumeBanner, getSuggestedWeight, deloadInfo, setDraftState]);
+
+  // Update a set's data
+  const updateSet = useCallback((exerciseId: string, setIndex: number, field: keyof SetData, value: string | number | boolean | null) => {
+    setDraftState(prev => ({
+      ...prev,
+      exercises: prev.exercises.map(ex => 
+        ex.exerciseId === exerciseId 
+          ? {
+              ...ex,
+              sets: ex.sets.map(s => 
+                s.setIndex === setIndex ? { ...s, [field]: value } : s
+              )
+            }
+          : ex
+      )
+    }));
+  }, [setDraftState]);
+
+  // Add a new set to an exercise
+  const addSet = useCallback((exerciseId: string) => {
+    setDraftState(prev => ({
+      ...prev,
+      exercises: prev.exercises.map(ex => {
+        if (ex.exerciseId === exerciseId) {
+          const newSetIndex = ex.sets.length;
+          const lastSet = ex.sets[ex.sets.length - 1];
+          return {
+            ...ex,
+            sets: [...ex.sets, {
+              setIndex: newSetIndex,
+              weight: lastSet?.weight || '',
+              reps: '',
+              rpe: null,
+              isComplete: false
+            }]
           };
         }
-      });
-      setExerciseInputs(initialInputs);
-    }
-  }, [workout, progressLoading, getSuggestedWeight, exerciseInputs]);
-
-  const handleStartSession = () => {
-    setSessionStarted(true);
-    toast({ title: 'Mission Started', description: 'Complete each task as you go.' });
-  };
-
-  const toggleExercise = (itemId: string) => {
-    setCompletedExercises(prev => {
-      const next = new Set(prev);
-      if (next.has(itemId)) {
-        next.delete(itemId);
-      } else {
-        next.add(itemId);
-      }
-      return next;
-    });
-  };
-
-  const updateExerciseInput = (itemId: string, field: keyof ExerciseInputs, value: string | number | null) => {
-    setExerciseInputs(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        [field]: value
-      }
+        return ex;
+      })
     }));
-  };
+  }, [setDraftState]);
 
-  const allCompleted = workout?.items.length === completedExercises.size && completedExercises.size > 0;
+  // Remove a set from an exercise
+  const removeSet = useCallback((exerciseId: string, setIndex: number) => {
+    setDraftState(prev => ({
+      ...prev,
+      exercises: prev.exercises.map(ex => {
+        if (ex.exerciseId === exerciseId && ex.sets.length > 1) {
+          return {
+            ...ex,
+            sets: ex.sets
+              .filter(s => s.setIndex !== setIndex)
+              .map((s, i) => ({ ...s, setIndex: i }))
+          };
+        }
+        return ex;
+      })
+    }));
+  }, [setDraftState]);
+
+  // Copy sets from previous workout
+  const copyFromPrevious = useCallback(async (exerciseId: string, exerciseName: string, slotKey?: string) => {
+    const previous = await getPreviousExerciseLog(exerciseName, slotKey);
+    if (previous && previous.sets && previous.sets.length > 0) {
+      setDraftState(prev => ({
+        ...prev,
+        exercises: prev.exercises.map(ex => {
+          if (ex.exerciseId === exerciseId) {
+            return {
+              ...ex,
+              sets: previous.sets!.map((s, i) => ({
+                setIndex: i,
+                weight: s.weight?.toString() || '',
+                reps: s.reps?.toString() || '',
+                rpe: s.rpe,
+                isComplete: false
+              }))
+            };
+          }
+          return ex;
+        })
+      }));
+      toast({ title: 'Sets Copied', description: 'Previous workout sets loaded' });
+    } else {
+      toast({ variant: 'destructive', title: 'No History', description: 'No previous data found for this exercise' });
+    }
+  }, [getPreviousExerciseLog, setDraftState, toast]);
+
+  // Toggle exercise completion
+  const toggleExercise = useCallback((exerciseId: string) => {
+    setDraftState(prev => {
+      const isCompleted = prev.completedExercises.includes(exerciseId);
+      return {
+        ...prev,
+        completedExercises: isCompleted
+          ? prev.completedExercises.filter(id => id !== exerciseId)
+          : [...prev.completedExercises, exerciseId]
+      };
+    });
+  }, [setDraftState]);
+
+  const handleStartSession = useCallback(() => {
+    setDraftState(prev => ({ ...prev, sessionStarted: true }));
+    toast({ title: 'Mission Started', description: 'Complete each task as you go.' });
+  }, [setDraftState, toast]);
+
+  const allCompleted = workout?.items.length === draftState.completedExercises.length && draftState.completedExercises.length > 0;
 
   const handleCompleteSession = async () => {
     if (!workout) return;
 
     setIsSubmitting(true);
-    
-    // Create workout log first
-    const { data: logData, error } = await logWorkoutCompletion(workout.id, sessionRpe || undefined, notes || undefined);
-    
-    if (error || !logData) {
-      toast({ variant: 'destructive', title: 'Error', description: error?.message || 'Failed to log workout' });
-      setIsSubmitting(false);
-      return;
-    }
 
-    // Build exercise performances with slot_key
-    const performances: ExercisePerformance[] = workout.items
-      .filter(item => item.name)
-      .map(item => {
-        const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
-        return {
-          exerciseName: item.name!,
-          slotKey: item.slot_key || undefined,
-          weight: inputs.weight ? parseFloat(inputs.weight) : null,
-          reps: inputs.reps ? parseInt(inputs.reps) : null,
-          rpe: inputs.rpe,
-          targetReps: item.reps || ''
-        };
+    try {
+      // 1. Create the legacy workout log for compatibility
+      const { data: logData, error } = await logWorkoutCompletion(workout.id, draftState.sessionRpe || undefined, draftState.notes || undefined);
+      
+      if (error || !logData) {
+        throw new Error(error?.message || 'Failed to log workout');
+      }
+
+      // 2. Create the new strength log with set-by-set data
+      const exerciseLogData: ExerciseLogData[] = draftState.exercises
+        .filter(ex => ex.sets.some(s => s.weight || s.reps))
+        .map((ex, orderIndex) => ({
+          exerciseName: ex.exerciseName,
+          slotKey: ex.slotKey,
+          orderIndex,
+          sets: ex.sets
+            .filter(s => s.weight || s.reps)
+            .map(s => ({
+              setIndex: s.setIndex,
+              weight: s.weight ? parseFloat(s.weight) : null,
+              reps: s.reps ? parseInt(s.reps) : null,
+              rpe: s.rpe,
+              isComplete: s.isComplete || (!!s.weight && !!s.reps)
+            }))
+        }));
+
+      const strengthLogResult = await createStrengthLog({
+        sessionDate: targetDateStr,
+        programKey: trainingBlock?.template_key || undefined,
+        workoutId: workout.id,
+        dayIndex: dayIndexNum,
+        notes: draftState.notes,
+        rpe: draftState.sessionRpe || undefined,
+        exercises: exerciseLogData
       });
 
-    // Process progression
-    const results = await processProgression(logData.id, performances);
-    setProgressionResults(results.map(r => ({ exerciseName: r.exerciseName, outcome: r.outcome })));
+      if (!strengthLogResult.success) {
+        console.error('Failed to create strength log:', strengthLogResult.error);
+        // Don't fail the whole operation, legacy log is already created
+      }
 
-    // Calculate and save mission debrief metrics
-    const perfData = performances.map(p => ({ weight: p.weight, reps: p.reps, rpe: p.rpe }));
-    const metrics = calculateMetrics(perfData);
-    setDebriefMetrics(metrics);
+      // 3. Process progression (use first set data for each exercise)
+      const performances: ExercisePerformance[] = draftState.exercises
+        .filter(ex => ex.sets.some(s => s.weight || s.reps))
+        .map(ex => {
+          // Find the best/representative set (completed set with data)
+          const completedSets = ex.sets.filter(s => (s.weight || s.reps) && s.isComplete);
+          const bestSet = completedSets.length > 0 
+            ? completedSets.reduce((best, s) => 
+                (parseFloat(s.weight || '0') > parseFloat(best.weight || '0')) ? s : best
+              )
+            : ex.sets.find(s => s.weight || s.reps) || ex.sets[0];
+          
+          const workoutItem = workout.items.find(i => i.id === ex.exerciseId);
+          
+          return {
+            exerciseName: ex.exerciseName,
+            slotKey: ex.slotKey,
+            weight: bestSet.weight ? parseFloat(bestSet.weight) : null,
+            reps: bestSet.reps ? parseInt(bestSet.reps) : null,
+            rpe: bestSet.rpe,
+            targetReps: workoutItem?.reps || ''
+          };
+        });
 
-    const { data: debrief } = await createDebrief(
-      logData.id,
-      workout.title || 'Workout',
-      metrics
-    );
-    setCurrentDebrief(debrief);
-    
-    setIsSubmitting(false);
-    setShowSummary(true);
+      const results = await processProgression(logData.id, performances);
+      setProgressionResults(results.map(r => ({ exerciseName: r.exerciseName, outcome: r.outcome })));
+
+      // 4. Calculate and save mission debrief metrics
+      const perfData = performances.map(p => ({ weight: p.weight, reps: p.reps, rpe: p.rpe }));
+      const metrics = calculateMetrics(perfData);
+      setDebriefMetrics(metrics);
+
+      const { data: debrief } = await createDebrief(
+        logData.id,
+        workout.title || 'Workout',
+        metrics
+      );
+      setCurrentDebrief(debrief);
+
+      // 5. Clear the draft on success
+      clearDraft();
+      
+      setIsSubmitting(false);
+      setShowSummary(true);
+    } catch (err: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Save Failed', 
+        description: 'Your progress is safe and will be retried. ' + err.message 
+      });
+      saveDraft(); // Ensure draft is saved
+      setIsSubmitting(false);
+    }
   };
 
   const handleSaveDebriefNotes = async () => {
@@ -381,9 +562,9 @@ export default function WorkoutDay() {
             </div>
             <h1 className="text-lg font-mono font-bold">TODAY'S MISSION: {workout.title?.toUpperCase()}</h1>
           </div>
-          {sessionStarted && (
+          {draftState.sessionStarted && (
             <div className="text-xs font-mono text-primary">
-              {completedExercises.size}/{workout.items.length}
+              {draftState.completedExercises.length}/{workout.items.length}
             </div>
           )}
         </div>
@@ -391,15 +572,24 @@ export default function WorkoutDay() {
 
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-6">
+        {/* Resume Banner */}
+        {showResumeBanner && (
+          <DraftResumeBanner
+            onResume={resumeDraft}
+            onDiscard={discardDraft}
+            workoutType="strength workout"
+          />
+        )}
+
         {/* Fatigue Warning */}
-        {fatigueWarning && !sessionStarted && (
+        {fatigueWarning && !draftState.sessionStarted && (
           <div className="mb-4">
             <FatigueWarningBanner warning={fatigueWarning} />
           </div>
         )}
 
         {/* Variant D Downgrade Notice */}
-        {wasDowngraded && !sessionStarted && (
+        {wasDowngraded && !draftState.sessionStarted && (
           <div className="mb-4 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
@@ -411,7 +601,7 @@ export default function WorkoutDay() {
           </div>
         )}
 
-        {!sessionStarted ? (
+        {!draftState.sessionStarted ? (
           // Pre-session view
           <div className="space-y-4">
             <Card className="bg-card/50 border-border/50">
@@ -509,20 +699,17 @@ export default function WorkoutDay() {
             </Button>
           </div>
         ) : (
-          // Active session view
+          // Active session view with set-by-set logging
           <div className="space-y-4">
-            {workout.items.map((item, index) => {
-              const isCompleted = completedExercises.has(item.id);
-              const inputs = exerciseInputs[item.id] || { weight: '', reps: '', rpe: null };
-              const suggested = item.name ? getSuggestedWeight(item.name) : 0;
-              const lastExec = item.name ? getLastExecution(item.name) : null;
-              const originalSets = item.sets || 0;
-              const deloadSets = getDeloadSets(originalSets);
-              const deloadSuggested = getDeloadWeight(suggested);
+            {draftState.exercises.map((exercise, exIndex) => {
+              const workoutItem = workout.items.find(i => i.id === exercise.exerciseId);
+              const isCompleted = draftState.completedExercises.includes(exercise.exerciseId);
+              const suggested = exercise.exerciseName ? getSuggestedWeight(exercise.exerciseName) : 0;
+              const lastExec = exercise.exerciseName ? getLastExecution(exercise.exerciseName) : null;
               
               return (
                 <Card 
-                  key={item.id} 
+                  key={exercise.exerciseId} 
                   className={`bg-card/50 border-border/50 transition-all ${
                     isCompleted ? 'opacity-60 border-green-600/30' : ''
                   }`}
@@ -531,53 +718,47 @@ export default function WorkoutDay() {
                     <div className="flex items-start gap-3">
                       <Checkbox
                         checked={isCompleted}
-                        onCheckedChange={() => toggleExercise(item.id)}
+                        onCheckedChange={() => toggleExercise(exercise.exerciseId)}
                         className="mt-1"
                       />
                       <div className="flex-1 space-y-3">
                         {/* Exercise Header */}
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground font-mono">#{index + 1}</span>
-                            <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
-                              {item.name}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap gap-3 mt-1">
-                            <div className="flex items-center gap-1 text-sm">
-                              <Target className="w-3 h-3 text-primary" />
-                              {deloadInfo.isDeloadWeek && originalSets !== deloadSets ? (
-                                <span className="text-amber-400">
-                                  <span className="line-through text-muted-foreground">{originalSets}</span> → {deloadSets} × {item.reps}
-                                </span>
-                              ) : (
-                                <span>{originalSets} × {item.reps}</span>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground font-mono">#{exIndex + 1}</span>
+                              <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
+                                {exercise.exerciseName}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap gap-3 mt-1">
+                              <div className="flex items-center gap-1 text-sm">
+                                <Target className="w-3 h-3 text-primary" />
+                                <span>{workoutItem?.sets || 3} × {workoutItem?.reps}</span>
+                              </div>
+                              {workoutItem?.intensity && (
+                                <span className="text-sm text-primary">{workoutItem.intensity}</span>
                               )}
                             </div>
-                            {item.intensity && (
-                              <span className="text-sm text-primary">{item.intensity}</span>
-                            )}
-                            {item.rest_seconds && (
-                              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                                <Clock className="w-3 h-3" />
-                                <span>{item.rest_seconds}s</span>
-                              </div>
-                            )}
                           </div>
+                          {/* Copy from previous */}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => copyFromPrevious(exercise.exerciseId, exercise.exerciseName, exercise.slotKey)}
+                            className="text-xs text-muted-foreground"
+                          >
+                            <Copy className="w-3 h-3 mr-1" />
+                            Copy Last
+                          </Button>
                         </div>
 
-                        {/* Suggested, Streak & Last Execution */}
+                        {/* Suggested & Streak */}
                         <div className="flex flex-wrap gap-2">
                           {suggested > 0 && (
                             <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                               <TrendingUp className="w-3 h-3" />
-                              {deloadInfo.isDeloadWeek ? (
-                                <span>
-                                  <span className="line-through opacity-60">{suggested}</span> → {deloadSuggested} lb
-                                </span>
-                              ) : (
-                                <span>Suggested: {suggested} lb</span>
-                              )}
+                              <span>Suggested: {suggested} lb</span>
                             </div>
                           )}
                           {lastExec && lastExec.streak_success > 0 && (
@@ -588,7 +769,7 @@ export default function WorkoutDay() {
                           )}
                           {lastExec && lastExec.last_weight && (
                             <button
-                              onClick={() => item.name && openHistory(item.name)}
+                              onClick={() => openHistory(exercise.exerciseName)}
                               className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
                             >
                               <History className="w-3 h-3" />
@@ -597,52 +778,82 @@ export default function WorkoutDay() {
                           )}
                         </div>
 
-                        {/* Input Fields */}
-                        <div className="grid grid-cols-3 gap-2">
-                          <div>
-                            <Label className="text-xs text-muted-foreground font-mono">WEIGHT (lb)</Label>
-                            <Input
-                              type="number"
-                              placeholder="0"
-                              value={inputs.weight}
-                              onChange={(e) => updateExerciseInput(item.id, 'weight', e.target.value)}
-                              className="bg-background/50 font-mono text-sm h-9"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-xs text-muted-foreground font-mono">REPS</Label>
-                            <Input
-                              type="number"
-                              placeholder="0"
-                              value={inputs.reps}
-                              onChange={(e) => updateExerciseInput(item.id, 'reps', e.target.value)}
-                              className="bg-background/50 font-mono text-sm h-9"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-xs text-muted-foreground font-mono">RPE</Label>
-                            <Input
-                              type="number"
-                              placeholder="-"
-                              min={1}
-                              max={10}
-                              value={inputs.rpe || ''}
-                              onChange={(e) => updateExerciseInput(item.id, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
-                              className="bg-background/50 font-mono text-sm h-9"
-                            />
-                          </div>
+                        {/* Set-by-Set Inputs */}
+                        <div className="space-y-2">
+                          {exercise.sets.map((set, setIdx) => (
+                            <div key={set.setIndex} className="flex items-center gap-2 bg-muted/20 rounded p-2">
+                              <Checkbox
+                                checked={set.isComplete}
+                                onCheckedChange={(checked) => updateSet(exercise.exerciseId, set.setIndex, 'isComplete', !!checked)}
+                                className="shrink-0"
+                              />
+                              <span className="text-xs font-mono text-muted-foreground w-8">S{set.setIndex + 1}</span>
+                              <div className="flex-1 grid grid-cols-3 gap-2">
+                                <div>
+                                  <Input
+                                    type="number"
+                                    placeholder="lb"
+                                    value={set.weight}
+                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'weight', e.target.value)}
+                                    className="bg-background/50 font-mono text-sm h-8"
+                                  />
+                                </div>
+                                <div>
+                                  <Input
+                                    type="number"
+                                    placeholder="reps"
+                                    value={set.reps}
+                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'reps', e.target.value)}
+                                    className="bg-background/50 font-mono text-sm h-8"
+                                  />
+                                </div>
+                                <div>
+                                  <Input
+                                    type="number"
+                                    placeholder="RPE"
+                                    min={1}
+                                    max={10}
+                                    value={set.rpe || ''}
+                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
+                                    className="bg-background/50 font-mono text-sm h-8"
+                                  />
+                                </div>
+                              </div>
+                              {exercise.sets.length > 1 && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                                  onClick={() => removeSet(exercise.exerciseId, set.setIndex)}
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                          
+                          {/* Add Set Button */}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full text-xs text-muted-foreground"
+                            onClick={() => addSet(exercise.exerciseId)}
+                          >
+                            <Plus className="w-3 h-3 mr-1" />
+                            Add Set
+                          </Button>
                         </div>
 
-                        {item.notes && (
-                          <p className="text-xs text-muted-foreground">{item.notes}</p>
+                        {workoutItem?.notes && (
+                          <p className="text-xs text-muted-foreground">{workoutItem.notes}</p>
                         )}
 
-                        {/* Rest Timer - only for exercises with sets/reps */}
-                        {item.name && item.sets && item.sets > 0 && !isCompleted && (
+                        {/* Rest Timer */}
+                        {workoutItem?.name && workoutItem?.sets && workoutItem.sets > 0 && !isCompleted && (
                           <RestTimerControl
                             sessionId={workout.id}
-                            exerciseId={item.id}
-                            exerciseName={item.name}
+                            exerciseId={exercise.exerciseId}
+                            exerciseName={workoutItem.name}
                           />
                         )}
                       </div>
@@ -666,9 +877,12 @@ export default function WorkoutDay() {
                       {[6, 7, 8, 9, 10].map(value => (
                         <Button
                           key={value}
-                          variant={sessionRpe === value ? 'default' : 'outline'}
+                          variant={draftState.sessionRpe === value ? 'default' : 'outline'}
                           size="sm"
-                          onClick={() => setSessionRpe(sessionRpe === value ? null : value)}
+                          onClick={() => setDraftState(prev => ({ 
+                            ...prev, 
+                            sessionRpe: prev.sessionRpe === value ? null : value 
+                          }))}
                           className="font-mono"
                         >
                           {value}
@@ -681,8 +895,8 @@ export default function WorkoutDay() {
                   <div>
                     <p className="text-xs text-muted-foreground mb-2 font-mono">AFTER ACTION NOTES (Optional)</p>
                     <Textarea
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
+                      value={draftState.notes}
+                      onChange={(e) => setDraftState(prev => ({ ...prev, notes: e.target.value }))}
                       placeholder="How did the mission go?"
                       className="bg-background/50"
                     />
@@ -714,7 +928,7 @@ export default function WorkoutDay() {
       />
 
       {/* Floating Rest Timer */}
-      {sessionStarted && <FloatingRestTimer />}
+      {draftState.sessionStarted && <FloatingRestTimer />}
 
       {/* Kilroy Footer */}
       <KilroyFooter />
