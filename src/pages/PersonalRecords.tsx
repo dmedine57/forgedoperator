@@ -1,23 +1,33 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { usePersonalRecords, ExercisePRData, calculate1RMPercentage } from '@/hooks/usePersonalRecords';
+import { usePersonalRecords, ExercisePRData, calculate1RMPercentage, calculateBrzycki1RM } from '@/hooks/usePersonalRecords';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedExercise = searchParams.get('exercise');
   
-  const { exercises, loading, fetchExercisePRs } = usePersonalRecords();
+  const { exercises, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
   const [searchQuery, setSearchQuery] = useState('');
   const [exerciseData, setExerciseData] = useState<ExercisePRData | null>(null);
   const [loadingExercise, setLoadingExercise] = useState(false);
+  
+  // Manual PR form state
+  const [showAddPR, setShowAddPR] = useState(false);
+  const [manualExercise, setManualExercise] = useState('');
+  const [manualWeight, setManualWeight] = useState('');
+  const [manualReps, setManualReps] = useState('');
+  const [addingPR, setAddingPR] = useState(false);
 
   // Filter exercises based on search
   const filteredExercises = exercises.filter(ex =>
@@ -49,6 +59,37 @@ export default function PersonalRecords() {
     }
   };
 
+  const handleAddPR = async () => {
+    if (!manualExercise.trim() || !manualWeight || !manualReps) {
+      toast.error('Please fill in all fields');
+      return;
+    }
+    
+    setAddingPR(true);
+    const success = await addManualPR(manualExercise.trim(), Number(manualWeight), Number(manualReps));
+    setAddingPR(false);
+    
+    if (success) {
+      toast.success('PR added successfully!');
+      setShowAddPR(false);
+      setManualExercise('');
+      setManualWeight('');
+      setManualReps('');
+      await fetchExercises();
+      // If we're viewing the same exercise, refresh its data
+      if (selectedExercise === manualExercise.trim()) {
+        const data = await fetchExercisePRs(selectedExercise);
+        setExerciseData(data);
+      }
+    } else {
+      toast.error('Failed to add PR');
+    }
+  };
+
+  const estimated1RMPreview = manualWeight && manualReps 
+    ? calculateBrzycki1RM(Number(manualWeight), Number(manualReps))
+    : null;
+
   // 1RM percentage grid (100% down to 45%)
   const percentages = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45];
 
@@ -65,6 +106,68 @@ export default function PersonalRecords() {
               {selectedExercise || 'PERSONAL RECORDS'}
             </h1>
           </div>
+          <Dialog open={showAddPR} onOpenChange={setShowAddPR}>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Plus className="w-5 h-5" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[350px]">
+              <DialogHeader>
+                <DialogTitle className="font-mono">Add Manual PR</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 pt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="exercise" className="font-mono text-xs">Exercise Name</Label>
+                  <Input
+                    id="exercise"
+                    value={manualExercise}
+                    onChange={(e) => setManualExercise(e.target.value)}
+                    placeholder="e.g., Bench Press"
+                    className="font-mono"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="weight" className="font-mono text-xs">Weight (lb)</Label>
+                    <Input
+                      id="weight"
+                      type="number"
+                      value={manualWeight}
+                      onChange={(e) => setManualWeight(e.target.value)}
+                      placeholder="225"
+                      className="font-mono"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="reps" className="font-mono text-xs">Reps</Label>
+                    <Input
+                      id="reps"
+                      type="number"
+                      value={manualReps}
+                      onChange={(e) => setManualReps(e.target.value)}
+                      placeholder="5"
+                      className="font-mono"
+                    />
+                  </div>
+                </div>
+                {estimated1RMPreview && (
+                  <div className="bg-primary/10 rounded-lg p-3 text-center">
+                    <p className="text-xs text-muted-foreground font-mono">Estimated 1RM</p>
+                    <p className="text-2xl font-bold font-mono text-primary">{estimated1RMPreview} lb</p>
+                  </div>
+                )}
+                <Button 
+                  onClick={handleAddPR} 
+                  disabled={addingPR}
+                  className="w-full font-mono"
+                >
+                  {addingPR ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  {addingPR ? 'Adding...' : 'Add PR'}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </header>
 
@@ -129,8 +232,8 @@ export default function PersonalRecords() {
         ) : (
           // Exercise Detail View
           <div className="space-y-6">
-            {/* YTD Trend Chart */}
-            {exerciseData.ytdData.length > 1 && (
+            {/* YTD Trend Chart - always show if we have any data */}
+            {exerciseData.ytdData.length >= 1 && (
               <Card className="bg-card/50 border-border/50">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
