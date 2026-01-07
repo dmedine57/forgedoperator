@@ -35,6 +35,7 @@ import {
   ExternalLink,
   Loader2,
   Download,
+  Trophy,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -504,9 +505,17 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Exercise Library Link */}
+        {/* Personal Records & Exercise Library Links */}
         <Card className="bg-card/50 border-border/50">
           <CardContent className="py-4 space-y-3">
+            <Button 
+              variant="outline" 
+              className="w-full border-primary/50 text-primary hover:bg-primary/10"
+              onClick={() => navigate('/personal-records')}
+            >
+              <Trophy className="w-4 h-4 mr-2" />
+              PERSONAL RECORDS
+            </Button>
             <Button 
               variant="outline" 
               className="w-full"
