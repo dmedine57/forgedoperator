@@ -7,8 +7,9 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus } from 'lucide-react';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -17,7 +18,7 @@ export default function PersonalRecords() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedExercise = searchParams.get('exercise');
   
-  const { exercises, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
+  const { exercises, cardioPRs, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
   const [searchQuery, setSearchQuery] = useState('');
   const [exerciseData, setExerciseData] = useState<ExercisePRData | null>(null);
   const [loadingExercise, setLoadingExercise] = useState(false);
@@ -174,50 +175,104 @@ export default function PersonalRecords() {
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-6">
         {!selectedExercise ? (
-          // Exercise List View
-          <div className="space-y-4">
-            {/* Search Bar */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search exercises..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-card/50 font-mono"
-              />
-            </div>
+          // Tabbed List View
+          <Tabs defaultValue="strength" className="space-y-4">
+            <TabsList className="grid w-full grid-cols-2 bg-card/50">
+              <TabsTrigger value="strength" className="font-mono text-xs">
+                <Trophy className="w-3 h-3 mr-1" />
+                Strength
+              </TabsTrigger>
+              <TabsTrigger value="cardio" className="font-mono text-xs">
+                <Timer className="w-3 h-3 mr-1" />
+                Cardio
+              </TabsTrigger>
+            </TabsList>
 
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <TabsContent value="strength" className="space-y-4">
+              {/* Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search exercises..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 bg-card/50 font-mono"
+                />
               </div>
-            ) : filteredExercises.length === 0 ? (
-              <Card className="bg-card/50 border-border/50">
-                <CardContent className="py-12 text-center">
-                  <Trophy className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
-                  <p className="text-muted-foreground font-mono">
-                    {searchQuery ? 'No exercises found' : 'Complete workouts to see your PRs'}
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <ScrollArea className="h-[calc(100vh-200px)]">
-                <div className="space-y-1">
-                  {filteredExercises.map(exercise => (
-                    <button
-                      key={exercise}
-                      onClick={() => handleSelectExercise(exercise)}
-                      className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-card/30 hover:bg-card/50 border border-border/30 hover:border-primary/30 transition-colors"
-                    >
-                      <span className="font-mono text-sm text-primary">{exercise}</span>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </button>
+
+              {loading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                </div>
+              ) : filteredExercises.length === 0 ? (
+                <Card className="bg-card/50 border-border/50">
+                  <CardContent className="py-12 text-center">
+                    <Trophy className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                    <p className="text-muted-foreground font-mono">
+                      {searchQuery ? 'No exercises found' : 'Complete workouts to see your PRs'}
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <ScrollArea className="h-[calc(100vh-260px)]">
+                  <div className="space-y-1">
+                    {filteredExercises.map(exercise => (
+                      <button
+                        key={exercise}
+                        onClick={() => handleSelectExercise(exercise)}
+                        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-card/30 hover:bg-card/50 border border-border/30 hover:border-primary/30 transition-colors"
+                      >
+                        <span className="font-mono text-sm text-primary">{exercise}</span>
+                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+            </TabsContent>
+
+            <TabsContent value="cardio" className="space-y-4">
+              {cardioPRs.length === 0 ? (
+                <Card className="bg-card/50 border-border/50">
+                  <CardContent className="py-12 text-center">
+                    <Route className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                    <p className="text-muted-foreground font-mono">
+                      Complete runs to see your cardio PRs
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-3">
+                  {cardioPRs.map((pr, index) => (
+                    <Card key={index} className="bg-card/50 border-border/50">
+                      <CardContent className="py-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-mono text-xs text-muted-foreground">{pr.label}</p>
+                            <p className="font-mono text-2xl font-bold text-primary">{pr.value}</p>
+                            {pr.secondaryValue && (
+                              <p className="font-mono text-xs text-muted-foreground">{pr.secondaryValue}</p>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <p className="font-mono text-xs text-muted-foreground">
+                              {format(new Date(pr.date), 'MMM d, yyyy')}
+                            </p>
+                            {pr.type === 'time' ? (
+                              <Timer className="w-5 h-5 text-primary ml-auto mt-1" />
+                            ) : (
+                              <Route className="w-5 h-5 text-primary ml-auto mt-1" />
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
-              </ScrollArea>
-            )}
-          </div>
+              )}
+            </TabsContent>
+          </Tabs>
         ) : loadingExercise ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
