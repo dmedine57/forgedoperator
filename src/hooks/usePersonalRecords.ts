@@ -25,6 +25,14 @@ export interface ExercisePRData {
   }[];
 }
 
+export interface CardioPR {
+  label: string;
+  value: string;
+  secondaryValue?: string;
+  date: string;
+  type: 'time' | 'distance';
+}
+
 // Brzycki formula: 1RM = weight × (36 / (37 - reps))
 export function calculateBrzycki1RM(weight: number, reps: number): number {
   if (reps <= 0 || reps >= 37) return weight;
@@ -36,10 +44,32 @@ export function calculate1RMPercentage(oneRepMax: number, percentage: number): n
   return Math.round(oneRepMax * (percentage / 100));
 }
 
+// Format seconds to mm:ss or hh:mm:ss
+export function formatTime(seconds: number): string {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  
+  if (hrs > 0) {
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Calculate pace (min/mile) from distance and time
+export function calculatePace(distanceMi: number, timeSeconds: number): string {
+  if (!distanceMi || !timeSeconds) return '--';
+  const paceSeconds = timeSeconds / distanceMi;
+  const mins = Math.floor(paceSeconds / 60);
+  const secs = Math.round(paceSeconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}/mi`;
+}
+
 export function usePersonalRecords() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [exercises, setExercises] = useState<string[]>([]);
+  const [cardioPRs, setCardioPRs] = useState<CardioPR[]>([]);
 
   // Fetch all unique exercises the user has logged
   const fetchExercises = useCallback(async () => {
@@ -61,6 +91,113 @@ export function usePersonalRecords() {
       console.error('Error fetching exercises:', err);
     } finally {
       setLoading(false);
+    }
+  }, [user]);
+
+  // Fetch cardio personal bests from run_logs
+  const fetchCardioPRs = useCallback(async () => {
+    if (!supabase || !user) return;
+
+    try {
+      const { data: runLogs, error } = await supabase
+        .from('run_logs')
+        .select('session_date, session_type, distance_mi, time_seconds, duration_min')
+        .eq('user_id', user.id)
+        .not('time_seconds', 'is', null);
+
+      if (error) throw error;
+      if (!runLogs || runLogs.length === 0) {
+        setCardioPRs([]);
+        return;
+      }
+
+      const prs: CardioPR[] = [];
+
+      // Fastest Mile (closest to 1 mile with best time)
+      const mileRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 0.9 && r.distance_mi <= 1.1);
+      if (mileRuns.length > 0) {
+        const fastestMile = mileRuns.reduce((best, run) => {
+          const runPace = (run.time_seconds || 0) / (run.distance_mi || 1);
+          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 1);
+          return runPace < bestPace ? run : best;
+        });
+        prs.push({
+          label: 'Fastest Mile',
+          value: formatTime(fastestMile.time_seconds || 0),
+          secondaryValue: calculatePace(fastestMile.distance_mi || 1, fastestMile.time_seconds || 0),
+          date: fastestMile.session_date,
+          type: 'time'
+        });
+      }
+
+      // Best 5K (closest to 3.1 miles)
+      const fiveKRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 2.9 && r.distance_mi <= 3.3);
+      if (fiveKRuns.length > 0) {
+        const fastest5K = fiveKRuns.reduce((best, run) => {
+          const runPace = (run.time_seconds || 0) / (run.distance_mi || 3.1);
+          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 3.1);
+          return runPace < bestPace ? run : best;
+        });
+        prs.push({
+          label: 'Best 5K',
+          value: formatTime(fastest5K.time_seconds || 0),
+          secondaryValue: calculatePace(fastest5K.distance_mi || 3.1, fastest5K.time_seconds || 0),
+          date: fastest5K.session_date,
+          type: 'time'
+        });
+      }
+
+      // Longest Run (by distance)
+      const longestRun = runLogs.reduce((best, run) => 
+        (run.distance_mi || 0) > (best.distance_mi || 0) ? run : best
+      );
+      if (longestRun.distance_mi && longestRun.distance_mi > 0) {
+        prs.push({
+          label: 'Longest Run',
+          value: `${longestRun.distance_mi.toFixed(2)} mi`,
+          secondaryValue: longestRun.time_seconds ? formatTime(longestRun.time_seconds) : undefined,
+          date: longestRun.session_date,
+          type: 'distance'
+        });
+      }
+
+      // Best 10K (closest to 6.2 miles)
+      const tenKRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 5.9 && r.distance_mi <= 6.5);
+      if (tenKRuns.length > 0) {
+        const fastest10K = tenKRuns.reduce((best, run) => {
+          const runPace = (run.time_seconds || 0) / (run.distance_mi || 6.2);
+          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 6.2);
+          return runPace < bestPace ? run : best;
+        });
+        prs.push({
+          label: 'Best 10K',
+          value: formatTime(fastest10K.time_seconds || 0),
+          secondaryValue: calculatePace(fastest10K.distance_mi || 6.2, fastest10K.time_seconds || 0),
+          date: fastest10K.session_date,
+          type: 'time'
+        });
+      }
+
+      // Best Half Marathon (closest to 13.1 miles)
+      const halfRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 12.8 && r.distance_mi <= 13.4);
+      if (halfRuns.length > 0) {
+        const fastestHalf = halfRuns.reduce((best, run) => {
+          const runPace = (run.time_seconds || 0) / (run.distance_mi || 13.1);
+          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 13.1);
+          return runPace < bestPace ? run : best;
+        });
+        prs.push({
+          label: 'Best Half Marathon',
+          value: formatTime(fastestHalf.time_seconds || 0),
+          secondaryValue: calculatePace(fastestHalf.distance_mi || 13.1, fastestHalf.time_seconds || 0),
+          date: fastestHalf.session_date,
+          type: 'time'
+        });
+      }
+
+      setCardioPRs(prs);
+    } catch (err) {
+      console.error('Error fetching cardio PRs:', err);
     }
   }, [user]);
 
@@ -228,12 +365,15 @@ export function usePersonalRecords() {
 
   useEffect(() => {
     fetchExercises();
-  }, [fetchExercises]);
+    fetchCardioPRs();
+  }, [fetchExercises, fetchCardioPRs]);
 
   return {
     exercises,
+    cardioPRs,
     loading,
     fetchExercises,
+    fetchCardioPRs,
     fetchExercisePRs,
     addManualPR,
     calculateBrzycki1RM,
