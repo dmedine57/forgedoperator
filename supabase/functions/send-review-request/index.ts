@@ -67,6 +67,37 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Check for test mode
+    let body: { test_email?: string; test_name?: string } = {};
+    try {
+      body = await req.json();
+    } catch {
+      // No body provided, continue with normal operation
+    }
+
+    // If test_email is provided, send directly to that email
+    if (body.test_email) {
+      console.log(`Test mode: sending review request to ${body.test_email}`);
+      
+      const emailResponse = await resend.emails.send({
+        from: "Forged Operator <noreply@mail.forgedoperator.com>",
+        to: [body.test_email],
+        subject: "How's Forged Operator Working for You?",
+        html: getReviewRequestEmailHtml(body.test_name || null),
+      });
+
+      console.log(`Test review request email sent:`, emailResponse);
+      return new Response(JSON.stringify({
+        success: true,
+        test: true,
+        email: body.test_email,
+        response: emailResponse
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     // Find users who registered exactly 15 days ago (within 24-hour window)
     const fifteenDaysAgo = new Date();
     fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
