@@ -170,6 +170,62 @@ export function usePersonalRecords() {
     }
   }, [user]);
 
+  // Add a manual PR entry
+  const addManualPR = useCallback(async (exerciseName: string, weight: number, reps: number): Promise<boolean> => {
+    if (!supabase || !user) return false;
+
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Create a strength log for today
+      const { data: logData, error: logError } = await supabase
+        .from('strength_logs')
+        .insert({
+          user_id: user.id,
+          session_date: today,
+          program_key: 'manual_pr',
+          notes: 'Manual PR entry'
+        })
+        .select('id')
+        .single();
+
+      if (logError) throw logError;
+
+      // Create the exercise entry
+      const { data: exerciseData, error: exerciseError } = await supabase
+        .from('strength_log_exercises')
+        .insert({
+          user_id: user.id,
+          strength_log_id: logData.id,
+          exercise_name: exerciseName,
+          order_index: 0
+        })
+        .select('id')
+        .single();
+
+      if (exerciseError) throw exerciseError;
+
+      // Create the set entry
+      const { error: setError } = await supabase
+        .from('strength_log_sets')
+        .insert({
+          user_id: user.id,
+          strength_log_exercise_id: exerciseData.id,
+          set_index: 0,
+          weight,
+          reps,
+          is_complete: true
+        });
+
+      if (setError) throw setError;
+
+      return true;
+    } catch (err) {
+      console.error('Error adding manual PR:', err);
+      return false;
+    }
+  }, [user]);
+
   useEffect(() => {
     fetchExercises();
   }, [fetchExercises]);
@@ -179,6 +235,7 @@ export function usePersonalRecords() {
     loading,
     fetchExercises,
     fetchExercisePRs,
+    addManualPR,
     calculateBrzycki1RM,
     calculate1RMPercentage
   };
