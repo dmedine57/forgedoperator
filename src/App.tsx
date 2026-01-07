@@ -17,6 +17,7 @@ import BikeDay from "./pages/BikeDay";
 import CrossFitDay from "./pages/CrossFitDay";
 import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
+import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import AdminFeedback from "./pages/AdminFeedback";
 import Install from "./pages/Install";
@@ -82,6 +83,7 @@ function AppRouter() {
       <Route path="/crossfit/:dayIndex" element={<CrossFitDay />} />
       <Route path="/assessment/:assessmentType" element={<AssessmentDay />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/personal-records" element={<PersonalRecords />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
