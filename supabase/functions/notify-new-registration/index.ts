@@ -34,6 +34,12 @@ const getWelcomeEmailHtml = () => `
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px; color: #e5e5e5;">
       You're officially onboard, and we're glad you're here.
     </p>
+
+    <div style="text-align: center; margin-bottom: 32px;">
+      <a href="https://forgedoperator.com" style="display: inline-block; background-color: #f59e0b; color: #1a1a1a; padding: 14px 32px; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 6px;">
+        Launch Forged Operator
+      </a>
+    </div>
     
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 32px; color: #a3a3a3;">
       Since Forged Operator is still in an early release phase, a few quick steps will help you get the best experience and allow us to improve the app quickly based on real feedback.
