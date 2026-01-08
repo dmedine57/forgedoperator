@@ -26,6 +26,7 @@ import {
   Target,
   LogOut,
   Save,
+  Key,
   Ruler,
   Scale,
   RefreshCw,
@@ -60,7 +61,7 @@ import {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user, profile, role, subscription, signOut, refreshProfile } = useAuth();
+  const { user, profile, role, subscription, signOut, refreshProfile, updatePassword } = useAuth();
   const { trainingBlock, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
   const { 
     runPlanEnabled, 
@@ -106,6 +107,12 @@ export default function Profile() {
   const [isSaving, setIsSaving] = useState(false);
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
+  
+  // Password change state
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
   
   // Program selection state
   const currentTemplateKey = (trainingBlock?.template_key || 'ul_4') as TemplateKey;
@@ -241,6 +248,31 @@ export default function Profile() {
     }
   };
 
+  const handleChangePassword = async () => {
+    setPasswordError('');
+    
+    if (newPassword.length < 6) {
+      setPasswordError('Password must be at least 6 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Passwords do not match');
+      return;
+    }
+    
+    setIsChangingPassword(true);
+    const { error } = await updatePassword(newPassword);
+    setIsChangingPassword(false);
+    
+    if (error) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } else {
+      toast({ title: 'Password Updated', description: 'Your password has been changed successfully.' });
+      setNewPassword('');
+      setConfirmPassword('');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
@@ -277,7 +309,61 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Subscription Status Card */}
+        {/* Change Password Card */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-mono text-lg">
+              <Key className="w-5 h-5 text-primary" />
+              CHANGE PASSWORD
+            </CardTitle>
+            <CardDescription className="font-mono text-xs">
+              Update your account password
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground font-mono">NEW PASSWORD</Label>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="bg-background/50 font-mono"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground font-mono">CONFIRM PASSWORD</Label>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="bg-background/50 font-mono"
+              />
+            </div>
+            {passwordError && (
+              <p className="text-xs text-destructive font-mono">{passwordError}</p>
+            )}
+            <Button
+              className="w-full font-mono"
+              onClick={handleChangePassword}
+              disabled={isChangingPassword || !newPassword || !confirmPassword}
+            >
+              {isChangingPassword ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  UPDATING...
+                </>
+              ) : (
+                <>
+                  <Key className="w-4 h-4 mr-2" />
+                  UPDATE PASSWORD
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+
         <Card className="bg-card/50 border-border/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-mono text-lg">
