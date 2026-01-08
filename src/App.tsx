@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { hasAppAccess } from "@/lib/supabase";
+import LandingPage from "./pages/LandingPage";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import Paywall from "./pages/Paywall";
@@ -28,7 +29,7 @@ const queryClient = new QueryClient();
 function AppRouter() {
   const { user, profile, subscription, loading } = useAuth();
 
-  // If we're handling a password recovery link, keep the user on /auth
+  // If we're handling a password recovery link, keep the user on /login
   // even if Supabase has already established a session.
   const isRecoveryFlow = typeof window !== "undefined" && window.location.href.includes("type=recovery");
 
@@ -45,21 +46,23 @@ function AppRouter() {
   if (isRecoveryFlow) {
     return (
       <Routes>
-        <Route path="/auth" element={<Auth />} />
+        <Route path="/login" element={<Auth />} />
+        <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/install" element={<Install />} />
-        <Route path="*" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
   }
 
-  // Not logged in → auth screens
+  // Not logged in → public routes + auth
   if (!user) {
     return (
       <Routes>
-        <Route path="/" element={<Navigate to="/auth" replace />} />
-        <Route path="/auth" element={<Auth />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Auth />} />
+        <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/install" element={<Install />} />
-        <Route path="*" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
@@ -85,7 +88,7 @@ function AppRouter() {
     );
   }
 
-  // Subscription active or trialing → week view
+  // Subscription active or trialing → week view (authenticated users go straight to app)
   return (
     <Routes>
       <Route path="/" element={<Week />} />
@@ -104,6 +107,7 @@ function AppRouter() {
       <Route path="/install" element={<Install />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/auth" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
