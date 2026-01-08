@@ -113,13 +113,25 @@ const trackData = {
         structure: ['Easy Run: 30-45 min', 'Intervals: Speed development', 'Long Run: Endurance building']
       },
       {
-        name: '5K Training',
+        name: 'Tactical 3-Mile',
+        days: 3,
+        description: 'Prepare for military fitness tests with focused speed and pacing work.',
+        structure: ['Easy Run', 'Speed Intervals', 'Time Trial Practice']
+      },
+      {
+        name: '5K Training (8 weeks)',
         days: 4,
         description: 'Prepare for your best 5K with structured speed and tempo work.',
         structure: ['Easy Run', 'Tempo Intervals', 'Speed Work', 'Long Run']
       },
       {
-        name: 'Half Marathon Prep',
+        name: '10K Training (10 weeks)',
+        days: 4,
+        description: 'Build speed endurance for a strong 10K performance.',
+        structure: ['Easy Run', 'Tempo Run', 'Interval Work', 'Long Run']
+      },
+      {
+        name: 'Half Marathon Prep (12 weeks)',
         days: 4,
         description: 'Build the endurance and pacing for 13.1 miles.',
         structure: ['Easy Run', 'Tempo Run', 'Easy/Recovery', 'Long Run']
@@ -186,10 +198,16 @@ const trackData = {
         structure: ['Endurance Base', 'Tempo/Sweet Spot', 'Long Ride']
       },
       {
-        name: '40K TT Prep',
+        name: '40K TT Prep (8 weeks)',
         days: 3,
         description: 'Time trial focused with threshold and VO2 work.',
         structure: ['Threshold Intervals', 'VO2 Efforts', 'Endurance Base']
+      },
+      {
+        name: '50-Mile Sportive (10 weeks)',
+        days: 3,
+        description: 'Prepare for sportive events with progressive endurance and climbing work.',
+        structure: ['Endurance Ride', 'Climbing Intervals', 'Long Ride']
       }
     ],
     weekLooksLike: [
