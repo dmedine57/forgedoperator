@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_changelog: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          published: boolean
+          title: string
+          version: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          title: string
+          version?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          title?: string
+          version?: string | null
+        }
+        Relationships: []
+      }
       bike_logs: {
         Row: {
           created_at: string
