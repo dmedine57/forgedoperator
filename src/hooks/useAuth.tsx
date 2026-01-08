@@ -13,6 +13,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
   checkStripeSubscription: () => Promise<void>;
   updateOnboardingComplete: (complete: boolean) => Promise<{ error: Error | null }>;
@@ -230,6 +231,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
+  const updatePassword = async (newPassword: string) => {
+    if (!supabase) {
+      return { error: new Error('Supabase not configured') };
+    }
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    return { error: error as Error | null };
+  };
+
   const updateOnboardingComplete = async (complete: boolean) => {
     if (!supabase || !user) {
       return { error: new Error('Not authenticated') };
@@ -307,6 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signOut,
         resetPassword,
+        updatePassword,
         checkStripeSubscription,
         refreshProfile,
         updateOnboardingComplete,
