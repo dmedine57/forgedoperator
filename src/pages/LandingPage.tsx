@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
   Shield, 
@@ -100,23 +101,25 @@ export default function LandingPage() {
               </div>
             </div>
             
-            {/* App Preview Placeholder */}
-            <div className="relative">
-              <Card className="bg-card/50 border-border/50 backdrop-blur-sm overflow-hidden">
-                <CardContent className="p-6">
-                  <div className="aspect-[9/16] max-h-[500px] bg-background/50 rounded-lg border border-border/30 flex items-center justify-center">
-                    <div className="text-center space-y-4 p-6">
-                      <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Shield className="w-8 h-8 text-primary" />
-                      </div>
-                      <p className="font-mono text-sm text-muted-foreground">APP PREVIEW</p>
-                      <p className="text-xs text-muted-foreground/60">Coming soon</p>
-                    </div>
+            {/* App Preview */}
+            <div className="relative flex justify-center">
+              <div className="relative">
+                {/* Phone frame */}
+                <div className="relative rounded-[2.5rem] border-4 border-border/50 bg-card/50 p-2 shadow-2xl backdrop-blur-sm">
+                  <div className="overflow-hidden rounded-[2rem]">
+                    <img 
+                      src={appScreenshot} 
+                      alt="Forged Operator app showing weekly training view with missions" 
+                      className="w-full max-w-[280px] md:max-w-[320px] h-auto"
+                    />
                   </div>
-                </CardContent>
-              </Card>
-              {/* Decorative elements */}
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 border-r-2 border-b-2 border-primary/20" />
+                  {/* Notch */}
+                  <div className="absolute top-4 left-1/2 -translate-x-1/2 w-20 h-5 bg-background rounded-full" />
+                </div>
+                {/* Decorative elements */}
+                <div className="absolute -bottom-4 -right-4 w-24 h-24 border-r-2 border-b-2 border-primary/20" />
+                <div className="absolute -top-4 -left-4 w-16 h-16 border-l-2 border-t-2 border-primary/20" />
+              </div>
             </div>
           </div>
         </div>
