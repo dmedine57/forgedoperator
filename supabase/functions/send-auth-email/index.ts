@@ -3,7 +3,12 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-const hookSecret = Deno.env.get("SEND_EMAIL_HOOK_SECRET") as string;
+
+// The secret from Supabase comes as "v1,whsec_xxxxx" - we need just the base64 part after whsec_
+const rawSecret = Deno.env.get("SEND_EMAIL_HOOK_SECRET") as string;
+const hookSecret = rawSecret.includes("whsec_") 
+  ? rawSecret.split("whsec_")[1] 
+  : rawSecret;
 
 // Email templates
 const getEmailTemplate = (
