@@ -19,7 +19,7 @@ export default function LandingPage() {
   };
   const handleTrackClick = (track: string) => {
     // TODO: Add analytics event - landing_track_card_click with track name
-    navigate('/login?tab=signup');
+    navigate(`/tracks/${track}`);
   };
   return <div className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
