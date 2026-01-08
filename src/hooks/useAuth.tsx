@@ -12,6 +12,7 @@ interface AuthContextType {
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
   checkStripeSubscription: () => Promise<void>;
   updateOnboardingComplete: (complete: boolean) => Promise<{ error: Error | null }>;
@@ -216,6 +217,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSubscription(null);
   };
 
+  const resetPassword = async (email: string) => {
+    if (!supabase) {
+      return { error: new Error('Supabase not configured') };
+    }
+
+    const redirectUrl = `${window.location.origin}/auth`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: redirectUrl,
+    });
+
+    return { error: error as Error | null };
+  };
+
   const updateOnboardingComplete = async (complete: boolean) => {
     if (!supabase || !user) {
       return { error: new Error('Not authenticated') };
@@ -292,6 +306,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signIn,
         signOut,
+        resetPassword,
         checkStripeSubscription,
         refreshProfile,
         updateOnboardingComplete,

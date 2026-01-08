@@ -25,6 +25,7 @@ export default function Auth() {
     user,
     signIn,
     signUp,
+    resetPassword,
     loading
   } = useAuth();
   const {
@@ -35,6 +36,7 @@ export default function Auth() {
   const [fullName, setFullName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
@@ -79,6 +81,31 @@ export default function Auth() {
         title: 'Authentication Failed',
         description: error.message === 'Invalid login credentials' ? 'Invalid email or password. Please try again.' : error.message
       });
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !z.string().email().safeParse(email).success) {
+      setErrors({ email: 'Please enter a valid email address' });
+      return;
+    }
+    setErrors({});
+    setIsSubmitting(true);
+    const { error } = await resetPassword(email);
+    setIsSubmitting(false);
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Reset Failed',
+        description: error.message
+      });
+    } else {
+      toast({
+        title: 'Reset Email Sent',
+        description: 'Check your email for a password reset link.'
+      });
+      setShowForgotPassword(false);
     }
   };
   const handleSignUp = async (e: React.FormEvent) => {
@@ -188,31 +215,57 @@ export default function Auth() {
             </TabsList>
 
             <TabsContent value="signin">
-              <form onSubmit={handleSignIn} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signin-email" className="font-mono text-xs">
-                    EMAIL
-                  </Label>
-                  <Input id="signin-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
-                  {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      {errors.email}
-                    </p>}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signin-password" className="font-mono text-xs">
-                    PASSWORD
-                  </Label>
-                  <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
-                  {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      {errors.password}
-                    </p>}
-                </div>
-                <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
-                  {isSubmitting ? 'AUTHENTICATING...' : 'ACCESS SYSTEM'}
-                </Button>
-              </form>
+              {showForgotPassword ? (
+                <form onSubmit={handleForgotPassword} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="reset-email" className="font-mono text-xs">
+                      EMAIL
+                    </Label>
+                    <Input id="reset-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                    {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {errors.email}
+                      </p>}
+                  </div>
+                  <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
+                    {isSubmitting ? 'SENDING...' : 'SEND RESET LINK'}
+                  </Button>
+                  <Button type="button" variant="ghost" className="w-full font-mono text-xs text-muted-foreground" onClick={() => setShowForgotPassword(false)}>
+                    BACK TO SIGN IN
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-email" className="font-mono text-xs">
+                      EMAIL
+                    </Label>
+                    <Input id="signin-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                    {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {errors.email}
+                      </p>}
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="signin-password" className="font-mono text-xs">
+                        PASSWORD
+                      </Label>
+                      <button type="button" className="font-mono text-xs text-primary hover:underline" onClick={() => setShowForgotPassword(true)}>
+                        FORGOT PASSWORD?
+                      </button>
+                    </div>
+                    <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
+                    {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {errors.password}
+                      </p>}
+                  </div>
+                  <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
+                    {isSubmitting ? 'AUTHENTICATING...' : 'ACCESS SYSTEM'}
+                  </Button>
+                </form>
+              )}
             </TabsContent>
 
             <TabsContent value="signup">
