@@ -51,6 +51,10 @@ export default function Auth() {
   // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
 
+  // Check for ?tab=signup to default to registration tab
+  const searchParams = new URLSearchParams(location.search);
+  const defaultTab = searchParams.get('tab') === 'signup' ? 'signup' : 'signin';
+
   // Only redirect if user is logged in AND not in recovery mode
   useEffect(() => {
     if (user && !loading && !isRecoveryMode) {
@@ -305,7 +309,7 @@ export default function Auth() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="signin" className="w-full">
+            <Tabs defaultValue={defaultTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="signin" className="font-mono text-xs">
                   SIGN IN
