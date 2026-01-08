@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { hasAppAccess } from "@/lib/supabase";
 import LandingPage from "./pages/LandingPage";
+import TrackDetail from "./pages/TrackDetail";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import Paywall from "./pages/Paywall";
@@ -59,6 +60,7 @@ function AppRouter() {
     return (
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/tracks/:trackId" element={<TrackDetail />} />
         <Route path="/login" element={<Auth />} />
         <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/install" element={<Install />} />

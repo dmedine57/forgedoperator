@@ -1,0 +1,554 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Shield, Crosshair, Dumbbell, Footprints, Bike, Flame, Layers, 
+  ArrowLeft, ArrowRight, Check, Calendar, TrendingUp, Target, 
+  Clock, Repeat, AlertTriangle, Zap
+} from 'lucide-react';
+
+const trackData = {
+  lift: {
+    icon: Dumbbell,
+    title: 'LIFT',
+    subtitle: 'Structured Strength Programming',
+    heroDescription: 'A methodical approach to building strength with planned progression, deload weeks, and fatigue management. No more random workouts—every session has purpose.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Calendar,
+          title: 'Periodized Programming',
+          description: 'Your training follows a 4-week block structure with progressive overload. Week 4 is always a planned deload to prevent burnout and promote adaptation.'
+        },
+        {
+          icon: Repeat,
+          title: 'Variant Rotation (A/B/C/D)',
+          description: 'Exercise variants rotate across blocks to prevent plateaus and ensure balanced development. Your body never fully adapts—you keep progressing.'
+        },
+        {
+          icon: TrendingUp,
+          title: 'Auto-Progression',
+          description: 'Hit your targets? Weight goes up next session. Miss them? The system adjusts. No guesswork about when to add load.'
+        },
+        {
+          icon: AlertTriangle,
+          title: 'Fatigue Awareness',
+          description: 'RPE tracking and volume monitoring help identify when you need to back off before injury or overtraining occurs.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: '3-Day Full Body (FB3)',
+        days: 3,
+        description: 'Hit every major movement pattern three times per week. Ideal for busy schedules or those who want more recovery between sessions.',
+        structure: ['Day A: Squat + Horizontal Push/Pull', 'Day B: Hinge + Vertical Push/Pull', 'Day C: Unilateral + Accessories']
+      },
+      {
+        name: '4-Day Upper/Lower (UL4)',
+        days: 4,
+        description: 'Classic split for balanced development. Train each muscle group twice per week with adequate recovery.',
+        structure: ['Upper A: Horizontal Focus', 'Lower A: Squat Focus', 'Upper B: Vertical Focus', 'Lower B: Hinge Focus']
+      },
+      {
+        name: '5-Day Muscle Group Split (MG5)',
+        days: 5,
+        description: 'Higher volume per muscle group for those prioritizing hypertrophy alongside strength.',
+        structure: ['Chest', 'Back', 'Shoulders', 'Legs', 'Arms']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Upper A', intensity: 'Hard' },
+      { day: 'Tue', type: 'Lower A', intensity: 'Hard' },
+      { day: 'Wed', type: 'Recovery', intensity: 'Off' },
+      { day: 'Thu', type: 'Upper B', intensity: 'Controlled' },
+      { day: 'Fri', type: 'Lower B', intensity: 'Controlled' },
+      { day: 'Sat', type: 'Recovery', intensity: 'Off' },
+      { day: 'Sun', type: 'Recovery', intensity: 'Off' }
+    ],
+    features: [
+      'Warm-up and cool-down protocols included',
+      'Exercise library with form cues and substitutions',
+      'Personal records tracking',
+      'Session RPE and notes logging',
+      'Deload weeks automatically scheduled'
+    ]
+  },
+  run: {
+    icon: Footprints,
+    title: 'RUN',
+    subtitle: 'Durability Through Structure',
+    heroDescription: 'Build running durability without the guesswork. Every run has a purpose—easy days stay easy, hard days are structured, and recovery is planned.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Target,
+          title: 'Purpose-Driven Sessions',
+          description: 'Each run is classified: Easy, Tempo, Intervals, or Long. No more "just running"—every session builds toward a goal.'
+        },
+        {
+          icon: Clock,
+          title: 'Pacing Guidance',
+          description: 'Sessions come with target paces based on your baseline. Run the right intensity for the adaptation you want.'
+        },
+        {
+          icon: Zap,
+          title: 'Managed Intensity',
+          description: 'Hard sessions are balanced with recovery. The system prevents the common mistake of running every day at medium effort.'
+        },
+        {
+          icon: Calendar,
+          title: 'Progressive Distance',
+          description: 'Weekly volume builds gradually. Long runs extend week over week until a recovery week resets the cycle.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Running Base (3 days)',
+        days: 3,
+        description: 'Build aerobic capacity with a balanced mix of easy running, speed work, and long runs.',
+        structure: ['Easy Run: 30-45 min', 'Intervals: Speed development', 'Long Run: Endurance building']
+      },
+      {
+        name: '5K Training',
+        days: 4,
+        description: 'Prepare for your best 5K with structured speed and tempo work.',
+        structure: ['Easy Run', 'Tempo Intervals', 'Speed Work', 'Long Run']
+      },
+      {
+        name: 'Half Marathon Prep',
+        days: 4,
+        description: 'Build the endurance and pacing for 13.1 miles.',
+        structure: ['Easy Run', 'Tempo Run', 'Easy/Recovery', 'Long Run']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Rest', intensity: 'Off' },
+      { day: 'Tue', type: 'Easy Run', intensity: 'Recovery' },
+      { day: 'Wed', type: 'Rest', intensity: 'Off' },
+      { day: 'Thu', type: 'Intervals', intensity: 'Hard' },
+      { day: 'Fri', type: 'Rest', intensity: 'Off' },
+      { day: 'Sat', type: 'Long Run', intensity: 'Controlled' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'Session types: Easy, Tempo, Intervals, Long',
+      'Pace guidance based on baseline times',
+      'Distance and duration tracking',
+      'RPE logging for each run',
+      'Integration with lifting schedule'
+    ]
+  },
+  cycle: {
+    icon: Bike,
+    title: 'CYCLE',
+    subtitle: 'Endurance With Purpose',
+    heroDescription: 'Structured cycling for riders who want more than "just ride more." Build endurance, improve power, and peak for events with planned training.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Target,
+          title: 'Session Variety',
+          description: 'Base rides, intervals, tempo efforts, and long endurance days. Each serves a specific physiological purpose.'
+        },
+        {
+          icon: Calendar,
+          title: 'Event-Focused Options',
+          description: 'Plans for century rides, time trials, and sportives. Training builds toward your goal event.'
+        },
+        {
+          icon: TrendingUp,
+          title: 'Progressive Volume',
+          description: 'Weekly training stress increases gradually, with recovery weeks built in to absorb the work.'
+        },
+        {
+          icon: Zap,
+          title: 'Quality Over Quantity',
+          description: 'Not every ride needs to be hard. The system balances intensity to prevent fatigue accumulation.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Base Cycling (2 days)',
+        days: 2,
+        description: 'Maintain or build cycling fitness with minimal time commitment.',
+        structure: ['Endurance Ride', 'Intervals or Tempo']
+      },
+      {
+        name: 'Century Prep (12 weeks)',
+        days: 3,
+        description: 'Build to 100 miles with progressive long rides and supporting sessions.',
+        structure: ['Endurance Base', 'Tempo/Sweet Spot', 'Long Ride']
+      },
+      {
+        name: '40K TT Prep',
+        days: 3,
+        description: 'Time trial focused with threshold and VO2 work.',
+        structure: ['Threshold Intervals', 'VO2 Efforts', 'Endurance Base']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Rest', intensity: 'Off' },
+      { day: 'Tue', type: 'Intervals', intensity: 'Hard' },
+      { day: 'Wed', type: 'Rest', intensity: 'Off' },
+      { day: 'Thu', type: 'Tempo', intensity: 'Controlled' },
+      { day: 'Fri', type: 'Rest', intensity: 'Off' },
+      { day: 'Sat', type: 'Long Ride', intensity: 'Endurance' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'Session types: Endurance, Tempo, Intervals, Long',
+      'Distance and duration tracking',
+      'Event-specific training plans',
+      'RPE logging',
+      'Integration with other training modalities'
+    ]
+  },
+  crossfit: {
+    icon: Flame,
+    title: 'CROSSFIT',
+    subtitle: 'Managed Intensity',
+    heroDescription: 'CrossFit with structure. Manage weekly intensity, track metcon performance, and prevent the burnout that comes from going hard every single day.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Calendar,
+          title: '4-Day Structure',
+          description: 'Four training days per week with deliberate intensity variation. Not every day is a max effort.'
+        },
+        {
+          icon: Repeat,
+          title: 'A/B/C/D Rotation',
+          description: 'Workout variants rotate to ensure balanced development across all domains—strength, gymnastics, and conditioning.'
+        },
+        {
+          icon: TrendingUp,
+          title: 'Strength Integration',
+          description: 'Each session includes a strength component before the metcon. Build strength alongside conditioning.'
+        },
+        {
+          icon: AlertTriangle,
+          title: 'Fatigue Management',
+          description: 'Track RPE and identify when intensity is accumulating. Scale workouts when needed to stay sustainable.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'CrossFit 4-Day',
+        days: 4,
+        description: 'Comprehensive CrossFit training with strength, skill, and conditioning in every session.',
+        structure: ['Strength + Metcon (x4)', 'Varied time domains', 'Multiple modalities']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'CF Day A', intensity: 'Hard' },
+      { day: 'Tue', type: 'Rest', intensity: 'Off' },
+      { day: 'Wed', type: 'CF Day B', intensity: 'Controlled' },
+      { day: 'Thu', type: 'Rest', intensity: 'Off' },
+      { day: 'Fri', type: 'CF Day C', intensity: 'Hard' },
+      { day: 'Sat', type: 'CF Day D', intensity: 'Controlled' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'Strength portion every session',
+      'Metcon with scaling options',
+      'Score tracking (time, reps, rounds)',
+      'Workout descriptions with standards',
+      'RPE tracking for fatigue management'
+    ]
+  },
+  hybrid: {
+    icon: Layers,
+    title: 'HYBRID',
+    subtitle: 'The Battle Rhythm System',
+    heroDescription: 'For athletes who lift AND run AND ride. The Battle Rhythm system coordinates multiple training modalities so they work together instead of competing for recovery.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Calendar,
+          title: 'Battle Rhythm Planning',
+          description: 'Your week is structured into Hard, Controlled, and Recovery days. Each modality is scheduled according to intensity demands.'
+        },
+        {
+          icon: Layers,
+          title: 'Modality Coordination',
+          description: 'Lifting, running, and cycling work together. Hard lifting days pair with easy cardio. Interval days are isolated.'
+        },
+        {
+          icon: Target,
+          title: 'Priority Setting',
+          description: 'Choose your primary focus. Other modalities support rather than detract from your main goal.'
+        },
+        {
+          icon: AlertTriangle,
+          title: 'Cumulative Fatigue Tracking',
+          description: "See total training load across all modalities. Identify when you're doing too much before it becomes a problem."
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Lift + Run',
+        days: 5,
+        description: 'Combine structured strength training with running base building.',
+        structure: ['3-4 lifting sessions', '2-3 running sessions', 'Coordinated intensity']
+      },
+      {
+        name: 'Lift + Cycle',
+        days: 5,
+        description: 'Build strength while maintaining or improving cycling fitness.',
+        structure: ['3-4 lifting sessions', '2-3 cycling sessions', 'Managed volume']
+      },
+      {
+        name: 'Full Hybrid',
+        days: 6,
+        description: 'Lift, run, and ride with all modalities structured together.',
+        structure: ['3 lifting sessions', '2 running sessions', '2 cycling sessions', 'Strategic stacking']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Lift Hard', intensity: 'Hard' },
+      { day: 'Tue', type: 'Easy Run', intensity: 'Recovery' },
+      { day: 'Wed', type: 'Lift Controlled', intensity: 'Controlled' },
+      { day: 'Thu', type: 'Run Intervals', intensity: 'Hard' },
+      { day: 'Fri', type: 'Lift Easy', intensity: 'Controlled' },
+      { day: 'Sat', type: 'Long Ride', intensity: 'Endurance' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'Battle Rhythm daily classification',
+      'Multi-modality weekly view',
+      'Cumulative fatigue monitoring',
+      'Conditioning auto-fill on rest days',
+      'Flexible modality priority settings'
+    ]
+  }
+};
+
+export default function TrackDetail() {
+  const { trackId } = useParams<{ trackId: string }>();
+  const navigate = useNavigate();
+  
+  const track = trackData[trackId as keyof typeof trackData];
+  
+  if (!track) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <p className="text-muted-foreground">Track not found</p>
+          <Button onClick={() => navigate('/')}>Back to Home</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const TrackIcon = track.icon;
+
+  const getIntensityColor = (intensity: string) => {
+    switch (intensity) {
+      case 'Hard': return 'bg-destructive/20 text-destructive border-destructive/30';
+      case 'Controlled': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+      case 'Recovery': case 'Endurance': return 'bg-primary/20 text-primary border-primary/30';
+      case 'Off': return 'bg-muted/50 text-muted-foreground border-border/30';
+      default: return 'bg-muted/50 text-muted-foreground border-border/30';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <button 
+            onClick={() => navigate('/')} 
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="font-mono text-sm">Back</span>
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Shield className="w-6 h-6 text-primary" />
+              <Crosshair className="w-3 h-3 text-accent absolute -bottom-0.5 -right-0.5" />
+            </div>
+            <span className="font-mono font-bold text-sm">FORGED OPERATOR</span>
+          </div>
+          <Button variant="outline" size="sm" className="font-mono text-xs" onClick={() => navigate('/login')}>
+            Log In
+          </Button>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="pt-24 pb-12 md:pt-32 md:pb-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
+              <TrackIcon className="w-8 h-8 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl md:text-4xl font-mono font-bold">{track.title}</h1>
+              <p className="text-primary font-mono text-sm">{track.subtitle}</p>
+            </div>
+          </div>
+          <p className="text-lg text-muted-foreground max-w-2xl">
+            {track.heroDescription}
+          </p>
+          <div className="mt-8">
+            <Button size="lg" className="font-mono" onClick={() => navigate('/login?tab=signup')}>
+              Start This Track
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Why It Works */}
+      <section className="py-12 md:py-16 px-4 bg-card/30">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">{track.whyItWorks.title}</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            {track.whyItWorks.points.map((point, i) => (
+              <Card key={i} className="bg-card/50 border-border/50">
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <point.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <h3 className="font-mono font-bold text-sm">{point.title}</h3>
+                  </div>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{point.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Program Templates */}
+      <section className="py-12 md:py-16 px-4">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">Available Programs</h2>
+          <div className="space-y-4">
+            {track.templates.map((template, i) => (
+              <Card key={i} className="bg-card/50 border-border/50">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-mono font-bold">{template.name}</h3>
+                      <p className="text-xs text-primary font-mono">{template.days} days/week</p>
+                    </div>
+                  </div>
+                  <p className="text-muted-foreground text-sm">{template.description}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {template.structure.map((item, j) => (
+                      <span key={j} className="text-xs font-mono px-2 py-1 bg-muted/50 rounded border border-border/50">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Sample Week */}
+      <section className="py-12 md:py-16 px-4 bg-card/30">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">Sample Week</h2>
+          <div className="grid grid-cols-7 gap-2">
+            {track.weekLooksLike.map((day, i) => (
+              <div key={i} className="text-center space-y-2">
+                <span className="text-xs font-mono text-muted-foreground">{day.day}</span>
+                <div className={`p-2 rounded-lg border ${getIntensityColor(day.intensity)}`}>
+                  <span className="text-xs font-mono block truncate">{day.type}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs font-mono">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded bg-destructive/50" />
+              <span className="text-muted-foreground">Hard</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded bg-yellow-500/50" />
+              <span className="text-muted-foreground">Controlled</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded bg-primary/50" />
+              <span className="text-muted-foreground">Recovery/Endurance</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded bg-muted/50" />
+              <span className="text-muted-foreground">Off</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-12 md:py-16 px-4">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">What's Included</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {track.features.map((feature, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 bg-card/30 rounded-lg border border-border/30">
+                <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                <span className="text-sm text-muted-foreground">{feature}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-16 md:py-24 px-4 bg-primary/5">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">
+            Ready to train with structure?
+          </h2>
+          <p className="text-muted-foreground">
+            Start the {track.title} track today and stop guessing.
+          </p>
+          <Button size="lg" className="font-mono" onClick={() => navigate('/login?tab=signup')}>
+            Create Your Account
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            Already have an account?{' '}
+            <button onClick={() => navigate('/login')} className="text-primary hover:underline font-mono">
+              Log in
+            </button>
+          </p>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 border-t border-border/50">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Shield className="w-6 h-6 text-primary" />
+              <Crosshair className="w-3 h-3 text-accent absolute -bottom-0.5 -right-0.5" />
+            </div>
+            <span className="font-mono font-bold text-sm">forgedoperator.com</span>
+          </div>
+          <p className="text-xs text-muted-foreground font-mono">
+            Built for disciplined training. Not random workouts.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
