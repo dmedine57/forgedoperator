@@ -259,7 +259,7 @@ export default function LandingPage() {
                 <h3 className="font-mono font-bold">FOUNDER ACCESS</h3>
               </div>
               <ul className="space-y-3">
-                {['Locked-in early pricing', 'Priority feedback channel', 'Access as the system evolves'].map((benefit, i) => <li key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
+                {['Locked-in early pricing', 'Priority feedback channel', 'Access as the system evolves', '10-Day risk free trial'].map((benefit, i) => <li key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
                     <Check className="w-4 h-4 text-primary flex-shrink-0" />
                     {benefit}
                   </li>)}
