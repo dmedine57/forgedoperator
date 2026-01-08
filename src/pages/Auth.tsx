@@ -41,18 +41,15 @@ export default function Auth() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showForgotPassword, setShowForgotPassword] = useState(false);
-  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  
+  // Check for recovery mode synchronously on initial render (before any redirects)
+  const [isRecoveryMode, setIsRecoveryMode] = useState(() => {
+    const hash = window.location.hash;
+    return hash.includes('type=recovery');
+  });
 
   // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
-
-  // Check for recovery token in URL hash (from password reset email)
-  useEffect(() => {
-    const hash = location.hash;
-    if (hash && hash.includes('type=recovery')) {
-      setIsRecoveryMode(true);
-    }
-  }, [location]);
 
   // Only redirect if user is logged in AND not in recovery mode
   useEffect(() => {
