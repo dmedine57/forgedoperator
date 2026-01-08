@@ -28,6 +28,10 @@ const queryClient = new QueryClient();
 function AppRouter() {
   const { user, profile, subscription, loading } = useAuth();
 
+  // If we're handling a password recovery link, keep the user on /auth
+  // even if Supabase has already established a session.
+  const isRecoveryFlow = typeof window !== "undefined" && window.location.href.includes("type=recovery");
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -35,6 +39,16 @@ function AppRouter() {
           LOADING...
         </div>
       </div>
+    );
+  }
+
+  if (isRecoveryFlow) {
+    return (
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/install" element={<Install />} />
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
     );
   }
 
