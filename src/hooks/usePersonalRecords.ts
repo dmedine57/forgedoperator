@@ -33,6 +33,15 @@ export interface CardioPR {
   type: 'time' | 'distance';
 }
 
+export interface MetconPR {
+  metconName: string;
+  score: string;
+  scoreType: string;
+  scaleOption: string;
+  date: string;
+  rpe?: number;
+}
+
 // Brzycki formula: 1RM = weight × (36 / (37 - reps))
 export function calculateBrzycki1RM(weight: number, reps: number): number {
   if (reps <= 0 || reps >= 37) return weight;
@@ -70,6 +79,7 @@ export function usePersonalRecords() {
   const [loading, setLoading] = useState(false);
   const [exercises, setExercises] = useState<string[]>([]);
   const [cardioPRs, setCardioPRs] = useState<CardioPR[]>([]);
+  const [metconPRs, setMetconPRs] = useState<MetconPR[]>([]);
 
   // Fetch all unique exercises the user has logged
   const fetchExercises = useCallback(async () => {
@@ -198,6 +208,80 @@ export function usePersonalRecords() {
       setCardioPRs(prs);
     } catch (err) {
       console.error('Error fetching cardio PRs:', err);
+    }
+  }, [user]);
+
+  // Fetch CrossFit metcon personal bests from crossfit_logs
+  const fetchMetconPRs = useCallback(async () => {
+    if (!supabase || !user) return;
+
+    try {
+      const { data: cfLogs, error } = await supabase
+        .from('crossfit_logs')
+        .select('session_date, metcon_name, metcon_score, metcon_score_type, scale_option, rpe')
+        .eq('user_id', user.id)
+        .not('metcon_score', 'is', null)
+        .order('session_date', { ascending: false });
+
+      if (error) throw error;
+      if (!cfLogs || cfLogs.length === 0) {
+        setMetconPRs([]);
+        return;
+      }
+
+      // Group by metcon name and get best score for each
+      const metconMap = new Map<string, MetconPR>();
+      
+      cfLogs.forEach(log => {
+        if (!log.metcon_name || !log.metcon_score) return;
+        
+        const existing = metconMap.get(log.metcon_name);
+        
+        // For 'time' score types, lower is better. For 'rounds_reps', higher is better.
+        const isBetter = (newLog: typeof log, oldPR: MetconPR | undefined): boolean => {
+          if (!oldPR) return true;
+          
+          if (log.metcon_score_type === 'time') {
+            // Parse time scores (e.g., "10:30" or "630" seconds)
+            const parseTimeScore = (score: string): number => {
+              if (score.includes(':')) {
+                const parts = score.split(':').map(Number);
+                if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+                if (parts.length === 2) return parts[0] * 60 + parts[1];
+              }
+              return parseFloat(score) || Infinity;
+            };
+            return parseTimeScore(newLog.metcon_score || '') < parseTimeScore(oldPR.score);
+          }
+          
+          // For rounds+reps or rounds_reps, higher is better
+          const parseRoundScore = (score: string): number => {
+            const match = score.match(/(\d+)\s*\+?\s*(\d*)/);
+            if (match) {
+              const rounds = parseInt(match[1]) || 0;
+              const reps = parseInt(match[2]) || 0;
+              return rounds * 1000 + reps; // Convert to single number for comparison
+            }
+            return parseFloat(score) || 0;
+          };
+          return parseRoundScore(newLog.metcon_score || '') > parseRoundScore(oldPR.score);
+        };
+        
+        if (isBetter(log, existing)) {
+          metconMap.set(log.metcon_name, {
+            metconName: log.metcon_name,
+            score: log.metcon_score,
+            scoreType: log.metcon_score_type || 'rounds_reps',
+            scaleOption: log.scale_option || 'rx',
+            date: log.session_date,
+            rpe: log.rpe || undefined
+          });
+        }
+      });
+
+      setMetconPRs(Array.from(metconMap.values()));
+    } catch (err) {
+      console.error('Error fetching metcon PRs:', err);
     }
   }, [user]);
 
@@ -366,14 +450,17 @@ export function usePersonalRecords() {
   useEffect(() => {
     fetchExercises();
     fetchCardioPRs();
-  }, [fetchExercises, fetchCardioPRs]);
+    fetchMetconPRs();
+  }, [fetchExercises, fetchCardioPRs, fetchMetconPRs]);
 
   return {
     exercises,
     cardioPRs,
+    metconPRs,
     loading,
     fetchExercises,
     fetchCardioPRs,
+    fetchMetconPRs,
     fetchExercisePRs,
     addManualPR,
     calculateBrzycki1RM,

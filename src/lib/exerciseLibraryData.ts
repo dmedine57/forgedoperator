@@ -829,6 +829,173 @@ export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = [
       'Not holding long enough'
     ],
     substitutions: ['Foam Rolling', 'Yoga', 'Mobility Work']
+  },
+
+  // ============ HEAVY PARTIALS + DROPSETS (Peak D Variants) ============
+  {
+    key: 'pin_squat_dropset',
+    name: 'Pin Squat + Back Squat Dropset',
+    modality: 'lift',
+    movementPattern: 'squat',
+    equipment: ['barbell', 'squat rack', 'safety pins'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'core', 'lower back'],
+    description: 'Heavy partial squat from pins (parallel or slightly above) followed by dropping weight 20% and performing full ROM squats. Builds power through sticking point.',
+    coachingCues: [
+      'Set pins at or just above parallel',
+      'Start each rep from dead stop on pins',
+      'Explode through the partial range',
+      'Drop 20% weight immediately for full ROM set',
+      'Full depth on dropset reps'
+    ],
+    commonMistakes: [
+      'Setting pins too high (less transfer)',
+      'Bouncing off pins instead of dead stop',
+      'Not dropping enough weight for full ROM',
+      'Rushing the transition'
+    ],
+    substitutions: ['Box Squat', 'Pause Squat', 'Back Squat']
+  },
+  {
+    key: 'rack_pull_dropset',
+    name: 'Rack Pull + Deadlift Dropset',
+    modality: 'lift',
+    movementPattern: 'hinge',
+    equipment: ['barbell', 'squat rack', 'safety pins'],
+    primaryMuscles: ['erector spinae', 'glutes', 'traps'],
+    secondaryMuscles: ['hamstrings', 'lats', 'forearms'],
+    description: 'Heavy partial deadlift from knee height followed by dropping weight 20% and performing full ROM deadlifts. Overloads lockout strength.',
+    coachingCues: [
+      'Set pins at or just below knee height',
+      'Dead stop each rep - no bounce',
+      'Drive hips through aggressively',
+      'Drop 20% weight for full ROM reps',
+      'Reset fully between dropset reps'
+    ],
+    commonMistakes: [
+      'Hitching or ramping the bar',
+      'Not resetting to dead stop',
+      'Hyperextending at lockout',
+      'Dropping too little weight for full ROM'
+    ],
+    substitutions: ['Block Pulls', 'Deficit Deadlift', 'Trap Bar Deadlift']
+  },
+  {
+    key: 'pin_press_dropset',
+    name: 'Pin Press + Bench Dropset',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['barbell', 'bench', 'squat rack', 'safety pins'],
+    primaryMuscles: ['pectorals', 'anterior deltoids', 'triceps'],
+    secondaryMuscles: ['serratus anterior'],
+    description: 'Heavy partial bench from pins (mid-range) followed by dropping weight 20% and performing full ROM bench press. Builds lockout power.',
+    coachingCues: [
+      'Set pins 3-4 inches off chest',
+      'Dead stop each rep on pins',
+      'Explode through sticking point',
+      'Drop 20% weight for full ROM',
+      'Touch chest on dropset reps'
+    ],
+    commonMistakes: [
+      'Setting pins too low (defeats purpose)',
+      'Bouncing bar off pins',
+      'Losing arch on dropset',
+      'Not enough weight reduction'
+    ],
+    substitutions: ['Board Press', 'Spoto Press', 'Pause Bench']
+  },
+  {
+    key: 'pin_ohp_dropset',
+    name: 'Pin Press + OHP Dropset',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['barbell', 'squat rack', 'safety pins'],
+    primaryMuscles: ['anterior deltoids', 'triceps'],
+    secondaryMuscles: ['upper pectorals', 'core'],
+    description: 'Heavy partial overhead press from eye level followed by dropping weight 20% and performing full ROM overhead press. Builds lockout strength.',
+    coachingCues: [
+      'Set pins at eye/forehead level',
+      'Dead stop each rep',
+      'Press straight up, head through at top',
+      'Drop 20% for full ROM presses',
+      'Start from shoulders on dropset'
+    ],
+    commonMistakes: [
+      'Excessive back lean',
+      'Not locking out fully',
+      'Pressing around the head',
+      'Rushing the weight drop'
+    ],
+    substitutions: ['Push Press', 'Z-Press', 'Seated OHP']
+  },
+  {
+    key: 'partial_pulldown_dropset',
+    name: 'Partial Pulldown + Full ROM Dropset',
+    modality: 'lift',
+    movementPattern: 'pull',
+    equipment: ['cable machine', 'lat pulldown'],
+    primaryMuscles: ['lats', 'biceps'],
+    secondaryMuscles: ['rhomboids', 'rear deltoids', 'forearms'],
+    description: 'Heavy partial pulldowns (top half only) followed by dropping weight 20% and performing full ROM pulldowns. Overloads initial pull.',
+    coachingCues: [
+      'Partial reps from arms extended to eye level',
+      'Focus on scapular depression and lat engagement',
+      'Drop 20% for full ROM to chest',
+      'Full stretch at top on dropset'
+    ],
+    commonMistakes: [
+      'Using momentum on partials',
+      'Not enough range on partials',
+      'Leaning back excessively',
+      'Cutting ROM short on dropset'
+    ],
+    substitutions: ['Weighted Pull-ups', 'Neutral-Grip Pulldown', 'Lat Pulldown']
+  },
+  {
+    key: 'partial_row_dropset',
+    name: 'Heavy Partial Row + Full ROM Dropset',
+    modality: 'lift',
+    movementPattern: 'pull',
+    equipment: ['cable machine', 'dumbbells'],
+    primaryMuscles: ['lats', 'rhomboids', 'rear deltoids'],
+    secondaryMuscles: ['biceps', 'forearms', 'erector spinae'],
+    description: 'Heavy partial rows focusing on peak contraction (top squeeze) followed by dropping weight 20% for full ROM rows. Builds back thickness.',
+    coachingCues: [
+      'Partial reps: squeeze only, 4-6 inch ROM',
+      'Hold peak contraction 1 second',
+      'Drop 20% for full stretch to full squeeze',
+      'Control the eccentric on dropset'
+    ],
+    commonMistakes: [
+      'Using momentum instead of control',
+      'Not holding the squeeze',
+      'Shrugging instead of rowing',
+      'Cutting dropset ROM short'
+    ],
+    substitutions: ['Meadows Row', 'Chest-Supported Row', 'Seated Cable Row']
+  },
+  {
+    key: 'partial_lateral_dropset',
+    name: 'Heavy Partial Lateral + Full ROM Dropset',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['dumbbells', 'cable machine'],
+    primaryMuscles: ['lateral deltoids'],
+    secondaryMuscles: ['anterior deltoids', 'traps'],
+    description: 'Heavy partial lateral raises (top half only) followed by dropping weight 20% for full ROM raises. Overloads lateral delt at peak contraction.',
+    coachingCues: [
+      'Partials from 45 degrees to shoulder height',
+      'Control the weight, no swinging',
+      'Drop 20% for full ROM from thighs',
+      'Slight pinky-up rotation at top'
+    ],
+    commonMistakes: [
+      'Using too much momentum',
+      'Shrugging the weight up',
+      'Not enough weight reduction',
+      'Cutting ROM on dropset'
+    ],
+    substitutions: ['Cable Lateral Raise', 'Leaning Lateral Raise', 'Machine Lateral Raise']
   }
 ];
 
