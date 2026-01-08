@@ -12,6 +12,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { ExercisePicker } from '@/components/ExercisePicker';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
@@ -119,13 +120,12 @@ export default function PersonalRecords() {
               </DialogHeader>
               <div className="space-y-4 pt-4">
                 <div className="space-y-2">
-                  <Label htmlFor="exercise" className="font-mono text-xs">Exercise Name</Label>
-                  <Input
-                    id="exercise"
+                  <Label className="font-mono text-xs">Exercise</Label>
+                  <ExercisePicker
                     value={manualExercise}
-                    onChange={(e) => setManualExercise(e.target.value)}
-                    placeholder="e.g., Bench Press"
-                    className="font-mono"
+                    onChange={setManualExercise}
+                    placeholder="Select exercise..."
+                    modalityFilter="all"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
