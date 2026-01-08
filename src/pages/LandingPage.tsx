@@ -246,53 +246,30 @@ export default function LandingPage() {
 
       {/* Early Access Section */}
       <section className="py-16 md:py-24 px-4 bg-card/30">
-        <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* Left: Phone mockup */}
-            <div className="flex justify-center md:justify-end order-2 md:order-1">
-              <div className="relative">
-                <div className="w-[280px] h-[560px] bg-black rounded-[3rem] p-2 shadow-2xl shadow-primary/20">
-                  <div className="w-full h-full bg-card rounded-[2.5rem] overflow-hidden border border-border/50">
-                    <img 
-                      src={appScreenshot} 
-                      alt="Forged Operator App Interface" 
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                </div>
-                <div className="absolute -bottom-4 -right-4 bg-primary/20 text-primary px-3 py-1.5 rounded-full text-xs font-mono border border-primary/30">
-                  Live Preview
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Content */}
-            <div className="space-y-8 order-1 md:order-2">
-              <div className="space-y-4">
-                <h2 className="text-3xl md:text-4xl font-mono font-bold">Early access is live.</h2>
-                <p className="text-muted-foreground">Founder Access is only available until July 4th. After that, early access discounts will be removed. So, lock in your early access price for life now!</p>
-              </div>
-              
-              <Card className="bg-primary/5 border-primary/30">
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-primary" />
-                    <h3 className="font-mono font-bold">FOUNDER ACCESS</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {['Locked-in early pricing', 'Priority feedback channel', 'Access as the system evolves'].map((benefit, i) => <li key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
-                        <Check className="w-4 h-4 text-primary flex-shrink-0" />
-                        {benefit}
-                      </li>)}
-                  </ul>
-                  <Button className="w-full font-mono mt-4" onClick={handlePrimaryCTA}>
-                    Claim Your Spot
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+        <div className="max-w-4xl mx-auto space-y-8">
+          <div className="text-center space-y-4">
+            <h2 className="text-3xl md:text-4xl font-mono font-bold">Early access is live.</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">Founder Access is only available until July 4th. After that, early access discounts will be removed. So, lock in your early access price for life now!</p>
           </div>
+          
+          <Card className="bg-primary/5 border-primary/30 max-w-md mx-auto">
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-primary" />
+                <h3 className="font-mono font-bold">FOUNDER ACCESS</h3>
+              </div>
+              <ul className="space-y-3">
+                {['Locked-in early pricing', 'Priority feedback channel', 'Access as the system evolves'].map((benefit, i) => <li key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                    {benefit}
+                  </li>)}
+              </ul>
+              <Button className="w-full font-mono mt-4" onClick={handlePrimaryCTA}>
+                Claim Your Spot
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
