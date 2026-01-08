@@ -393,7 +393,32 @@ export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = [
       'Leaning back excessively',
       'Rushing through reps'
     ],
-    substitutions: ['Band Pull-Aparts', 'Rear Delt Fly', 'Prone Y Raises']
+    substitutions: ['Band Pull-Aparts', 'Rear Delt Fly', 'Prone Y Raises', 'Dumbbell Incline Y-Raise']
+  },
+  {
+    key: 'dumbbell_incline_y_raise',
+    name: 'Dumbbell Incline Y-Raise',
+    modality: 'lift',
+    movementPattern: 'pull',
+    equipment: ['dumbbells', 'incline bench'],
+    primaryMuscles: ['rear deltoids', 'lower traps'],
+    secondaryMuscles: ['rhomboids', 'rotator cuff'],
+    description: 'The incline Y-raise targets the rear deltoids and lower traps by raising dumbbells in a Y pattern while lying face down on an incline bench. Excellent for shoulder health and posture.',
+    coachingCues: [
+      'Set bench to 30-45 degree incline',
+      'Lie face down with arms hanging',
+      'Raise arms in a Y shape, thumbs up',
+      'Lead with pinkies, squeeze at top',
+      'Control the descent, avoid momentum'
+    ],
+    commonMistakes: [
+      'Using too much weight',
+      'Shrugging shoulders toward ears',
+      'Lifting head and breaking neck neutral',
+      'Not getting full range of motion',
+      'Rushing through reps'
+    ],
+    substitutions: ['Prone Y-Raise', 'Face Pull', 'Cable Y-Raise']
   },
   {
     key: 'dips',
