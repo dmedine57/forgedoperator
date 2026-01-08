@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,40 +11,55 @@ import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Crosshair, AlertTriangle, AlertCircle } from 'lucide-react';
+import { Shield, Crosshair, AlertTriangle, AlertCircle, Lock } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
 import { z } from 'zod';
+
 const authSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
   fullName: z.string().min(2, 'Name must be at least 2 characters').optional()
 });
+
 export default function Auth() {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     user,
     signIn,
     signUp,
     resetPassword,
+    updatePassword,
     loading
   } = useAuth();
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
 
   // Debug panel state
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
+
+  // Check for recovery token in URL hash (from password reset email)
   useEffect(() => {
-    if (user && !loading) {
+    const hash = location.hash;
+    if (hash && hash.includes('type=recovery')) {
+      setIsRecoveryMode(true);
+    }
+  }, [location]);
+
+  // Only redirect if user is logged in AND not in recovery mode
+  useEffect(() => {
+    if (user && !loading && !isRecoveryMode) {
       navigate('/');
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, isRecoveryMode]);
   const validateForm = (isSignUp: boolean) => {
     try {
       authSchema.parse({
@@ -106,6 +121,36 @@ export default function Auth() {
         description: 'Check your email for a password reset link.'
       });
       setShowForgotPassword(false);
+    }
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password.length < 6) {
+      setErrors({ password: 'Password must be at least 6 characters' });
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrors({ confirmPassword: 'Passwords do not match' });
+      return;
+    }
+    setErrors({});
+    setIsSubmitting(true);
+    const { error } = await updatePassword(password);
+    setIsSubmitting(false);
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: error.message
+      });
+    } else {
+      toast({
+        title: 'Password Updated',
+        description: 'Your password has been changed successfully.'
+      });
+      setIsRecoveryMode(false);
+      navigate('/');
     }
   };
   const handleSignUp = async (e: React.FormEvent) => {
@@ -196,136 +241,196 @@ export default function Auth() {
           </div>
         </div>}
 
-      <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-xl font-mono text-center">SECURE ACCESS</CardTitle>
-          <CardDescription className="text-center font-mono text-xs">
-            AUTHENTICATE TO ACCESS OPERATIONS
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="signin" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="signin" className="font-mono text-xs">
-                SIGN IN
-              </TabsTrigger>
-              <TabsTrigger value="signup" className="font-mono text-xs">
-                REGISTER
-              </TabsTrigger>
-            </TabsList>
+      {/* Recovery Mode: Set New Password */}
+      {isRecoveryMode ? (
+        <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="space-y-1">
+            <div className="mx-auto mb-2">
+              <Lock className="w-10 h-10 text-primary" />
+            </div>
+            <CardTitle className="text-xl font-mono text-center">SET NEW PASSWORD</CardTitle>
+            <CardDescription className="text-center font-mono text-xs">
+              ENTER YOUR NEW PASSWORD BELOW
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleUpdatePassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="new-password" className="font-mono text-xs">
+                  NEW PASSWORD
+                </Label>
+                <Input 
+                  id="new-password" 
+                  type="password" 
+                  placeholder="••••••••" 
+                  value={password} 
+                  onChange={e => setPassword(e.target.value)} 
+                  className="font-mono bg-background/50" 
+                />
+                {errors.password && (
+                  <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3" />
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password" className="font-mono text-xs">
+                  CONFIRM PASSWORD
+                </Label>
+                <Input 
+                  id="confirm-password" 
+                  type="password" 
+                  placeholder="••••••••" 
+                  value={confirmPassword} 
+                  onChange={e => setConfirmPassword(e.target.value)} 
+                  className="font-mono bg-background/50" 
+                />
+                {errors.confirmPassword && (
+                  <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3" />
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+              <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
+                {isSubmitting ? 'UPDATING...' : 'UPDATE PASSWORD'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-xl font-mono text-center">SECURE ACCESS</CardTitle>
+            <CardDescription className="text-center font-mono text-xs">
+              AUTHENTICATE TO ACCESS OPERATIONS
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="signin" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="signin" className="font-mono text-xs">
+                  SIGN IN
+                </TabsTrigger>
+                <TabsTrigger value="signup" className="font-mono text-xs">
+                  REGISTER
+                </TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="signin">
-              {showForgotPassword ? (
-                <form onSubmit={handleForgotPassword} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="reset-email" className="font-mono text-xs">
-                      EMAIL
-                    </Label>
-                    <Input id="reset-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
-                    {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        {errors.email}
-                      </p>}
-                  </div>
-                  <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
-                    {isSubmitting ? 'SENDING...' : 'SEND RESET LINK'}
-                  </Button>
-                  <Button type="button" variant="ghost" className="w-full font-mono text-xs text-muted-foreground" onClick={() => setShowForgotPassword(false)}>
-                    BACK TO SIGN IN
-                  </Button>
-                </form>
-              ) : (
-                <form onSubmit={handleSignIn} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signin-email" className="font-mono text-xs">
-                      EMAIL
-                    </Label>
-                    <Input id="signin-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
-                    {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        {errors.email}
-                      </p>}
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="signin-password" className="font-mono text-xs">
-                        PASSWORD
+              <TabsContent value="signin">
+                {showForgotPassword ? (
+                  <form onSubmit={handleForgotPassword} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="reset-email" className="font-mono text-xs">
+                        EMAIL
                       </Label>
-                      <button type="button" className="font-mono text-xs text-primary hover:underline" onClick={() => setShowForgotPassword(true)}>
-                        FORGOT PASSWORD?
-                      </button>
+                      <Input id="reset-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                      {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          {errors.email}
+                        </p>}
                     </div>
-                    <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
+                    <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
+                      {isSubmitting ? 'SENDING...' : 'SEND RESET LINK'}
+                    </Button>
+                    <Button type="button" variant="ghost" className="w-full font-mono text-xs text-muted-foreground" onClick={() => setShowForgotPassword(false)}>
+                      BACK TO SIGN IN
+                    </Button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleSignIn} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="signin-email" className="font-mono text-xs">
+                        EMAIL
+                      </Label>
+                      <Input id="signin-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                      {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          {errors.email}
+                        </p>}
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="signin-password" className="font-mono text-xs">
+                          PASSWORD
+                        </Label>
+                        <button type="button" className="font-mono text-xs text-primary hover:underline" onClick={() => setShowForgotPassword(true)}>
+                          FORGOT PASSWORD?
+                        </button>
+                      </div>
+                      <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
+                      {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          {errors.password}
+                        </p>}
+                    </div>
+                    <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
+                      {isSubmitting ? 'AUTHENTICATING...' : 'ACCESS SYSTEM'}
+                    </Button>
+                  </form>
+                )}
+              </TabsContent>
+
+              <TabsContent value="signup">
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name" className="font-mono text-xs">
+                      FULL NAME
+                    </Label>
+                    <Input id="signup-name" type="text" placeholder="John Operator" value={fullName} onChange={e => setFullName(e.target.value)} className="font-mono bg-background/50" />
+                    {errors.fullName && <p className="text-xs text-destructive flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {errors.fullName}
+                      </p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email" className="font-mono text-xs">
+                      EMAIL
+                    </Label>
+                    <Input id="signup-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
+                    {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        {errors.email}
+                      </p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password" className="font-mono text-xs">
+                      PASSWORD
+                    </Label>
+                    <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
                     {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
                         {errors.password}
                       </p>}
                   </div>
                   <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
-                    {isSubmitting ? 'AUTHENTICATING...' : 'ACCESS SYSTEM'}
+                    {isSubmitting ? 'REGISTERING...' : 'CREATE ACCOUNT'}
                   </Button>
                 </form>
-              )}
-            </TabsContent>
-
-            <TabsContent value="signup">
-              <form onSubmit={handleSignUp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signup-name" className="font-mono text-xs">
-                    FULL NAME
-                  </Label>
-                  <Input id="signup-name" type="text" placeholder="John Operator" value={fullName} onChange={e => setFullName(e.target.value)} className="font-mono bg-background/50" />
-                  {errors.fullName && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      {errors.fullName}
-                    </p>}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email" className="font-mono text-xs">
-                    EMAIL
-                  </Label>
-                  <Input id="signup-email" type="email" placeholder="operator@example.com" value={email} onChange={e => setEmail(e.target.value)} className="font-mono bg-background/50" />
-                  {errors.email && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      {errors.email}
-                    </p>}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password" className="font-mono text-xs">
-                    PASSWORD
-                  </Label>
-                  <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="font-mono bg-background/50" />
-                  {errors.password && <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      {errors.password}
-                    </p>}
-                </div>
-                <Button type="submit" className="w-full font-mono" disabled={isSubmitting}>
-                  {isSubmitting ? 'REGISTERING...' : 'CREATE ACCOUNT'}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      )}
 
       <p className="mt-6 text-xs font-mono text-muted-foreground z-10">
         ENCRYPTED • SECURE • OPERATIONAL
       </p>
 
-      {/* DEV-only: Debug info panel */}
-      {isDevToolsEnabled && <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
+      {/* DEV-only: Debug info panel - hide in recovery mode */}
+      {isDevToolsEnabled && !isRecoveryMode && (
+        <div className="fixed bottom-36 left-4 right-4 z-50 bg-card/90 backdrop-blur-sm border border-border rounded-lg p-3 font-mono text-xs text-muted-foreground">
           <p>Supabase configured: <span className={isSupabaseConfigured ? 'text-green-500' : 'text-red-500'}>{String(isSupabaseConfigured)}</span></p>
           <p>Config source: <span className={configSource === 'env' ? 'text-green-500' : configSource === 'localStorage' ? 'text-yellow-500' : 'text-red-500'}>{configSource}</span></p>
-          <p>VITE_SUPABASE_URL present: <span className={Boolean(import.meta.env.VITE_SUPABASE_URL) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_URL))}</span></p>
-          <p>VITE_SUPABASE_ANON_KEY present: <span className={Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY) ? 'text-green-500' : 'text-red-500'}>{String(Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY))}</span></p>
-        </div>}
+        </div>
+      )}
 
-      {/* DEV-only: Supabase Config Panel */}
-      {isDevToolsEnabled && <DevSupabaseConfig />}
+      {/* DEV-only: Supabase Config Panel - hide in recovery mode */}
+      {isDevToolsEnabled && !isRecoveryMode && <DevSupabaseConfig />}
 
-      {/* DEV-only: Operator Debug Panel */}
-      {isDevToolsEnabled && <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />}
+      {/* DEV-only: Operator Debug Panel - hide in recovery mode */}
+      {isDevToolsEnabled && !isRecoveryMode && <OperatorDebugPanel isOpen={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />}
 
       {/* Kilroy Footer */}
       <KilroyFooter />
