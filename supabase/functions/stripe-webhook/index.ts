@@ -193,18 +193,26 @@ async function updateSubscriptionStatus(
     .maybeSingle();
 
   if (existing) {
+    // Build update object
+    const updateData: Record<string, unknown> = {
+      status,
+      plan: planKey,
+      stripe_customer_id: customerId,
+      stripe_subscription_id: subscription.id,
+      trial_ends_at: trialEndsAt,
+      current_period_end: currentPeriodEnd,
+      updated_at: new Date().toISOString(),
+    };
+    
+    // Mark trial as used if this is a trialing subscription
+    if (status === "TRIAL" && trialEndsAt) {
+      updateData.trial_used_at = trialEndsAt;
+    }
+    
     // Update existing row
     const { error } = await supabaseAdmin
       .from("subscription_status")
-      .update({
-        status,
-        plan: planKey,
-        stripe_customer_id: customerId,
-        stripe_subscription_id: subscription.id,
-        trial_ends_at: trialEndsAt,
-        current_period_end: currentPeriodEnd,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq("user_id", userId);
 
     if (error) {
@@ -213,18 +221,26 @@ async function updateSubscriptionStatus(
       logStep("Subscription status updated", { userId, status, planKey });
     }
   } else {
+    // Build insert object
+    const insertData: Record<string, unknown> = {
+      user_id: userId,
+      status,
+      plan: planKey,
+      stripe_customer_id: customerId,
+      stripe_subscription_id: subscription.id,
+      trial_ends_at: trialEndsAt,
+      current_period_end: currentPeriodEnd,
+    };
+    
+    // Mark trial as used if this is a trialing subscription
+    if (status === "TRIAL" && trialEndsAt) {
+      insertData.trial_used_at = trialEndsAt;
+    }
+    
     // Insert new row
     const { error } = await supabaseAdmin
       .from("subscription_status")
-      .insert({
-        user_id: userId,
-        status,
-        plan: planKey,
-        stripe_customer_id: customerId,
-        stripe_subscription_id: subscription.id,
-        trial_ends_at: trialEndsAt,
-        current_period_end: currentPeriodEnd,
-      });
+      .insert(insertData);
 
     if (error) {
       logStep("ERROR inserting subscription_status", { error: error.message });

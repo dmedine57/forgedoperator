@@ -31,7 +31,7 @@ serve(async (req) => {
 
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
     const authHeader = req.headers.get("Authorization");
@@ -48,6 +48,16 @@ serve(async (req) => {
     if (!priceId) throw new Error(`Invalid plan: ${planId}`);
     logStep("Plan selected", { planId, priceId });
 
+    // Check if user has already used their trial
+    const { data: subStatus } = await supabaseClient
+      .from("subscription_status")
+      .select("trial_used_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    
+    const hasUsedTrial = !!subStatus?.trial_used_at;
+    logStep("Trial eligibility check", { hasUsedTrial, trialUsedAt: subStatus?.trial_used_at });
+
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     
     // Check for existing customer
@@ -60,18 +70,27 @@ serve(async (req) => {
 
     const origin = req.headers.get("origin") || "https://gagrfdeyvuuhrmxcnoiy.lovableproject.com";
     
+    // Build subscription_data - only include trial if user hasn't used it
+    const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
+      metadata: {
+        user_id: user.id,
+        plan_id: planId,
+      },
+    };
+    
+    if (!hasUsedTrial) {
+      subscriptionData.trial_period_days = 10; // 10-day free trial for new users only
+      logStep("Trial period applied", { days: 10 });
+    } else {
+      logStep("No trial - user has already used their trial");
+    }
+    
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
-      subscription_data: {
-        trial_period_days: 10, // 10-day free trial
-        metadata: {
-          user_id: user.id,
-          plan_id: planId,
-        },
-      },
+      subscription_data: subscriptionData,
       payment_method_collection: "always", // Collect card upfront
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/paywall?checkout=canceled`,
