@@ -12,7 +12,7 @@ import KilroyFooter from '@/components/KilroyFooter';
 import { toast } from 'sonner';
 
 export default function Paywall() {
-  const { user, signOut, refreshProfile, subscription, checkStripeSubscription } = useAuth();
+  const { user, signOut, refreshProfile, subscription, checkStripeSubscription, loading } = useAuth();
   const [debugOpen, setDebugOpen] = useState(false);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [refreshingAccess, setRefreshingAccess] = useState(false);
@@ -23,6 +23,15 @@ export default function Paywall() {
   const hasExpiredSubscription = subscription?.status === 'INACTIVE' || 
     subscription?.status === 'CANCELED' ||
     subscription?.status === 'expired';
+
+  // Show loading state while auth is being fetched
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-primary font-mono">LOADING...</div>
+      </div>
+    );
+  }
 
   // Handle checkout canceled
   useEffect(() => {
