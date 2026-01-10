@@ -59,14 +59,25 @@ serve(async (req) => {
     const customerId = customers.data[0].id;
     logStep("Found Stripe customer", { customerId });
 
-    const subscriptions = await stripe.subscriptions.list({
+    // Check for active subscriptions first
+    let subscriptions = await stripe.subscriptions.list({
       customer: customerId,
       status: "active",
       limit: 1,
     });
 
+    // If no active, check for trialing subscriptions
     if (subscriptions.data.length === 0) {
-      logStep("No active subscription found");
+      logStep("No active subscription, checking for trialing");
+      subscriptions = await stripe.subscriptions.list({
+        customer: customerId,
+        status: "trialing",
+        limit: 1,
+      });
+    }
+
+    if (subscriptions.data.length === 0) {
+      logStep("No active or trialing subscription found");
       
       // Update subscription_status to expired
       await supabaseClient
@@ -86,6 +97,7 @@ serve(async (req) => {
     const subscription = subscriptions.data[0];
     const productId = subscription.items.data[0].price.product as string;
     const subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
+    const isTrialing = subscription.status === "trialing";
     
     // Determine plan from product ID
     let plan: string | null = null;
@@ -96,20 +108,29 @@ serve(async (req) => {
       }
     }
     
-    logStep("Active subscription found", { 
+    logStep("Subscription found", { 
       subscriptionId: subscription.id, 
+      status: subscription.status,
       productId,
       plan,
-      endDate: subscriptionEnd 
+      endDate: subscriptionEnd,
+      isTrialing
     });
 
-    // Update subscription_status in database
+    // Update subscription_status in database - use TRIAL for trialing, ACTIVE for active
+    const dbStatus = isTrialing ? "TRIAL" : "ACTIVE";
+    const trialEnd = isTrialing ? subscriptionEnd : null;
+    
     await supabaseClient
       .from("subscription_status")
       .upsert({
         user_id: user.id,
-        status: "active",
+        status: dbStatus,
         plan: plan,
+        trial_ends_at: trialEnd,
+        current_period_end: subscriptionEnd,
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscription.id,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
 
