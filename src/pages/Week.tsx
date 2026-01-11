@@ -50,7 +50,8 @@ export default function Week() {
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
-  const [weekOffset, setWeekOffset] = useState(0); // 0 = current week, 1-4 = future weeks
+  const initialOffset = parseInt(searchParams.get('offset') || '0', 10);
+  const [weekOffset, setWeekOffset] = useState(initialOffset); // 0 = current week, 1-4 = future weeks
   
   const deloadInfo = getDeloadInfo();
   const todayWarning = getMostSevereWarning(today);
@@ -59,6 +60,8 @@ export default function Week() {
   const currentWeekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
   const displayedWeekStart = addWeeks(currentWeekStart, weekOffset);
   const isCurrentWeek = weekOffset === 0;
+  const isNextWeek = weekOffset === 1;
+  const canViewWorkouts = isCurrentWeek || isNextWeek;
 
   // Check subscription after successful checkout
   useEffect(() => {
@@ -188,20 +191,22 @@ export default function Week() {
         
         {/* Preview Mode Banner */}
         {!isCurrentWeek && (
-          <Card className="bg-blue-950/40 border-blue-600/50 mb-4">
+          <Card className={`mb-4 ${isNextWeek ? 'bg-blue-950/40 border-blue-600/50' : 'bg-amber-950/40 border-amber-600/50'}`}>
             <CardHeader className="py-2 px-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-blue-400" />
-                  <CardDescription className="text-xs text-blue-300/80 font-mono">
-                    Previewing future week — read-only view
+                  <Calendar className={`w-4 h-4 ${isNextWeek ? 'text-blue-400' : 'text-amber-400'}`} />
+                  <CardDescription className={`text-xs font-mono ${isNextWeek ? 'text-blue-300/80' : 'text-amber-300/80'}`}>
+                    {isNextWeek 
+                      ? 'Next week preview — tap workouts to view details (read-only)'
+                      : 'Previewing future week — read-only view'}
                   </CardDescription>
                 </div>
                 <Button 
                   variant="ghost" 
                   size="sm" 
                   onClick={() => setWeekOffset(0)}
-                  className="text-blue-400 text-xs font-mono h-6 px-2"
+                  className={`text-xs font-mono h-6 px-2 ${isNextWeek ? 'text-blue-400' : 'text-amber-400'}`}
                 >
                   Back to Today
                 </Button>
@@ -427,24 +432,26 @@ export default function Week() {
                   
                   const isCompleted = isLiftCompleted || isSessionCompleted;
                   
-                  // Handler for card click - only navigate for current week
+                  // Handler for card click - navigate for current week (edit) and next week (preview)
                   const handleCardClick = () => {
-                    if (!isCurrentWeek) {
-                      toast.info('This is a preview of a future week. Navigate back to this week to log workouts.');
+                    if (!canViewWorkouts) {
+                      toast.info('This is a preview of a future week. Only next week workouts can be viewed.');
                       return;
                     }
-                    if (card.type === 'lift') navigate(`/workout/${index}`);
-                    else if (card.type === 'run') navigate(`/run/${index}`);
-                    else if (card.type === 'bike') navigate(`/bike/${index}`);
-                    else if (card.type === 'crossfit') navigate(`/crossfit/${index}`);
-                    else navigate(`/conditioning/${index}`);
+                    // Add preview param for next week
+                    const previewParam = isNextWeek ? '?preview=true' : '';
+                    if (card.type === 'lift') navigate(`/workout/${index}${previewParam}`);
+                    else if (card.type === 'run') navigate(`/run/${index}${previewParam}`);
+                    else if (card.type === 'bike') navigate(`/bike/${index}${previewParam}`);
+                    else if (card.type === 'crossfit') navigate(`/crossfit/${index}${previewParam}`);
+                    else navigate(`/conditioning/${index}${previewParam}`);
                   };
                   
                   return (
                   <Card
                     key={`${day}-${card.type}`}
                     className={`bg-card/50 border-border/50 transition-all ${
-                      isCurrentWeek ? 'cursor-pointer hover:bg-card/70' : 'cursor-default opacity-80'
+                      canViewWorkouts ? 'cursor-pointer hover:bg-card/70' : 'cursor-default opacity-80'
                     } ${
                       isToday ? 'ring-1 ring-primary/50' : ''
                     } ${isCompleted ? 'border-green-500/50 bg-green-950/20' : ''}`}

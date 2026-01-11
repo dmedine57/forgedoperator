@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { format, startOfWeek, addDays } from 'date-fns';
 import { useTrainingData, WorkoutWithItems, getDeloadSets, getDeloadWeight } from '@/hooks/useTrainingData';
 import { useProgression, ExercisePerformance } from '@/hooks/useProgression';
@@ -48,6 +48,8 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 
 export default function WorkoutDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
+  const [searchParams] = useSearchParams();
+  const isPreviewMode = searchParams.get('preview') === 'true';
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -548,20 +550,27 @@ export default function WorkoutDay() {
       {/* Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/week')}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(isPreviewMode ? '/week?offset=1' : '/week')}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <p className="text-xs text-muted-foreground font-mono">{DAY_NAMES[dayIndexNum]}</p>
-              {deloadInfo.isDeloadWeek && (
+              {isPreviewMode && (
+                <span className="text-[10px] font-mono bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded">
+                  NEXT WEEK
+                </span>
+              )}
+              {deloadInfo.isDeloadWeek && !isPreviewMode && (
                 <span className="text-[10px] font-mono bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded flex items-center gap-1">
                   <AlertTriangle className="w-3 h-3" />
                   DELOAD WEEK
                 </span>
               )}
             </div>
-            <h1 className="text-lg font-mono font-bold">TODAY'S MISSION: {workout.title?.toUpperCase()}</h1>
+            <h1 className="text-lg font-mono font-bold">
+              {isPreviewMode ? 'PREVIEW: ' : "TODAY'S MISSION: "}{workout.title?.toUpperCase()}
+            </h1>
           </div>
           {draftState.sessionStarted && (
             <div className="text-xs font-mono text-primary">
@@ -573,8 +582,22 @@ export default function WorkoutDay() {
 
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-6">
+        {/* Preview Mode Banner */}
+        {isPreviewMode && (
+          <Card className="bg-blue-950/40 border-blue-600/50 mb-4">
+            <CardHeader className="py-2 px-4">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-blue-400" />
+                <CardDescription className="text-xs text-blue-300/80 font-mono">
+                  Next week preview — view only, logging disabled
+                </CardDescription>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
+
         {/* Resume Banner */}
-        {showResumeBanner && (
+        {showResumeBanner && !isPreviewMode && (
           <DraftResumeBanner
             onResume={resumeDraft}
             onDiscard={discardDraft}
@@ -583,7 +606,7 @@ export default function WorkoutDay() {
         )}
 
         {/* Fatigue Warning */}
-        {fatigueWarning && !draftState.sessionStarted && (
+        {fatigueWarning && !draftState.sessionStarted && !isPreviewMode && (
           <div className="mb-4">
             <FatigueWarningBanner warning={fatigueWarning} />
           </div>
@@ -694,10 +717,21 @@ export default function WorkoutDay() {
               </CardContent>
             </Card>
 
-            <Button className="w-full" size="lg" onClick={handleStartSession}>
-              <Play className="w-5 h-5 mr-2" />
-              START MISSION
-            </Button>
+            {/* Start Mission Button - Hidden in preview mode */}
+            {!isPreviewMode && (
+              <Button className="w-full" size="lg" onClick={handleStartSession}>
+                <Play className="w-5 h-5 mr-2" />
+                START MISSION
+              </Button>
+            )}
+            
+            {/* Preview mode: Back button */}
+            {isPreviewMode && (
+              <Button variant="outline" className="w-full font-mono" onClick={() => navigate('/week?offset=1')}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                BACK TO WEEK PREVIEW
+              </Button>
+            )}
           </div>
         ) : (
           // Active session view with set-by-set logging
