@@ -162,6 +162,19 @@ const FULL_BODY_C_EXERCISES: ExerciseDefinition[] = [
 // MUSCLE GROUP 5-DAY TEMPLATE (mg_5) - Hypertrophy
 // ============================================================
 
+// Core Tabata exercises (20s work / 10s rest x 10 rounds = 5 min)
+const CORE_TABATA_EXERCISES: ExerciseDefinition[] = [
+  { 
+    name: 'Core Tabata', 
+    sets: 10, 
+    reps: '20s work / 10s rest', 
+    intensity: 'max effort', 
+    rest_seconds: 0, 
+    notes: 'Cycle: Mountain Climbers → Bicycle Crunches → Plank Jacks → Dead Bugs → Flutter Kicks. Repeat 2x through.', 
+    slot_key: 'core_tabata' 
+  },
+];
+
 const CHEST_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_UPPER,
   { name: 'Barbell Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'bench_primary' },
@@ -170,6 +183,7 @@ const CHEST_EXERCISES: ExerciseDefinition[] = [
   { name: 'Weighted Dips (Chest Lean) or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null, slot_key: 'dip_pattern' },
   { name: 'Low-to-High Cable Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Upper chest bias.' },
   { name: 'Machine Chest Press', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: 'Constant tension.' },
+  ...CORE_TABATA_EXERCISES,
   ...COOLDOWN,
 ];
 
@@ -192,6 +206,7 @@ const SHOULDERS_EXERCISES: ExerciseDefinition[] = [
   { name: 'Rear Delt Fly (Reverse Pec-Deck or Cable)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
   { name: 'Upright Row (Cable, Moderate Grip)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'DB or Barbell Shrugs', sets: 3, reps: '10-15', intensity: 'moderate', rest_seconds: 90, notes: 'Traps focus.' },
+  ...CORE_TABATA_EXERCISES,
   ...COOLDOWN,
 ];
 
