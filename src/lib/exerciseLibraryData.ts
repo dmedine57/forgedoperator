@@ -471,6 +471,37 @@ export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = [
     substitutions: ['Plank', 'Dead Bug', 'Pallof Press', 'Side Plank']
   },
   {
+    key: 'core_tabata',
+    name: 'Core Tabata',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['bodyweight', 'mat'],
+    primaryMuscles: ['rectus abdominis', 'obliques', 'transverse abdominis'],
+    secondaryMuscles: ['hip flexors', 'erector spinae', 'quadriceps'],
+    description: 'A high-intensity 5-minute core workout using the Tabata protocol (20 seconds work / 10 seconds rest for 10 rounds). Cycles through 5 exercises performed twice: Mountain Climbers, Bicycle Crunches, Plank Jacks, Dead Bugs, and Flutter Kicks.',
+    coachingCues: [
+      'Go all-out during 20-second work intervals',
+      'Use rest periods to breathe and reset',
+      'Maintain core engagement throughout',
+      'Keep lower back pressed to floor during supine exercises',
+      'Focus on quality form even at high intensity'
+    ],
+    commonMistakes: [
+      'Pacing yourself instead of max effort',
+      'Holding breath during work intervals',
+      'Letting hips sag during plank-based moves',
+      'Using momentum instead of controlled movement',
+      'Taking too long to transition between exercises'
+    ],
+    scalingOptions: [
+      'Reduce intensity to 70-80% effort',
+      'Take an extra 10 seconds rest between rounds',
+      'Substitute easier movements (e.g., regular plank for plank jacks)',
+      'Do 8 rounds instead of 10'
+    ],
+    substitutions: ['Core Circuit', 'Plank Hold', 'Dead Bug Circuit']
+  },
+  {
     key: 'front_squat',
     name: 'Front Squat',
     modality: 'lift',

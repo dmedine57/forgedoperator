@@ -25,6 +25,7 @@ import RestTimerControl from '@/components/RestTimerControl';
 import FloatingRestTimer from '@/components/FloatingRestTimer';
 import KilroyFooter from '@/components/KilroyFooter';
 import DraftResumeBanner from '@/components/DraftResumeBanner';
+import { TabataTimer } from '@/components/TabataTimer';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -778,83 +779,99 @@ export default function WorkoutDay() {
                           )}
                         </div>
 
-                        {/* Set-by-Set Inputs */}
-                        <div className="space-y-2">
-                          {exercise.sets.map((set, setIdx) => (
-                            <div key={set.setIndex} className="flex items-center gap-2 bg-muted/20 rounded p-2">
-                              <Checkbox
-                                checked={set.isComplete}
-                                onCheckedChange={(checked) => updateSet(exercise.exerciseId, set.setIndex, 'isComplete', !!checked)}
-                                className="shrink-0"
-                              />
-                              <span className="text-xs font-mono text-muted-foreground w-8">S{set.setIndex + 1}</span>
-                              <div className="flex-1 grid grid-cols-3 gap-2">
-                                <div>
-                                  <Input
-                                    type="number"
-                                    placeholder="lb"
-                                    value={set.weight}
-                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'weight', e.target.value)}
-                                    className="bg-background/50 font-mono text-sm h-8"
+                        {/* Core Tabata Timer - Special rendering */}
+                        {exercise.exerciseName === 'Core Tabata' ? (
+                          <div className="space-y-3">
+                            <TabataTimer
+                              sessionId={`${workout.id}-${exercise.exerciseId}`}
+                              onComplete={(completed) => {
+                                if (completed && !isCompleted) {
+                                  toggleExercise(exercise.exerciseId);
+                                }
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <>
+                            {/* Set-by-Set Inputs */}
+                            <div className="space-y-2">
+                              {exercise.sets.map((set, setIdx) => (
+                                <div key={set.setIndex} className="flex items-center gap-2 bg-muted/20 rounded p-2">
+                                  <Checkbox
+                                    checked={set.isComplete}
+                                    onCheckedChange={(checked) => updateSet(exercise.exerciseId, set.setIndex, 'isComplete', !!checked)}
+                                    className="shrink-0"
                                   />
+                                  <span className="text-xs font-mono text-muted-foreground w-8">S{set.setIndex + 1}</span>
+                                  <div className="flex-1 grid grid-cols-3 gap-2">
+                                    <div>
+                                      <Input
+                                        type="number"
+                                        placeholder="lb"
+                                        value={set.weight}
+                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'weight', e.target.value)}
+                                        className="bg-background/50 font-mono text-sm h-8"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Input
+                                        type="number"
+                                        placeholder="reps"
+                                        value={set.reps}
+                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'reps', e.target.value)}
+                                        className="bg-background/50 font-mono text-sm h-8"
+                                      />
+                                    </div>
+                                    <div>
+                                      <Input
+                                        type="number"
+                                        placeholder="RPE"
+                                        min={1}
+                                        max={10}
+                                        value={set.rpe || ''}
+                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
+                                        className="bg-background/50 font-mono text-sm h-8"
+                                      />
+                                    </div>
+                                  </div>
+                                  {exercise.sets.length > 1 && (
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                                      onClick={() => removeSet(exercise.exerciseId, set.setIndex)}
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </Button>
+                                  )}
                                 </div>
-                                <div>
-                                  <Input
-                                    type="number"
-                                    placeholder="reps"
-                                    value={set.reps}
-                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'reps', e.target.value)}
-                                    className="bg-background/50 font-mono text-sm h-8"
-                                  />
-                                </div>
-                                <div>
-                                  <Input
-                                    type="number"
-                                    placeholder="RPE"
-                                    min={1}
-                                    max={10}
-                                    value={set.rpe || ''}
-                                    onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
-                                    className="bg-background/50 font-mono text-sm h-8"
-                                  />
-                                </div>
-                              </div>
-                              {exercise.sets.length > 1 && (
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
-                                  onClick={() => removeSet(exercise.exerciseId, set.setIndex)}
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </Button>
-                              )}
+                              ))}
+                              
+                              {/* Add Set Button */}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="w-full text-xs text-muted-foreground"
+                                onClick={() => addSet(exercise.exerciseId)}
+                              >
+                                <Plus className="w-3 h-3 mr-1" />
+                                Add Set
+                              </Button>
                             </div>
-                          ))}
-                          
-                          {/* Add Set Button */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="w-full text-xs text-muted-foreground"
-                            onClick={() => addSet(exercise.exerciseId)}
-                          >
-                            <Plus className="w-3 h-3 mr-1" />
-                            Add Set
-                          </Button>
-                        </div>
 
-                        {workoutItem?.notes && (
-                          <p className="text-xs text-muted-foreground">{workoutItem.notes}</p>
-                        )}
+                            {workoutItem?.notes && (
+                              <p className="text-xs text-muted-foreground">{workoutItem.notes}</p>
+                            )}
 
-                        {/* Rest Timer */}
-                        {workoutItem?.name && workoutItem?.sets && workoutItem.sets > 0 && !isCompleted && (
-                          <RestTimerControl
-                            sessionId={workout.id}
-                            exerciseId={exercise.exerciseId}
-                            exerciseName={workoutItem.name}
-                          />
+                            {/* Rest Timer */}
+                            {workoutItem?.name && workoutItem?.sets && workoutItem.sets > 0 && !isCompleted && (
+                              <RestTimerControl
+                                sessionId={workout.id}
+                                exerciseId={exercise.exerciseId}
+                                exerciseName={workoutItem.name}
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
