@@ -1,6 +1,6 @@
 import { useState, useCallback, ReactNode } from 'react';
-import { Shield, Crosshair } from 'lucide-react';
 import { isDevToolsEnabled } from '@/lib/supabase';
+import AppLogo from '@/components/AppLogo';
 
 interface DebugLogoTriggerProps {
   onTrigger: () => void;
@@ -41,10 +41,7 @@ export default function DebugLogoTrigger({ onTrigger, children, className = '' }
     >
       {children || (
         <>
-          <div className="relative">
-            <Shield className="w-8 h-8 text-primary" />
-            <Crosshair className="w-4 h-4 text-accent absolute -bottom-0.5 -right-0.5" />
-          </div>
+          <AppLogo size="md" />
           <div className="text-left">
             <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
               FORGED OPERATOR

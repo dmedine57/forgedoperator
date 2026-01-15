@@ -1,7 +1,8 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, LogOut, User, Target, Radio, Map } from 'lucide-react';
+import { LogOut, User, Target, Radio, Map } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 
 export default function Dashboard() {
   const { user, profile, role, signOut } = useAuth();
@@ -12,10 +13,7 @@ export default function Dashboard() {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <Shield className="w-8 h-8 text-primary" />
-              <Crosshair className="w-4 h-4 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="md" />
             <div>
               <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
                 FORGED OPERATOR
@@ -127,7 +125,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <Crosshair className="w-12 h-12 text-muted-foreground/30 mb-4" />
+                <Target className="w-12 h-12 text-muted-foreground/30 mb-4" />
                 <p className="text-sm font-mono text-muted-foreground">
                   No active missions
                 </p>

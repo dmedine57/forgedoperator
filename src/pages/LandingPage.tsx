@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
-import { Shield, Crosshair, Dumbbell, Footprints, Bike, Flame, Layers, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight } from 'lucide-react';
+import { Dumbbell, Footprints, Bike, Flame, Layers, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 export default function LandingPage() {
   const navigate = useNavigate();
   const scrollToSection = (id: string) => {
@@ -26,10 +27,7 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <Shield className="w-8 h-8 text-primary" />
-              <Crosshair className="w-4 h-4 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="md" />
             <span className="font-mono font-bold tracking-wider text-lg">FORGED OPERATOR</span>
           </div>
           <Button variant="outline" className="font-mono text-sm" onClick={() => navigate('/login')}>
@@ -255,7 +253,7 @@ export default function LandingPage() {
           <Card className="bg-primary/5 border-primary/30 max-w-md mx-auto">
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-primary" />
+                <AppLogo size="sm" />
                 <h3 className="font-mono font-bold">FOUNDER ACCESS</h3>
               </div>
               <ul className="space-y-3">
@@ -300,10 +298,7 @@ export default function LandingPage() {
       <footer className="py-8 px-4 border-t border-border/50">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <Shield className="w-6 h-6 text-primary" />
-              <Crosshair className="w-3 h-3 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="sm" />
             <span className="font-mono font-bold text-sm">forgedoperator.com</span>
           </div>
           
