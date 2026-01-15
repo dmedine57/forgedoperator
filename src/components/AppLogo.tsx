@@ -6,10 +6,10 @@ interface AppLogoProps {
 }
 
 const sizeClasses = {
-  sm: 'w-6 h-6',
-  md: 'w-8 h-8',
-  lg: 'w-10 h-10',
-  xl: 'w-12 h-12',
+  sm: 'h-5',
+  md: 'h-7',
+  lg: 'h-8',
+  xl: 'h-10',
 };
 
 export default function AppLogo({ size = 'md', className = '' }: AppLogoProps) {
