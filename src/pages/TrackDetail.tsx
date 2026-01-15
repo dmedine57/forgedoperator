@@ -3,10 +3,11 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
-  Shield, Crosshair, Dumbbell, Footprints, Bike, Flame, Layers, 
+  Dumbbell, Footprints, Bike, Flame, Layers, 
   ArrowLeft, ArrowRight, Check, Calendar, TrendingUp, Target, 
   Clock, Repeat, AlertTriangle, Zap
 } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 
 const trackData = {
   lift: {
@@ -398,10 +399,7 @@ export default function TrackDetail() {
             <span className="font-mono text-sm">Back</span>
           </button>
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <Shield className="w-6 h-6 text-primary" />
-              <Crosshair className="w-3 h-3 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="sm" />
             <span className="font-mono font-bold text-sm">FORGED OPERATOR</span>
           </div>
           <Button variant="outline" size="sm" className="font-mono text-xs" onClick={() => navigate('/login')}>
@@ -561,10 +559,7 @@ export default function TrackDetail() {
       <footer className="py-8 px-4 border-t border-border/50">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <Shield className="w-6 h-6 text-primary" />
-              <Crosshair className="w-3 h-3 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="sm" />
             <span className="font-mono font-bold text-sm">forgedoperator.com</span>
           </div>
           <p className="text-xs text-muted-foreground font-mono">

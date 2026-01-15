@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Shield, Crosshair, ArrowRight, ArrowLeft, CheckCircle, AlertCircle } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle, AlertCircle } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 import { useToast } from '@/hooks/use-toast';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
@@ -374,10 +375,7 @@ export default function Onboarding() {
 
       {/* Logo with debug trigger */}
       <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mt-6 mb-4 z-10">
-        <div className="relative">
-          <Shield className="w-8 h-8 text-primary" />
-          <Crosshair className="w-4 h-4 text-accent absolute -bottom-1 -right-1" />
-        </div>
+        <AppLogo size="md" />
         <div className="text-left">
           <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
             {STEPS[currentStep - 1].title}

@@ -5,7 +5,8 @@ import { supabase, isDevToolsEnabled } from '@/lib/supabase';
 import { PLAN_DETAILS, TRIAL_DAYS } from '@/lib/stripeConfig';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
+import { Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import KilroyFooter from '@/components/KilroyFooter';
@@ -121,10 +122,7 @@ export default function Paywall() {
 
       {/* Logo with debug trigger */}
       <DebugLogoTrigger onTrigger={() => setDebugOpen(true)} className="mb-4 z-10">
-        <div className="relative">
-          <Shield className="w-10 h-10 text-primary" />
-          <Crosshair className="w-5 h-5 text-accent absolute -bottom-1 -right-1" />
-        </div>
+        <AppLogo size="lg" />
         <div className="text-left">
           <h1 className="text-2xl font-mono font-bold tracking-wider text-foreground">
             {hasExpiredSubscription ? 'SUBSCRIPTION REQUIRED' : 'START YOUR MISSION'}

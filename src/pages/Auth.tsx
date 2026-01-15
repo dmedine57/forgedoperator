@@ -11,7 +11,8 @@ import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Crosshair, AlertTriangle, AlertCircle, Lock } from 'lucide-react';
+import { AlertTriangle, AlertCircle, Lock } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 import KilroyFooter from '@/components/KilroyFooter';
 import { z } from 'zod';
 
@@ -201,7 +202,7 @@ export default function Auth() {
   if (loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-primary">
-          <Crosshair className="w-12 h-12 animate-spin" />
+          <AppLogo size="xl" className="animate-spin" />
         </div>
       </div>;
   }
@@ -217,10 +218,7 @@ export default function Auth() {
 
       {/* Logo and Title - Uses DebugLogoTrigger only in dev mode */}
       {isDevToolsEnabled ? <DebugLogoTrigger onTrigger={() => setDebugPanelOpen(true)} className="mb-8 z-10">
-          <div className="relative">
-            <Shield className="w-12 h-12 text-primary" />
-            <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
-          </div>
+          <AppLogo size="xl" />
           <div className="text-left">
             <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
               FORGED OPERATOR
@@ -228,10 +226,7 @@ export default function Auth() {
             <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">TACTICAL TRAINING PLATFORM</p>
           </div>
         </DebugLogoTrigger> : <div className="flex items-center gap-3 mb-8 z-10">
-          <div className="relative">
-            <Shield className="w-12 h-12 text-primary" />
-            <Crosshair className="w-6 h-6 text-accent absolute -bottom-1 -right-1" />
-          </div>
+          <AppLogo size="xl" />
           <div>
             <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
               FORGED OPERATOR

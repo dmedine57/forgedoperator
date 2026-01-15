@@ -16,7 +16,8 @@ import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Crosshair, User, Calendar, Dumbbell, Clock, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, CheckCircle2 } from 'lucide-react';
+import { User, Calendar, Dumbbell, Clock, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, CheckCircle2 } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
 import TrendsCard from '@/components/TrendsCard';
@@ -102,10 +103,7 @@ export default function Week() {
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <DebugLogoTrigger onTrigger={() => setDebugOpen(true)}>
-            <div className="relative">
-              <Shield className="w-8 h-8 text-primary" />
-              <Crosshair className="w-4 h-4 text-accent absolute -bottom-0.5 -right-0.5" />
-            </div>
+            <AppLogo size="md" />
             <div className="text-left">
               <h1 className="text-lg font-mono font-bold tracking-wider text-foreground">
                 FORGED OPERATOR
