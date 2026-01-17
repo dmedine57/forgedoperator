@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AlertTriangle, AlertCircle, Lock } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import KilroyFooter from '@/components/KilroyFooter';
+import SEOHead from '@/components/SEOHead';
 import { z } from 'zod';
 
 const authSchema = z.object({
@@ -207,6 +208,11 @@ export default function Auth() {
       </div>;
   }
   return <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <SEOHead 
+        title="Log In"
+        description="Sign in to Forged Operator to access your structured training programs. Track your lifting, running, cycling, and CrossFit progress."
+        path="/login"
+      />
       {/* Background grid effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
       

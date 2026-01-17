@@ -4,6 +4,8 @@ import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dumbbell, Footprints, Bike, Flame, Layers, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
+import SEOHead from '@/components/SEOHead';
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const scrollToSection = (id: string) => {
@@ -23,6 +25,11 @@ export default function LandingPage() {
     navigate(`/tracks/${track}`);
   };
   return <div className="min-h-screen bg-background text-foreground">
+      <SEOHead 
+        title="Train With Structure"
+        description="Structured training system for lifting, running, cycling, CrossFit, and hybrid athletes. Progress without burnout with the Battle Rhythm Engine."
+        path="/"
+      />
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">

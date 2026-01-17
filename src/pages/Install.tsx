@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Download, Smartphone, Share, PlusSquare, MoreVertical, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import SEOHead from "@/components/SEOHead";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -60,9 +61,18 @@ export default function Install() {
     }
   };
 
+  const seoHead = (
+    <SEOHead 
+      title="Install App"
+      description="Install Forged Operator on your device for the best training experience. Available as a PWA for iOS and Android."
+      path="/install"
+    />
+  );
+
   if (isInstalled) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+        {seoHead}
         <div className="text-center space-y-4">
           <CheckCircle2 className="w-16 h-16 text-primary mx-auto" />
           <h1 className="text-2xl font-bold text-foreground">Already Installed</h1>
@@ -79,6 +89,7 @@ export default function Install() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col p-6">
+      {seoHead}
       {/* Header */}
       <div className="text-center pt-8 pb-6">
         <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center">
