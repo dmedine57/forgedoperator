@@ -28,6 +28,7 @@ import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import TrialReminderBanner from '@/components/TrialReminderBanner';
 import PhaseIndicator from '@/components/PhaseIndicator';
 import CrossFitPhaseIndicator from '@/components/CrossFitPhaseIndicator';
+import HyroxPhaseIndicator from '@/components/HyroxPhaseIndicator';
 import VariantUpdateBanner from '@/components/VariantUpdateBanner';
 import KilroyFooter from '@/components/KilroyFooter';
 
@@ -43,7 +44,7 @@ export default function Week() {
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
   const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay, crossfitDays, planKey: crossfitPlanKey, currentWeekNumber: crossfitWeekNumber } = useCrossFitData();
   const { rebuildPlanEnabled, isRebuildDay, getRebuildSessionForDay } = useRebuildData();
-  const { hyroxPlanEnabled, isHyroxDay, getHyroxSessionForDay } = useHyroxData();
+  const { hyroxPlanEnabled, isHyroxDay, getHyroxSessionForDay, planKey: hyroxPlanKey, currentWeekNumber: hyroxWeekNumber } = useHyroxData();
   // Pass both lifting and crossfit days as "occupied" days for conditioning
   const effectiveTrainingDays = crossfitPlanEnabled ? crossfitDays : trainingDays;
   const { getConditioningForDay, isConditioningDay } = useConditioningData(
@@ -187,6 +188,12 @@ export default function Week() {
             <CrossFitPhaseIndicator 
               planKey={crossfitPlanKey} 
               currentWeek={crossfitWeekNumber + weekOffset} 
+            />
+          )}
+          {hyroxPlanEnabled && !crossfitPlanEnabled && (
+            <HyroxPhaseIndicator 
+              planKey={hyroxPlanKey} 
+              currentWeek={hyroxWeekNumber + weekOffset} 
             />
           )}
         </div>
