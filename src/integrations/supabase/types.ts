@@ -334,6 +334,72 @@ export type Database = {
         }
         Relationships: []
       }
+      hyrox_logs: {
+        Row: {
+          conditioning_name: string | null
+          conditioning_score: string | null
+          conditioning_type: string | null
+          created_at: string
+          day_number: number
+          id: string
+          notes: string | null
+          plan_key: string
+          program_instance_id: string | null
+          rpe: number | null
+          scale_option: string | null
+          scheduled_session_id: string | null
+          session_date: string
+          session_type: string | null
+          strength_exercise: string | null
+          strength_reps: number | null
+          strength_weight_lb: number | null
+          user_id: string
+          week_number: number
+        }
+        Insert: {
+          conditioning_name?: string | null
+          conditioning_score?: string | null
+          conditioning_type?: string | null
+          created_at?: string
+          day_number: number
+          id?: string
+          notes?: string | null
+          plan_key: string
+          program_instance_id?: string | null
+          rpe?: number | null
+          scale_option?: string | null
+          scheduled_session_id?: string | null
+          session_date: string
+          session_type?: string | null
+          strength_exercise?: string | null
+          strength_reps?: number | null
+          strength_weight_lb?: number | null
+          user_id: string
+          week_number: number
+        }
+        Update: {
+          conditioning_name?: string | null
+          conditioning_score?: string | null
+          conditioning_type?: string | null
+          created_at?: string
+          day_number?: number
+          id?: string
+          notes?: string | null
+          plan_key?: string
+          program_instance_id?: string | null
+          rpe?: number | null
+          scale_option?: string | null
+          scheduled_session_id?: string | null
+          session_date?: string
+          session_type?: string | null
+          strength_exercise?: string | null
+          strength_reps?: number | null
+          strength_weight_lb?: number | null
+          user_id?: string
+          week_number?: number
+        }
+        Relationships: []
+      }
       mission_debriefs: {
         Row: {
           avg_rpe: number | null

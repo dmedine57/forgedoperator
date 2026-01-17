@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 
-export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning' | 'rebuild';
+export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning' | 'rebuild' | 'hyrox';
 
 export interface CompletionInfo {
   modality: CompletionModality;
@@ -56,7 +56,7 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
       const endStr = format(weekEnd, 'yyyy-MM-dd');
 
       // Query all log tables in parallel for this week
-      const [runResult, bikeResult, crossfitResult, conditioningResult, rebuildResult] = await Promise.all([
+      const [runResult, bikeResult, crossfitResult, conditioningResult, rebuildResult, hyroxResult] = await Promise.all([
         supabase
           .from('run_logs')
           .select('session_date, session_type, duration_min, distance_mi, rpe, notes')
@@ -87,6 +87,13 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
           .select('session_date, day_index, rpe, notes')
           .eq('user_id', user.id)
           .eq('program_key', 'rebuild_4')
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        // HYROX logs
+        supabase
+          .from('hyrox_logs')
+          .select('session_date, day_number, week_number, scale_option, conditioning_score, rpe, notes')
+          .eq('user_id', user.id)
           .gte('session_date', startStr)
           .lte('session_date', endStr),
       ]);
@@ -190,6 +197,28 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
               session_date: log.session_date,
               summary: {
                 day_index: log.day_index,
+                rpe: log.rpe,
+                notes: log.notes,
+              },
+            });
+          }
+        });
+      }
+
+      // Process hyrox logs
+      if (hyroxResult.data) {
+        const hyroxDates = new Set<string>();
+        hyroxResult.data.forEach(log => {
+          if (!hyroxDates.has(log.session_date)) {
+            hyroxDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'hyrox',
+              session_date: log.session_date,
+              summary: {
+                day_number: log.day_number,
+                week_number: log.week_number,
+                scale_option: log.scale_option,
+                conditioning_score: log.conditioning_score,
                 rpe: log.rpe,
                 notes: log.notes,
               },
