@@ -412,6 +412,13 @@ export default function TrackDetail() {
   };
 
   const seo = trackSEO[trackId as keyof typeof trackSEO];
+  
+  // Breadcrumb data for structured data
+  const breadcrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Training Tracks', path: '/#tracks' },
+    { name: track.title, path: `/tracks/${trackId}` }
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -420,6 +427,7 @@ export default function TrackDetail() {
           title={seo.title}
           description={seo.description}
           path={`/tracks/${trackId}`}
+          breadcrumbs={breadcrumbs}
         />
       )}
       {/* Navigation */}

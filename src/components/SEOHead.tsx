@@ -1,11 +1,17 @@
 import { Helmet } from 'react-helmet-async';
 
+interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
 interface SEOHeadProps {
   title: string;
   description: string;
   path: string;
   image?: string;
   type?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 export default function SEOHead({ 
@@ -13,12 +19,25 @@ export default function SEOHead({
   description, 
   path, 
   image = '/og-image.png',
-  type = 'website' 
+  type = 'website',
+  breadcrumbs
 }: SEOHeadProps) {
   const baseUrl = 'https://forgedoperator.com';
   const fullUrl = `${baseUrl}${path}`;
   const fullImageUrl = image.startsWith('http') ? image : `${baseUrl}${image}`;
   const fullTitle = `${title} | Forged Operator`;
+
+  // Generate breadcrumb JSON-LD if breadcrumbs provided
+  const breadcrumbSchema = breadcrumbs ? {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": breadcrumbs.map((item, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "name": item.name,
+      "item": `${baseUrl}${item.path}`
+    }))
+  } : null;
 
   return (
     <Helmet>
@@ -43,6 +62,13 @@ export default function SEOHead({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={fullImageUrl} />
+
+      {/* Breadcrumb JSON-LD */}
+      {breadcrumbSchema && (
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
+        </script>
+      )}
     </Helmet>
   );
 }
