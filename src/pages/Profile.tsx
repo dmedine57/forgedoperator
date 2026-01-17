@@ -8,6 +8,7 @@ import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useRebuildData } from '@/hooks/useRebuildData';
+import { useHyroxData } from '@/hooks/useHyroxData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +47,7 @@ import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
 import RebuildPlanSettings from '@/components/RebuildPlanSettings';
+import HyroxPlanSettings from '@/components/HyroxPlanSettings';
 import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
 import KilroyFooter from '@/components/KilroyFooter';
@@ -110,6 +112,17 @@ export default function Profile() {
     setRebuildDays,
     markExplanationSeen: markRebuildExplanationSeen,
   } = useRebuildData();
+  const {
+    hyroxPlanEnabled,
+    planKey: hyroxPlanKey,
+    hyroxDays,
+    hasSeenExplanation: hyroxHasSeenExplanation,
+    currentWeekNumber: hyroxCurrentWeekNumber,
+    setHyroxPlanEnabled,
+    setHyroxPlanKey,
+    setHyroxDays,
+    markExplanationSeen: markHyroxExplanationSeen,
+  } = useHyroxData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -521,6 +534,19 @@ export default function Profile() {
           onEnabledChange={setRebuildPlanEnabled}
           onRebuildDaysChange={setRebuildDays}
           onExplanationSeen={markRebuildExplanationSeen}
+        />
+
+        {/* HYROX Plan Settings */}
+        <HyroxPlanSettings
+          enabled={hyroxPlanEnabled}
+          planKey={hyroxPlanKey}
+          hyroxDays={hyroxDays}
+          hasSeenExplanation={hyroxHasSeenExplanation}
+          currentWeekNumber={hyroxCurrentWeekNumber}
+          onEnabledChange={setHyroxPlanEnabled}
+          onPlanKeyChange={setHyroxPlanKey}
+          onHyroxDaysChange={setHyroxDays}
+          onExplanationSeen={markHyroxExplanationSeen}
         />
 
         {/* Body Stats Card */}

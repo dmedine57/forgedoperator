@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 
-export type Modality = 'lift' | 'run' | 'bike' | 'crossfit';
+export type Modality = 'lift' | 'run' | 'bike' | 'crossfit' | 'hyrox' | 'rebuild';
 
 export interface TrackSetting {
   id: string;
