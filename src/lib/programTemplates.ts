@@ -2,7 +2,8 @@
 import { EXERCISE_SLOTS, getExerciseForSlot, getSlotLabel } from './exerciseSlots';
 import { REBUILD_WORKOUTS } from './rebuildTemplates';
 
-export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5' | 'rebuild_4';
+export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5';
+export type RebuildTemplateKey = 'rebuild_4';
 
 export interface ProgramTemplate {
   key: TemplateKey;
@@ -38,22 +39,25 @@ export const PROGRAM_TEMPLATES: Record<TemplateKey, ProgramTemplate> = {
     description: '5 days per week: chest, back, shoulders, legs, arms',
     workoutTitles: ['Chest', 'Back', 'Shoulders', 'Legs', 'Arms'],
   },
-  rebuild_4: {
-    key: 'rebuild_4',
-    title: 'Foundational Rebuild',
-    shortTitle: '4-Day Rebuild',
-    days: 4,
-    description: 'Restore mobility, movement confidence, and low-load strength',
-    workoutTitles: ['Upper Rebuild', 'Lower Rebuild', 'Mobility + Conditioning', 'Full Body Control'],
-  },
 };
+
+// Rebuild program template (separate from strength programs)
+export const REBUILD_PROGRAM_TEMPLATE = {
+  key: 'rebuild_4' as const,
+  title: 'Foundational Rebuild',
+  shortTitle: '4-Day Rebuild',
+  days: 4,
+  description: 'Restore mobility, movement confidence, and low-load strength',
+  workoutTitles: ['Upper Rebuild', 'Lower Rebuild', 'Mobility + Conditioning', 'Full Body Control'],
+};
+
+export const DEFAULT_REBUILD_DAYS = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
 
 // Default training days for each template
 export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
   ul_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
   fb_3: [1, 3, 5],     // Mon, Wed, Fri
   mg_5: [1, 2, 3, 5, 6], // Mon, Tue, Wed, Fri, Sat
-  rebuild_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
 };
 
 // ============================================================
@@ -308,18 +312,20 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
     { title: 'Legs', exercises: LEGS_EXERCISES },
     { title: 'Arms', exercises: ARMS_EXERCISES },
   ],
-  rebuild_4: REBUILD_WORKOUTS.map(w => ({
-    title: w.title,
-    exercises: w.exercises.map(e => ({
-      name: e.name,
-      sets: e.sets,
-      reps: e.reps,
-      intensity: e.intensity,
-      rest_seconds: e.rest_seconds,
-      notes: e.notes,
-    })),
-  })),
 };
+
+// Rebuild workout template (separate export)
+export const REBUILD_WORKOUT_TEMPLATE = REBUILD_WORKOUTS.map(w => ({
+  title: w.title,
+  exercises: w.exercises.map(e => ({
+    name: e.name,
+    sets: e.sets,
+    reps: e.reps,
+    intensity: e.intensity,
+    rest_seconds: e.rest_seconds,
+    notes: e.notes,
+  })),
+}));
 
 // Helper to get workout labels for a template
 export function getWorkoutLabels(templateKey: TemplateKey): string[] {
