@@ -8,6 +8,31 @@ import {
   Clock, Repeat, AlertTriangle, Zap
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
+import SEOHead from '@/components/SEOHead';
+
+// SEO metadata for each track
+const trackSEO = {
+  lift: {
+    title: 'LIFT Track - Structured Strength Training',
+    description: 'Build strength with periodized programming, auto-progression, and deload weeks. Choose from 3-day Full Body, 4-day Upper/Lower, or 5-day splits.'
+  },
+  run: {
+    title: 'RUN Track - Durability Through Structure',
+    description: 'Running plans from 5K to Half Marathon. Purpose-driven sessions with pace guidance, managed intensity, and progressive distance building.'
+  },
+  cycle: {
+    title: 'CYCLE Track - Endurance With Purpose',
+    description: 'Structured cycling training for century rides, time trials, and sportives. Build endurance and power with planned progression.'
+  },
+  crossfit: {
+    title: 'CROSSFIT Track - Managed Intensity',
+    description: 'CrossFit with structure. 4-day programming with strength integration, metcon tracking, and fatigue management to prevent burnout.'
+  },
+  hybrid: {
+    title: 'HYBRID Track - The Battle Rhythm System',
+    description: 'Train lifting, running, and cycling together. The Battle Rhythm coordinates modalities so they work together instead of competing.'
+  }
+};
 
 const trackData = {
   lift: {
@@ -386,8 +411,17 @@ export default function TrackDetail() {
     }
   };
 
+  const seo = trackSEO[trackId as keyof typeof trackSEO];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {seo && (
+        <SEOHead 
+          title={seo.title}
+          description={seo.description}
+          path={`/tracks/${trackId}`}
+        />
+      )}
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
