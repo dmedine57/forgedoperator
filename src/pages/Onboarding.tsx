@@ -89,8 +89,8 @@ export default function Onboarding() {
 
   // Step 4 state
   const trackRecommendations = useMemo(
-    () => generateTrackRecommendations(focusMode, currentActivities),
-    [focusMode, currentActivities]
+    () => generateTrackRecommendations(focusMode, currentActivities, limitations, equipment),
+    [focusMode, currentActivities, limitations, equipment]
   );
   const [enabledTracks, setEnabledTracks] = useState<string[]>(() =>
     getDefaultEnabledTracks(trackRecommendations)
@@ -98,7 +98,7 @@ export default function Onboarding() {
 
   // Update enabled tracks when recommendations change
   const handleStep4Entry = () => {
-    const newRecommendations = generateTrackRecommendations(focusMode, currentActivities);
+    const newRecommendations = generateTrackRecommendations(focusMode, currentActivities, limitations, equipment);
     setEnabledTracks(getDefaultEnabledTracks(newRecommendations));
   };
 

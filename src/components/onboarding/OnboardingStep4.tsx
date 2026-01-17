@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle, Sparkles } from 'lucide-react';
+import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle, Sparkles, Heart } from 'lucide-react';
 
 interface TrackRecommendation {
   id: string;
@@ -116,7 +116,9 @@ export default function OnboardingStep4({
 // Helper function to generate track recommendations based on user inputs
 export function generateTrackRecommendations(
   focusMode: string,
-  currentActivities: string[]
+  currentActivities: string[],
+  limitations?: string[],
+  equipment?: string[]
 ): TrackRecommendation[] {
   const tracks: TrackRecommendation[] = [];
 
@@ -126,12 +128,45 @@ export function generateTrackRecommendations(
     endurance: 'Endurance',
     crossfit: 'CrossFit',
     general: 'General Fitness',
+    rebuild: 'Foundational Rebuild',
   };
 
   const focusLabel = focusLabels[focusMode] || focusMode;
 
-  // Lift track - always recommended unless crossfit-only
-  if (focusMode !== 'crossfit') {
+  // Check for rebuild conditions
+  const hasRebuildTriggers = 
+    focusMode === 'rebuild' ||
+    limitations?.includes('surgery') ||
+    limitations?.includes('chronic_pain') ||
+    equipment?.includes('minimal') ||
+    equipment?.includes('bands');
+
+  // Foundational Rebuild Track - prioritized when conditions are met
+  if (hasRebuildTriggers) {
+    let reason = '';
+    if (focusMode === 'rebuild') {
+      reason = 'Your Foundational Rebuild focus prioritizes controlled movement and mobility.';
+    } else if (limitations?.includes('surgery')) {
+      reason = 'Post-surgery history means controlled, low-load progression is safest.';
+    } else if (limitations?.includes('chronic_pain')) {
+      reason = 'Chronic pain requires tempo-focused, mobility-first training.';
+    } else if (equipment?.includes('minimal') || equipment?.includes('bands')) {
+      reason = 'Limited equipment pairs perfectly with this bodyweight + band approach.';
+    }
+
+    tracks.push({
+      id: 'rebuild',
+      name: 'Foundational Rebuild',
+      description: '4-day program: mobility, control, and low-load strength (RPE 5–6 cap).',
+      reason,
+      icon: Heart,
+      isRecommended: true,
+      isOptional: false,
+    });
+  }
+
+  // Lift track - always recommended unless crossfit-only or rebuild-only
+  if (focusMode !== 'crossfit' && focusMode !== 'rebuild' && !hasRebuildTriggers) {
     let reason = '';
     if (focusMode === 'strength') {
       reason = `Your ${focusLabel} focus makes structured lifting your primary driver.`;
@@ -156,7 +191,7 @@ export function generateTrackRecommendations(
 
   // Run track
   const hasRunning = currentActivities.includes('running');
-  if (focusMode === 'endurance' || focusMode === 'hybrid' || hasRunning) {
+  if ((focusMode === 'endurance' || focusMode === 'hybrid' || hasRunning) && focusMode !== 'rebuild') {
     const isRecommended = focusMode === 'endurance' || focusMode === 'hybrid';
     let reason = '';
     
@@ -181,7 +216,7 @@ export function generateTrackRecommendations(
 
   // Bike track
   const hasCycling = currentActivities.includes('cycling');
-  if (focusMode === 'endurance' || hasCycling) {
+  if ((focusMode === 'endurance' || hasCycling) && focusMode !== 'rebuild') {
     const isRecommended = focusMode === 'endurance' && hasCycling;
     let reason = '';
     
@@ -206,7 +241,7 @@ export function generateTrackRecommendations(
 
   // CrossFit track
   const hasCrossfit = currentActivities.includes('crossfit');
-  if (focusMode === 'crossfit' || hasCrossfit) {
+  if ((focusMode === 'crossfit' || hasCrossfit) && focusMode !== 'rebuild') {
     const isRecommended = focusMode === 'crossfit';
     let reason = '';
     

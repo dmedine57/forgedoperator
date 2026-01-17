@@ -11,6 +11,7 @@ const OBJECTIVES = [
   { id: 'run_performance', label: 'Improve Run Performance', icon: Timer },
   { id: 'bike_endurance', label: 'Improve Cycling Endurance', icon: Bike },
   { id: 'general_fitness', label: 'General Fitness / Readiness', icon: Activity },
+  { id: 'rebuild_confidence', label: 'Rebuild Movement Confidence', icon: Heart },
 ];
 
 const FOCUS_MODES = [
@@ -19,6 +20,7 @@ const FOCUS_MODES = [
   { id: 'endurance', label: 'Endurance', description: 'running or cycling focused' },
   { id: 'crossfit', label: 'CrossFit', description: 'high-intensity mixed modal training' },
   { id: 'general', label: 'General', description: 'balanced, no specialization' },
+  { id: 'rebuild', label: 'Foundational Rebuild', description: 'restore movement, mobility, and low-load strength' },
 ];
 
 interface OnboardingStep1Props {
