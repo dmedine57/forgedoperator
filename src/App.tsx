@@ -18,6 +18,7 @@ import ConditioningDay from "./pages/ConditioningDay";
 import RunDay from "./pages/RunDay";
 import BikeDay from "./pages/BikeDay";
 import CrossFitDay from "./pages/CrossFitDay";
+import RebuildDay from "./pages/RebuildDay";
 import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
 import PersonalRecords from "./pages/PersonalRecords";
@@ -101,6 +102,7 @@ function AppRouter() {
       <Route path="/run/:dayIndex" element={<RunDay />} />
       <Route path="/bike/:dayIndex" element={<BikeDay />} />
       <Route path="/crossfit/:dayIndex" element={<CrossFitDay />} />
+      <Route path="/rebuild/:dayIndex" element={<RebuildDay />} />
       <Route path="/assessment/:assessmentType" element={<AssessmentDay />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/personal-records" element={<PersonalRecords />} />

@@ -7,7 +7,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from './useAuth';
 import { supabase } from '@/lib/supabase';
 import { emitPlanChange } from '@/lib/planChangeEvent';
-import { DEFAULT_REBUILD_DAYS } from '@/lib/programTemplates';
+import { DEFAULT_REBUILD_DAYS, REBUILD_PROGRAM_TEMPLATE } from '@/lib/programTemplates';
+import { REBUILD_WORKOUTS, RebuildWorkout } from '@/lib/rebuildTemplates';
 
 export interface UseRebuildDataResult {
   // State
@@ -19,6 +20,8 @@ export interface UseRebuildDataResult {
   
   // Day helpers
   isRebuildDay: (dayIndex: number) => boolean;
+  getRebuildSessionForDay: (dayIndex: number) => RebuildWorkout | null;
+  getSessionDayNumber: (dayIndex: number) => number | null;
   
   // Actions
   setRebuildPlanEnabled: (enabled: boolean) => Promise<void>;
@@ -77,6 +80,31 @@ export function useRebuildData(): UseRebuildDataResult {
   const isRebuildDay = useCallback((dayIndex: number): boolean => {
     return rebuildPlanEnabled && rebuildDays.includes(dayIndex);
   }, [rebuildPlanEnabled, rebuildDays]);
+  
+  // Map day index to session number (0-3)
+  const dayToSessionNumber = useMemo(() => {
+    const map = new Map<number, number>();
+    const sortedDays = [...rebuildDays].sort((a, b) => a - b);
+    sortedDays.forEach((day, idx) => {
+      map.set(day, idx); // 0-indexed for REBUILD_WORKOUTS array
+    });
+    return map;
+  }, [rebuildDays]);
+  
+  // Get session day number for a day of week
+  const getSessionDayNumber = useCallback((dayIndex: number): number | null => {
+    if (!rebuildPlanEnabled) return null;
+    const sessionNum = dayToSessionNumber.get(dayIndex);
+    return sessionNum !== undefined ? sessionNum + 1 : null; // 1-indexed for display
+  }, [rebuildPlanEnabled, dayToSessionNumber]);
+  
+  // Get the rebuild workout for a specific day
+  const getRebuildSessionForDay = useCallback((dayIndex: number): RebuildWorkout | null => {
+    if (!rebuildPlanEnabled) return null;
+    const sessionIndex = dayToSessionNumber.get(dayIndex);
+    if (sessionIndex === undefined) return null;
+    return REBUILD_WORKOUTS[sessionIndex] || null;
+  }, [rebuildPlanEnabled, dayToSessionNumber]);
   
   // Upsert track_settings helper
   const upsertTrackSettings = async (updates: Partial<{
@@ -146,6 +174,8 @@ export function useRebuildData(): UseRebuildDataResult {
     loading,
     hasSeenExplanation,
     isRebuildDay,
+    getRebuildSessionForDay,
+    getSessionDayNumber,
     setRebuildPlanEnabled,
     setRebuildDays,
     markExplanationSeen,
