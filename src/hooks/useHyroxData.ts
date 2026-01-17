@@ -1,16 +1,42 @@
 /**
  * useHyroxData Hook
- * Manages HYROX plan settings from track_settings table.
+ * Manages HYROX plan settings from track_settings table and session logging.
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useTrackSettings, Modality } from './useTrackSettings';
-import { HyroxPlanKey, DEFAULT_HYROX_DAYS, HYROX_PLANS } from '@/lib/hyroxTemplates';
+import { 
+  HyroxPlanKey, 
+  DEFAULT_HYROX_DAYS, 
+  HYROX_PLANS,
+  HyroxSession,
+  getHyroxSessionForDay 
+} from '@/lib/hyroxTemplates';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 
 const DEFAULT_HYROX_PLAN: HyroxPlanKey = 'hyrox_lite_v1';
 const HYROX_MODALITY: Modality = 'hyrox' as Modality;
+
+export interface HyroxLog {
+  id: string;
+  user_id: string;
+  session_date: string;
+  plan_key: HyroxPlanKey;
+  day_number: number;
+  week_number: number;
+  session_type?: string;
+  strength_exercise?: string;
+  strength_weight_lb?: number;
+  strength_reps?: number;
+  conditioning_name?: string;
+  conditioning_score?: string;
+  conditioning_type?: string;
+  scale_option?: 'rx' | 'scaled' | 'limited';
+  rpe?: number;
+  notes?: string;
+  created_at: string;
+}
 
 interface UseHyroxDataReturn {
   hyroxPlanEnabled: boolean;
@@ -19,14 +45,24 @@ interface UseHyroxDataReturn {
   hasSeenExplanation: boolean;
   currentWeekNumber: number;
   isLoading: boolean;
+  
+  // Session helpers
+  isHyroxDay: (dayIndex: number) => boolean;
+  getHyroxSessionForDay: (dayIndex: number) => HyroxSession | null;
+  getSessionDayNumber: (dayIndex: number) => number | null;
+  
+  // Actions
   setHyroxPlanEnabled: (enabled: boolean) => Promise<void>;
   setHyroxPlanKey: (key: HyroxPlanKey) => Promise<void>;
   setHyroxDays: (days: number[]) => Promise<void>;
   markExplanationSeen: () => Promise<void>;
+  
+  // Logging
+  logHyroxSession: (log: Omit<HyroxLog, 'id' | 'user_id' | 'created_at'> & { scheduled_session_id?: string }) => Promise<{ error: Error | null }>;
 }
 
 export function useHyroxData(): UseHyroxDataReturn {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const { updateTrackSetting, isLoading, refetch } = useTrackSettings();
   
   // Local state synced from track_settings
@@ -78,7 +114,7 @@ export function useHyroxData(): UseHyroxDataReturn {
   }, []);
 
   // Calculate current week number
-  const currentWeekNumber = (() => {
+  const currentWeekNumber = useMemo(() => {
     if (!startDate) return 1;
     const start = new Date(startDate);
     const now = new Date();
@@ -86,7 +122,35 @@ export function useHyroxData(): UseHyroxDataReturn {
     const plan = HYROX_PLANS[planKey];
     const totalWeeks = plan?.weeks || 8;
     return Math.min(Math.max(1, Math.floor(diffDays / 7) + 1), totalWeeks);
-  })();
+  }, [startDate, planKey]);
+
+  // Session mapping - which calendar days map to which session day numbers
+  const dayToSessionMap = useMemo(() => {
+    const map: Record<number, number> = {};
+    hyroxDays.forEach((calendarDay, idx) => {
+      map[calendarDay] = idx + 1; // Day 1, 2, 3, etc.
+    });
+    return map;
+  }, [hyroxDays]);
+
+  // Check if a calendar day is a HYROX day
+  const isHyroxDay = useCallback((dayIndex: number): boolean => {
+    return hyroxEnabled && hyroxDays.includes(dayIndex);
+  }, [hyroxEnabled, hyroxDays]);
+
+  // Get the session for a specific calendar day
+  const getHyroxSessionForDayFn = useCallback((dayIndex: number): HyroxSession | null => {
+    if (!isHyroxDay(dayIndex)) return null;
+    const sessionDayNumber = dayToSessionMap[dayIndex];
+    if (!sessionDayNumber) return null;
+    return getHyroxSessionForDay(planKey, currentWeekNumber, sessionDayNumber - 1);
+  }, [isHyroxDay, dayToSessionMap, planKey, currentWeekNumber]);
+
+  // Get the session day number (1-5) for a calendar day
+  const getSessionDayNumber = useCallback((dayIndex: number): number | null => {
+    if (!isHyroxDay(dayIndex)) return null;
+    return dayToSessionMap[dayIndex] || null;
+  }, [isHyroxDay, dayToSessionMap]);
 
   // Actions
   const setHyroxPlanEnabled = useCallback(async (enabled: boolean) => {
@@ -137,6 +201,66 @@ export function useHyroxData(): UseHyroxDataReturn {
     setHasSeenExplanation(true);
   }, []);
 
+  // Logging function
+  const logHyroxSession = useCallback(async (
+    log: Omit<HyroxLog, 'id' | 'user_id' | 'created_at'> & { scheduled_session_id?: string }
+  ): Promise<{ error: Error | null }> => {
+    if (!supabase || !user) {
+      return { error: new Error('Not authenticated') };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('hyrox_logs')
+        .insert({
+          user_id: user.id,
+          session_date: log.session_date,
+          plan_key: log.plan_key,
+          day_number: log.day_number,
+          week_number: log.week_number,
+          session_type: log.session_type,
+          strength_exercise: log.strength_exercise,
+          strength_weight_lb: log.strength_weight_lb,
+          strength_reps: log.strength_reps,
+          conditioning_name: log.conditioning_name,
+          conditioning_score: log.conditioning_score,
+          conditioning_type: log.conditioning_type,
+          scale_option: log.scale_option,
+          rpe: log.rpe,
+          notes: log.notes,
+          scheduled_session_id: log.scheduled_session_id,
+        });
+
+      if (error) throw error;
+
+      // Also insert into session_completions for Week view tracking
+      if (log.scheduled_session_id) {
+        await supabase
+          .from('session_completions')
+          .upsert({
+            user_id: user.id,
+            scheduled_session_id: log.scheduled_session_id,
+            session_date: log.session_date,
+            modality: 'hyrox',
+            summary: {
+              conditioning_score: log.conditioning_score,
+              strength_weight_lb: log.strength_weight_lb,
+              rpe: log.rpe,
+              scale_option: log.scale_option,
+            },
+            completed_at: new Date().toISOString(),
+          }, {
+            onConflict: 'user_id,scheduled_session_id',
+          });
+      }
+
+      return { error: null };
+    } catch (err) {
+      console.error('Error logging hyrox session:', err);
+      return { error: err as Error };
+    }
+  }, [user]);
+
   return {
     hyroxPlanEnabled: hyroxEnabled,
     planKey,
@@ -144,9 +268,13 @@ export function useHyroxData(): UseHyroxDataReturn {
     hasSeenExplanation,
     currentWeekNumber,
     isLoading: isLoading || localLoading,
+    isHyroxDay,
+    getHyroxSessionForDay: getHyroxSessionForDayFn,
+    getSessionDayNumber,
     setHyroxPlanEnabled,
     setHyroxPlanKey,
     setHyroxDays,
     markExplanationSeen,
+    logHyroxSession,
   };
 }
