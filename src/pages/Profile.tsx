@@ -7,6 +7,7 @@ import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
+import { useRebuildData } from '@/hooks/useRebuildData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,6 +45,7 @@ import TrainingDayPicker from '@/components/TrainingDayPicker';
 import RunPlanSettings from '@/components/RunPlanSettings';
 import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
+import RebuildPlanSettings from '@/components/RebuildPlanSettings';
 import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
 import KilroyFooter from '@/components/KilroyFooter';
@@ -99,6 +101,15 @@ export default function Profile() {
     setCrossFitDays,
     markExplanationSeen: markCrossFitExplanationSeen,
   } = useCrossFitData();
+  const {
+    rebuildPlanEnabled,
+    rebuildDays,
+    currentWeekNumber: rebuildCurrentWeekNumber,
+    hasSeenExplanation: rebuildHasSeenExplanation,
+    setRebuildPlanEnabled,
+    setRebuildDays,
+    markExplanationSeen: markRebuildExplanationSeen,
+  } = useRebuildData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -499,6 +510,17 @@ export default function Profile() {
           onPlanKeyChange={setCrossFitPlanKey}
           onCrossFitDaysChange={setCrossFitDays}
           onExplanationSeen={markCrossFitExplanationSeen}
+        />
+
+        {/* Rebuild Plan Settings */}
+        <RebuildPlanSettings
+          enabled={rebuildPlanEnabled}
+          rebuildDays={rebuildDays}
+          hasSeenExplanation={rebuildHasSeenExplanation}
+          currentWeekNumber={rebuildCurrentWeekNumber}
+          onEnabledChange={setRebuildPlanEnabled}
+          onRebuildDaysChange={setRebuildDays}
+          onExplanationSeen={markRebuildExplanationSeen}
         />
 
         {/* Body Stats Card */}
