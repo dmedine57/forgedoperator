@@ -3,9 +3,11 @@ import { useTrainingData } from './useTrainingData';
 import { useRunningData } from './useRunningData';
 import { useCyclingData } from './useCyclingData';
 import { useCrossFitData } from './useCrossFitData';
+import { useHyroxData } from './useHyroxData';
 import { RUN_TEMPLATES, RunSessionType } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES, BikeSessionType } from '@/lib/cyclingTemplates';
 import { CrossFitPlanKey } from '@/lib/crossfitTemplates';
+import { HyroxPlanKey, HyroxSessionType } from '@/lib/hyroxTemplates';
 
 /**
  * Tuned fatigue weights reflecting physiological load differences
@@ -46,6 +48,17 @@ const STRAIN_WEIGHTS = {
   crossfit_forge_fire_v1: 3.5,      // Variant B
   crossfit_operator_engine_v1: 4.0, // Variant C
   crossfit_peak_test_v1: 4.5,       // Variant D
+  
+  // HYROX (by session type)
+  hyrox_strength_engine: 3.0,       // Strength + Short Engine
+  hyrox_run_intervals: 2.5,         // Run Intervals + Pull
+  hyrox_stations: 3.5,              // HYROX Stations / Chipper
+  hyrox_strength_endurance: 3.0,    // Strength Endurance + Carries
+  hyrox_long_engine: 4.0,           // Long Engine (high load)
+  hyrox_zone2: 2.0,                 // Optional Zone 2 / Simulation
+  // HYROX plan defaults
+  hyrox_lite_v1: 3.0,               // Average for Lite plan
+  hyrox_pro_v1: 3.5,                // Average for Pro plan
 };
 
 /**
@@ -55,6 +68,9 @@ const STACK_PENALTIES = {
   crossfit_any_modality: 1.0,       // CrossFit + any other modality same day
   crossfit_within_48h: 0.5,         // 2 CrossFit sessions within 48h (on second)
   crossfit_lower_within_24h: 0.75,  // CrossFit + Lower Lift within 24h
+  hyrox_any_modality: 0.75,         // HYROX + any other modality same day
+  hyrox_within_48h: 0.5,            // 2 HYROX sessions within 48h
+  hyrox_lower_within_24h: 0.5,      // HYROX + Lower Lift within 24h
 };
 
 /**
@@ -65,14 +81,16 @@ const DECAY_RATES = {
   running: 0.8,
   cycling: 0.9,
   crossfit: 0.7,
+  hyrox: 0.75,  // Slightly faster recovery than CrossFit
 };
 
 /**
  * Get modality category for a session type
  */
-function getModality(sessionType: string): 'lifting' | 'running' | 'cycling' | 'crossfit' {
+function getModality(sessionType: string): 'lifting' | 'running' | 'cycling' | 'crossfit' | 'hyrox' {
   if (sessionType.startsWith('lift_')) return 'lifting';
   if (sessionType.startsWith('crossfit_') || sessionType.startsWith('cf_')) return 'crossfit';
+  if (sessionType.startsWith('hyrox_')) return 'hyrox';
   if (sessionType.includes('run') || sessionType.includes('intervals') && !sessionType.includes('ride')) return 'running';
   if (sessionType.includes('ride') || sessionType.includes('bike') || sessionType.includes('endurance')) return 'cycling';
   // Default by keyword check
@@ -88,9 +106,10 @@ export interface DayStrain {
     type: string;
     label: string;
     strain: number;
-    modality: 'lifting' | 'running' | 'cycling' | 'crossfit';
+    modality: 'lifting' | 'running' | 'cycling' | 'crossfit' | 'hyrox';
   }>;
   hasCrossFit: boolean;
+  hasHyrox: boolean;
   hasLowerLift: boolean;
 }
 
@@ -139,6 +158,7 @@ export function useFatigueWarnings() {
   const { runPlanEnabled, isRunDay, getRunSessionForDayIndex, liftPlanEnabled } = useRunningData();
   const { bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex } = useCyclingData();
   const { crossfitPlanEnabled, isCrossFitDay, planKey: crossfitPlanKey } = useCrossFitData();
+  const { hyroxPlanEnabled, isHyroxDay, getHyroxSessionForDay, planKey: hyroxPlanKey } = useHyroxData();
   
   const trainingDays = trainingBlock?.training_days || [];
   const isPeakVariant = trainingBlock?.variant_cycle === 3; // D variant for lifting
@@ -150,6 +170,7 @@ export function useFatigueWarnings() {
     return (dayIndex: number, daysAgo: number = 0): DayStrain => {
       const contributors: DayStrain['contributors'] = [];
       let hasCrossFit = false;
+      let hasHyrox = false;
       let hasLowerLift = false;
       
       // Check for lifting workout
@@ -259,6 +280,45 @@ export function useFatigueWarnings() {
         }
       }
       
+      // Check for HYROX session
+      if (hyroxPlanEnabled && isHyroxDay(dayIndex)) {
+        hasHyrox = true;
+        const hyroxSession = getHyroxSessionForDay(dayIndex);
+        const sessionType = hyroxSession?.sessionType;
+        
+        // Use session type for strain, or fall back to plan default
+        let strainKey: keyof typeof STRAIN_WEIGHTS = hyroxPlanKey === 'hyrox_pro_v1' ? 'hyrox_pro_v1' : 'hyrox_lite_v1';
+        let label = 'HYROX Mission';
+        
+        if (sessionType && STRAIN_WEIGHTS[sessionType as keyof typeof STRAIN_WEIGHTS]) {
+          strainKey = sessionType as keyof typeof STRAIN_WEIGHTS;
+          // Create readable label from session type
+          const labelMap: Record<HyroxSessionType, string> = {
+            hyrox_strength_engine: 'HYROX Strength Engine',
+            hyrox_run_intervals: 'HYROX Run Intervals',
+            hyrox_stations: 'HYROX Stations',
+            hyrox_strength_endurance: 'HYROX Strength Endurance',
+            hyrox_long_engine: 'HYROX Long Engine',
+            hyrox_zone2: 'HYROX Zone 2',
+          };
+          label = labelMap[sessionType] || hyroxSession?.title || 'HYROX Mission';
+        }
+        
+        let strain = STRAIN_WEIGHTS[strainKey] || 3.0;
+        
+        // Apply decay for days ago
+        if (daysAgo > 0) {
+          strain = Math.max(0, strain - (DECAY_RATES.hyrox * daysAgo));
+        }
+        
+        contributors.push({
+          type: strainKey,
+          label,
+          strain,
+          modality: 'hyrox',
+        });
+      }
+      
       // Calculate base total
       let totalStrain = contributors.reduce((sum, c) => sum + c.strain, 0);
       
@@ -273,6 +333,16 @@ export function useFatigueWarnings() {
         if (hasCrossFit && hasLowerLift) {
           totalStrain += STACK_PENALTIES.crossfit_lower_within_24h;
         }
+        
+        // HYROX + any other modality same day
+        if (hasHyrox && contributors.length > 1) {
+          totalStrain += STACK_PENALTIES.hyrox_any_modality;
+        }
+        
+        // HYROX + Lower Lift same day
+        if (hasHyrox && hasLowerLift) {
+          totalStrain += STACK_PENALTIES.hyrox_lower_within_24h;
+        }
       }
       
       return {
@@ -281,10 +351,11 @@ export function useFatigueWarnings() {
         totalStrain,
         contributors,
         hasCrossFit,
+        hasHyrox,
         hasLowerLift,
       };
     };
-  }, [workouts, liftPlanEnabled, isPeakVariant, runPlanEnabled, isRunDay, getRunSessionForDayIndex, bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex, crossfitPlanEnabled, isCrossFitDay, crossfitPlanKey]);
+  }, [workouts, liftPlanEnabled, isPeakVariant, runPlanEnabled, isRunDay, getRunSessionForDayIndex, bikePlanEnabled, isBikeDay, getBikeSessionForDayIndex, crossfitPlanEnabled, isCrossFitDay, crossfitPlanKey, hyroxPlanEnabled, isHyroxDay, getHyroxSessionForDay, hyroxPlanKey]);
 
   /**
    * Get strain for multiple consecutive days (rolling window) with decay
@@ -294,11 +365,14 @@ export function useFatigueWarnings() {
       total: number; 
       days: DayStrain[];
       crossfitWithin48h: boolean;
+      hyroxWithin48h: boolean;
     } => {
       const days: DayStrain[] = [];
       let total = 0;
       let crossfitCount = 0;
+      let hyroxCount = 0;
       let crossfitWithin48h = false;
+      let hyroxWithin48h = false;
       
       for (let i = 0; i < windowSize; i++) {
         const dayIndex = (startDayIndex - i + 7) % 7; // Go backwards, wrap around week
@@ -310,12 +384,23 @@ export function useFatigueWarnings() {
         if (dayStrain.hasCrossFit) {
           crossfitCount++;
         }
+        
+        // Track HYROX sessions for 48h penalty
+        if (dayStrain.hasHyrox) {
+          hyroxCount++;
+        }
       }
       
       // Apply CrossFit within 48h penalty
       if (windowSize >= 2 && crossfitCount >= 2) {
         crossfitWithin48h = true;
         total += STACK_PENALTIES.crossfit_within_48h;
+      }
+      
+      // Apply HYROX within 48h penalty
+      if (windowSize >= 2 && hyroxCount >= 2) {
+        hyroxWithin48h = true;
+        total += STACK_PENALTIES.hyrox_within_48h;
       }
       
       // Check for CrossFit + Lower Lift within 24h (adjacent days)
@@ -327,9 +412,15 @@ export function useFatigueWarnings() {
             (today?.hasCrossFit && yesterday?.hasLowerLift)) {
           total += STACK_PENALTIES.crossfit_lower_within_24h;
         }
+        
+        // Check for HYROX + Lower Lift within 24h (adjacent days)
+        if ((yesterday?.hasHyrox && today?.hasLowerLift) || 
+            (today?.hasHyrox && yesterday?.hasLowerLift)) {
+          total += STACK_PENALTIES.hyrox_lower_within_24h;
+        }
       }
       
-      return { total, days, crossfitWithin48h };
+      return { total, days, crossfitWithin48h, hyroxWithin48h };
     };
   }, [getDayStrain]);
 
@@ -361,13 +452,21 @@ export function useFatigueWarnings() {
         const allContributors = twoDay.days.flatMap(d => 
           d.contributors.map(c => ({ ...c, dayName: d.dayName }))
         );
+        
+        let message = 'Prioritize recovery. High consecutive load detected.';
+        if (twoDay.crossfitWithin48h && twoDay.hyroxWithin48h) {
+          message = 'High consecutive load + multiple CrossFit & HYROX sessions. Prioritize recovery.';
+        } else if (twoDay.crossfitWithin48h) {
+          message = 'High consecutive load + multiple CrossFit sessions. Prioritize recovery.';
+        } else if (twoDay.hyroxWithin48h) {
+          message = 'High consecutive load + multiple HYROX sessions. Prioritize recovery.';
+        }
+        
         warnings.push({
           type: 'fatigue_risk',
           severity: 'alert',
           title: 'FATIGUE RISK',
-          message: twoDay.crossfitWithin48h 
-            ? 'High consecutive load + multiple CrossFit sessions. Prioritize recovery.'
-            : 'Prioritize recovery. High consecutive load detected.',
+          message,
           threshold: 10,
           actual: twoDay.total,
           days: 2,
