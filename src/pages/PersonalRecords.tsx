@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap } from 'lucide-react';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
@@ -19,7 +19,7 @@ export default function PersonalRecords() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedExercise = searchParams.get('exercise');
   
-  const { exercises, cardioPRs, metconPRs, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
+  const { exercises, cardioPRs, metconPRs, hyroxPRs, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
   const [searchQuery, setSearchQuery] = useState('');
   const [exerciseData, setExerciseData] = useState<ExercisePRData | null>(null);
   const [loadingExercise, setLoadingExercise] = useState(false);
@@ -177,7 +177,7 @@ export default function PersonalRecords() {
         {!selectedExercise ? (
           // Tabbed List View
           <Tabs defaultValue="strength" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3 bg-card/50">
+            <TabsList className="grid w-full grid-cols-4 bg-card/50">
               <TabsTrigger value="strength" className="font-mono text-xs">
                 <Trophy className="w-3 h-3 mr-1" />
                 Strength
@@ -185,6 +185,10 @@ export default function PersonalRecords() {
               <TabsTrigger value="crossfit" className="font-mono text-xs">
                 <Zap className="w-3 h-3 mr-1" />
                 CrossFit
+              </TabsTrigger>
+              <TabsTrigger value="hyrox" className="font-mono text-xs">
+                <Target className="w-3 h-3 mr-1" />
+                HYROX
               </TabsTrigger>
               <TabsTrigger value="cardio" className="font-mono text-xs">
                 <Timer className="w-3 h-3 mr-1" />
@@ -272,6 +276,87 @@ export default function PersonalRecords() {
                       </CardContent>
                     </Card>
                   ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="hyrox" className="space-y-4">
+              {hyroxPRs.length === 0 ? (
+                <Card className="bg-card/50 border-border/50">
+                  <CardContent className="py-12 text-center">
+                    <Target className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                    <p className="text-muted-foreground font-mono">
+                      Complete HYROX sessions to see your PRs
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-6">
+                  {/* Race Simulation PRs */}
+                  {hyroxPRs.filter(pr => pr.type === 'race_simulation').length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="font-mono text-xs text-muted-foreground uppercase tracking-wider">Race Performance</h3>
+                      <div className="grid gap-3">
+                        {hyroxPRs.filter(pr => pr.type === 'race_simulation').map((pr, index) => (
+                          <Card key={index} className="bg-card/50 border-border/50">
+                            <CardContent className="py-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-mono text-xs text-muted-foreground">{pr.label}</p>
+                                  <p className="font-mono text-2xl font-bold text-primary">{pr.value}</p>
+                                  {pr.secondaryValue && (
+                                    <p className="font-mono text-xs text-muted-foreground">{pr.secondaryValue}</p>
+                                  )}
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-mono text-xs text-muted-foreground">
+                                    {format(new Date(pr.date), 'MMM d, yyyy')}
+                                  </p>
+                                  {pr.rpe && (
+                                    <p className="font-mono text-xs text-muted-foreground mt-1">RPE {pr.rpe}</p>
+                                  )}
+                                  <Target className="w-5 h-5 text-primary ml-auto mt-1" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Benchmark Workout PRs */}
+                  {hyroxPRs.filter(pr => pr.type === 'benchmark').length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="font-mono text-xs text-muted-foreground uppercase tracking-wider">Benchmark Workouts</h3>
+                      <div className="grid gap-3">
+                        {hyroxPRs.filter(pr => pr.type === 'benchmark').map((pr, index) => (
+                          <Card key={index} className="bg-card/50 border-border/50">
+                            <CardContent className="py-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-mono text-xs text-muted-foreground">{pr.label}</p>
+                                  <p className="font-mono text-2xl font-bold text-primary">{pr.value}</p>
+                                  {pr.secondaryValue && (
+                                    <p className="font-mono text-xs text-muted-foreground capitalize">{pr.secondaryValue}</p>
+                                  )}
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-mono text-xs text-muted-foreground">
+                                    {format(new Date(pr.date), 'MMM d, yyyy')}
+                                  </p>
+                                  {pr.rpe && (
+                                    <p className="font-mono text-xs text-muted-foreground mt-1">RPE {pr.rpe}</p>
+                                  )}
+                                  <Zap className="w-5 h-5 text-primary ml-auto mt-1" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </TabsContent>
