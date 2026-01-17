@@ -25,6 +25,7 @@ import {
   AlertCircle,
   RefreshCw,
   Info,
+  Zap,
 } from 'lucide-react';
 import {
   EXERCISE_LIBRARY,
@@ -40,8 +41,9 @@ const MODALITY_CONFIG: Record<FilterModality, { label: string; icon: React.Eleme
   all: { label: 'All', icon: Target, color: 'bg-muted text-muted-foreground' },
   lift: { label: 'Lift', icon: Dumbbell, color: 'bg-blue-500/20 text-blue-400' },
   crossfit: { label: 'CrossFit', icon: Flame, color: 'bg-orange-500/20 text-orange-400' },
+  hyrox: { label: 'HYROX', icon: Zap, color: 'bg-purple-500/20 text-purple-400' },
   run: { label: 'Run', icon: Footprints, color: 'bg-green-500/20 text-green-400' },
-  bike: { label: 'Bike', icon: Bike, color: 'bg-purple-500/20 text-purple-400' },
+  bike: { label: 'Bike', icon: Bike, color: 'bg-cyan-500/20 text-cyan-400' },
   rebuild: { label: 'Rebuild', icon: Heart, color: 'bg-pink-500/20 text-pink-400' },
 };
 

@@ -3,7 +3,7 @@
  * Static definitions for all exercises used across lifting and CrossFit programs
  */
 
-export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild';
+export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild' | 'hyrox';
 export type MovementPattern = 'squat' | 'hinge' | 'push' | 'pull' | 'carry' | 'core' | 'monostructural' | 'olympic' | 'gymnastics' | 'accessory' | 'mobility';
 
 export interface ExerciseLibraryItem {
@@ -2186,3 +2186,403 @@ const REBUILD_EXERCISES: ExerciseLibraryItem[] = [
 
 // Add rebuild exercises to the main library
 EXERCISE_LIBRARY.push(...REBUILD_EXERCISES);
+
+// ============ HYROX EXERCISES ============
+// Core HYROX race movements and training exercises
+
+const HYROX_EXERCISES: ExerciseLibraryItem[] = [
+  // HYROX Race Stations
+  {
+    key: 'hyrox_sled_push',
+    name: 'Sled Push',
+    modality: 'hyrox',
+    movementPattern: 'push',
+    equipment: ['sled', 'weight plates'],
+    primaryMuscles: ['quadriceps', 'glutes', 'calves'],
+    secondaryMuscles: ['core', 'shoulders', 'chest'],
+    description: 'Push a weighted sled across a distance. Core HYROX station requiring full-body engagement and sustained power output. Race distance is 50m.',
+    coachingCues: [
+      'Start with arms extended, slight lean forward',
+      'Drive through legs, not shoulders',
+      'Keep core braced and back flat',
+      'Short, powerful steps',
+      'Breathe rhythmically with steps'
+    ],
+    commonMistakes: [
+      'Pushing with upper body only',
+      'Standing too upright',
+      'Taking steps too long',
+      'Holding breath',
+      'Leaning too far forward (face-planting risk)'
+    ],
+    scalingOptions: ['Reduce weight', 'Shorter distance', 'Band-resisted walk'],
+    substitutions: ['Prowler Push', 'Wall Push Holds', 'Weighted Marches']
+  },
+  {
+    key: 'hyrox_sled_pull',
+    name: 'Sled Pull',
+    modality: 'hyrox',
+    movementPattern: 'pull',
+    equipment: ['sled', 'rope', 'weight plates'],
+    primaryMuscles: ['lats', 'biceps', 'forearms'],
+    secondaryMuscles: ['core', 'rear deltoids', 'grip'],
+    description: 'Pull a weighted sled toward you using a rope while anchored in place. HYROX race distance is 50m. Tests grip endurance and pulling power.',
+    coachingCues: [
+      'Anchor feet firmly, sit back into hips',
+      'Pull hand over hand with steady rhythm',
+      'Keep core tight and chest up',
+      'Use hip drive to assist pulls',
+      'Stack hands efficiently to save grip'
+    ],
+    commonMistakes: [
+      'Pulling with arms only, no hip drive',
+      'Standing too upright',
+      'Letting rope pile up messy',
+      'Death-gripping (wastes energy)',
+      'Irregular pull rhythm'
+    ],
+    scalingOptions: ['Reduce weight', 'Shorter distance', 'Seated rows'],
+    substitutions: ['Rope Climbs', 'Seated Cable Rows', 'Band Pulls']
+  },
+  {
+    key: 'hyrox_burpee_broad_jump',
+    name: 'Burpee Broad Jump',
+    modality: 'hyrox',
+    movementPattern: 'gymnastics',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['quadriceps', 'glutes', 'chest'],
+    secondaryMuscles: ['core', 'shoulders', 'hip flexors'],
+    description: 'Burpee followed by a forward jump for distance. HYROX requires 80m total distance covered. High intensity full-body movement.',
+    coachingCues: [
+      'Chest to floor on burpee',
+      'Explode up into standing position',
+      'Swing arms for broad jump momentum',
+      'Land soft with bent knees',
+      'Reset quickly for next rep'
+    ],
+    commonMistakes: [
+      'Not touching chest to floor',
+      'Short jumps from poor arm swing',
+      'Landing stiff-legged',
+      'Going out too hot (pacing issue)',
+      'Wasting energy on excessive movements'
+    ],
+    scalingOptions: ['Step-back burpees', 'Regular burpees (no broad jump)', 'Box step-ups'],
+    substitutions: ['Burpees', 'Broad Jumps', 'Squat Jumps']
+  },
+  {
+    key: 'hyrox_rowing',
+    name: 'SkiErg / Rowing',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['ski erg', 'rower'],
+    primaryMuscles: ['lats', 'triceps', 'core'],
+    secondaryMuscles: ['shoulders', 'hip flexors', 'legs'],
+    description: 'SkiErg station in HYROX (1000m) or rowing for endurance training. Full-body pulling cardio that taxes the posterior chain.',
+    coachingCues: [
+      'Hinge at hips, arms follow body',
+      'Powerful pull down past hips',
+      'Extend arms overhead fully between pulls',
+      'Maintain consistent stroke rate',
+      'Breathe with each pull'
+    ],
+    commonMistakes: [
+      'Pulling with arms before hip hinge',
+      'Not using full range of motion',
+      'Inconsistent pacing',
+      'Holding breath',
+      'Rounded back posture'
+    ],
+    scalingOptions: ['Reduce distance', 'Lower stroke rate', 'Interval format'],
+    substitutions: ['Rower', 'Lat Pulldowns', 'Cable Pull-Throughs']
+  },
+  {
+    key: 'hyrox_farmers_carry',
+    name: 'Farmers Carry',
+    modality: 'hyrox',
+    movementPattern: 'carry',
+    equipment: ['kettlebells', 'dumbbells', 'farmers handles'],
+    primaryMuscles: ['forearms', 'traps', 'core'],
+    secondaryMuscles: ['shoulders', 'glutes', 'quadriceps'],
+    description: 'Walk with heavy weight in each hand. HYROX uses 200m total distance. Builds grip endurance, core stability, and mental toughness.',
+    coachingCues: [
+      'Stand tall, shoulders back and down',
+      'Keep core tight, ribs down',
+      'Take short, quick steps',
+      'Breathe steadily',
+      'Squeeze handles hard but don\'t death-grip'
+    ],
+    commonMistakes: [
+      'Leaning to one side',
+      'Shrugging shoulders up',
+      'Taking steps too large',
+      'Holding breath',
+      'Rushing and losing form'
+    ],
+    scalingOptions: ['Reduce weight', 'Shorter distance', 'Break into sets'],
+    substitutions: ['Suitcase Carry', 'Trap Bar Carry', 'Dumbbell Carries']
+  },
+  {
+    key: 'hyrox_sandbag_lunges',
+    name: 'Sandbag Lunges',
+    modality: 'hyrox',
+    movementPattern: 'squat',
+    equipment: ['sandbag'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'core', 'shoulders'],
+    description: 'Walking lunges with a sandbag on shoulders. HYROX distance is 100m. Tests single-leg strength under fatigue.',
+    coachingCues: [
+      'Position sandbag across shoulders/upper back',
+      'Step forward into controlled lunge',
+      'Back knee should nearly touch ground',
+      'Drive through front heel to step forward',
+      'Keep torso upright throughout'
+    ],
+    commonMistakes: [
+      'Leaning forward excessively',
+      'Not achieving full depth',
+      'Front knee caving inward',
+      'Rushing and losing balance',
+      'Letting sandbag shift position'
+    ],
+    scalingOptions: ['Reduce weight', 'Shorter distance', 'Stationary lunges', 'Goblet lunges'],
+    substitutions: ['Weighted Lunges', 'Walking Lunges', 'Split Squats']
+  },
+  {
+    key: 'hyrox_wall_balls',
+    name: 'Wall Balls',
+    modality: 'hyrox',
+    movementPattern: 'squat',
+    equipment: ['medicine ball', 'wall target'],
+    primaryMuscles: ['quadriceps', 'glutes', 'shoulders'],
+    secondaryMuscles: ['core', 'triceps', 'chest'],
+    description: 'Squat with a medicine ball and throw to a target on the wall. HYROX requires 100 reps at 6/9kg. Full-body muscular endurance test.',
+    coachingCues: [
+      'Hold ball at chest, elbows under ball',
+      'Squat to full depth',
+      'Drive up and throw in one fluid motion',
+      'Aim for consistent target height',
+      'Catch ball soft, absorb into squat'
+    ],
+    commonMistakes: [
+      'Not squatting to full depth',
+      'Throwing and squatting as separate movements',
+      'Arms doing all the work',
+      'Inconsistent target height',
+      'Going out too fast and hitting a wall'
+    ],
+    scalingOptions: ['Reduce weight', 'Lower target', 'Thrusters instead', 'Break into sets'],
+    substitutions: ['Thrusters', 'Goblet Squats to Press', 'Air Squats + Push Press']
+  },
+  {
+    key: 'hyrox_run',
+    name: 'HYROX Run Segments',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['running track', 'treadmill'],
+    primaryMuscles: ['quadriceps', 'hamstrings', 'calves'],
+    secondaryMuscles: ['core', 'hip flexors', 'glutes'],
+    description: 'Running segments between HYROX stations. Each segment is 1km, totaling 8km throughout the race. Pacing is critical.',
+    coachingCues: [
+      'Start conservative, negative split if possible',
+      'Maintain consistent cadence',
+      'Quick turnover, not long strides',
+      'Breathe rhythmically',
+      'Use run segments to recover mentally'
+    ],
+    commonMistakes: [
+      'Starting too fast',
+      'Inconsistent pacing between segments',
+      'Overstriding',
+      'Not using runs for active recovery',
+      'Poor breathing patterns'
+    ],
+    scalingOptions: ['Walk/run intervals', 'Reduce overall pace', 'Shorter segments'],
+    substitutions: ['Treadmill Running', 'Track Running', 'Incline Walking']
+  },
+  // HYROX Training Exercises
+  {
+    key: 'hyrox_box_step_overs',
+    name: 'Box Step-Overs',
+    modality: 'hyrox',
+    movementPattern: 'squat',
+    equipment: ['box', 'plyo box'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'core', 'calves'],
+    description: 'Step up and over a box continuously. Great HYROX training movement for building single-leg endurance and simulating race fatigue.',
+    coachingCues: [
+      'Step fully onto box each time',
+      'Drive through heel to stand',
+      'Control descent on other side',
+      'Maintain steady rhythm',
+      'Alternate leading leg to balance fatigue'
+    ],
+    commonMistakes: [
+      'Not stepping fully onto box',
+      'Pushing off back foot too much',
+      'Going too fast and tripping',
+      'Leaning forward excessively'
+    ],
+    scalingOptions: ['Lower box height', 'Step-ups (no step-over)', 'Reduce tempo'],
+    substitutions: ['Box Step-Ups', 'Lunges', 'Step-Ups with Weight']
+  },
+  {
+    key: 'hyrox_assault_bike',
+    name: 'Assault Bike / Echo Bike',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['assault bike', 'echo bike'],
+    primaryMuscles: ['quadriceps', 'hamstrings', 'shoulders'],
+    secondaryMuscles: ['core', 'triceps', 'glutes'],
+    description: 'Full-body air bike combining upper and lower body effort. Excellent for HYROX conditioning and interval training.',
+    coachingCues: [
+      'Push and pull with arms actively',
+      'Drive through legs on downstroke',
+      'Keep core engaged for power transfer',
+      'Maintain consistent RPM',
+      'Breathe steadily, don\'t hold breath'
+    ],
+    commonMistakes: [
+      'Relying only on legs',
+      'Inconsistent effort level',
+      'Slouching posture',
+      'Going all-out too early',
+      'Holding breath during hard efforts'
+    ],
+    scalingOptions: ['Reduce duration', 'Lower RPM target', 'Interval format'],
+    substitutions: ['SkiErg', 'Rower', 'Bike Erg']
+  },
+  {
+    key: 'hyrox_kettlebell_swing',
+    name: 'Kettlebell Swing',
+    modality: 'hyrox',
+    movementPattern: 'hinge',
+    equipment: ['kettlebell'],
+    primaryMuscles: ['glutes', 'hamstrings', 'core'],
+    secondaryMuscles: ['shoulders', 'lats', 'forearms'],
+    description: 'Explosive hip hinge swinging a kettlebell. Builds posterior chain power and conditioning essential for HYROX performance.',
+    coachingCues: [
+      'Hinge at hips, not squat',
+      'Snap hips forward explosively',
+      'Arms are just along for the ride',
+      'Keep core braced at top',
+      'Control the backswing with lats'
+    ],
+    commonMistakes: [
+      'Squatting instead of hinging',
+      'Using arms to lift the bell',
+      'Hyperextending at top',
+      'Rounding lower back',
+      'Letting bell drop too fast'
+    ],
+    scalingOptions: ['Reduce weight', 'Russian swings (eye level)', 'Deadlift pattern drill'],
+    substitutions: ['Romanian Deadlift', 'Hip Thrust', 'Glute Bridge']
+  },
+  {
+    key: 'hyrox_thrusters',
+    name: 'Thrusters',
+    modality: 'hyrox',
+    movementPattern: 'squat',
+    equipment: ['barbell', 'dumbbells', 'kettlebells'],
+    primaryMuscles: ['quadriceps', 'glutes', 'shoulders'],
+    secondaryMuscles: ['triceps', 'core', 'upper back'],
+    description: 'Front squat into overhead press in one fluid movement. Builds full-body strength-endurance similar to wall balls.',
+    coachingCues: [
+      'Rack weight at shoulders, elbows up',
+      'Squat to full depth',
+      'Drive up and press in one motion',
+      'Lock out overhead with ears through arms',
+      'Use leg drive for the press'
+    ],
+    commonMistakes: [
+      'Pressing too early (before standing)',
+      'Not squatting deep enough',
+      'Elbows dropping during squat',
+      'Not locking out overhead',
+      'Going too heavy and losing form'
+    ],
+    scalingOptions: ['Reduce weight', 'Front squat + press (separate)', 'Goblet thrusters'],
+    substitutions: ['Wall Balls', 'Front Squat to Press', 'Push Press']
+  },
+  {
+    key: 'hyrox_rower_intervals',
+    name: 'Rowing Intervals',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['rower'],
+    primaryMuscles: ['quadriceps', 'glutes', 'lats'],
+    secondaryMuscles: ['biceps', 'core', 'hamstrings'],
+    description: 'Interval training on the rowing machine. Develops the cardiovascular base and race-pace familiarity for HYROX.',
+    coachingCues: [
+      'Drive through legs first',
+      'Lean back slightly, then pull arms',
+      'Return: arms, body, legs',
+      'Consistent stroke rate during work',
+      'Active recovery during rest periods'
+    ],
+    commonMistakes: [
+      'Pulling arms before legs finish driving',
+      'Rushing the recovery phase',
+      'Inconsistent stroke rate',
+      'Rounding back under fatigue',
+      'Not pacing for the full interval'
+    ],
+    scalingOptions: ['Longer rest periods', 'Lower stroke rate', 'Shorter work intervals'],
+    substitutions: ['SkiErg Intervals', 'Bike Intervals', 'Run Intervals']
+  },
+  {
+    key: 'hyrox_single_arm_carry',
+    name: 'Single-Arm Carry (Suitcase)',
+    modality: 'hyrox',
+    movementPattern: 'carry',
+    equipment: ['kettlebell', 'dumbbell'],
+    primaryMuscles: ['obliques', 'core', 'forearms'],
+    secondaryMuscles: ['traps', 'shoulders', 'hips'],
+    description: 'Carry weight on one side only. Builds anti-lateral flexion core strength and grip endurance for HYROX stations.',
+    coachingCues: [
+      'Stand tall, resist leaning toward weight',
+      'Brace core to stay upright',
+      'Keep shoulders level',
+      'Walk with controlled steps',
+      'Switch sides at halfway point'
+    ],
+    commonMistakes: [
+      'Leaning toward the weight',
+      'Shrugging weighted shoulder',
+      'Taking steps too large',
+      'Not bracing core',
+      'Forgetting to switch sides'
+    ],
+    scalingOptions: ['Reduce weight', 'Shorter distance', 'More frequent switches'],
+    substitutions: ['Farmers Carry', 'Overhead Carry', 'Front Rack Carry']
+  },
+  {
+    key: 'hyrox_bear_crawl',
+    name: 'Bear Crawl',
+    modality: 'hyrox',
+    movementPattern: 'core',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['shoulders', 'core', 'quadriceps'],
+    secondaryMuscles: ['hip flexors', 'triceps', 'chest'],
+    description: 'Crawl on hands and feet with knees hovering off ground. Builds full-body coordination, core stability, and mental resilience.',
+    coachingCues: [
+      'Keep knees hovering just off floor',
+      'Move opposite hand and foot together',
+      'Keep hips level, don\'t sway',
+      'Take small, controlled steps',
+      'Breathe steadily throughout'
+    ],
+    commonMistakes: [
+      'Lifting hips too high (pike position)',
+      'Moving same side hand and foot',
+      'Letting knees drag on ground',
+      'Going too fast and losing form',
+      'Holding breath'
+    ],
+    scalingOptions: ['Slower pace', 'Shorter distance', 'Hand walkouts'],
+    substitutions: ['Plank Shoulder Taps', 'Mountain Climbers', 'Dead Bug']
+  }
+];
+
+// Add HYROX exercises to the main library
+EXERCISE_LIBRARY.push(...HYROX_EXERCISES);
