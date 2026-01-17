@@ -19,6 +19,7 @@ import {
   Flame,
   Footprints,
   Bike,
+  Heart,
   ChevronRight,
   Target,
   AlertCircle,
@@ -41,6 +42,7 @@ const MODALITY_CONFIG: Record<FilterModality, { label: string; icon: React.Eleme
   crossfit: { label: 'CrossFit', icon: Flame, color: 'bg-orange-500/20 text-orange-400' },
   run: { label: 'Run', icon: Footprints, color: 'bg-green-500/20 text-green-400' },
   bike: { label: 'Bike', icon: Bike, color: 'bg-purple-500/20 text-purple-400' },
+  rebuild: { label: 'Rebuild', icon: Heart, color: 'bg-pink-500/20 text-pink-400' },
 };
 
 const PATTERN_LABELS: Record<MovementPattern, string> = {
@@ -54,6 +56,7 @@ const PATTERN_LABELS: Record<MovementPattern, string> = {
   olympic: 'Olympic',
   gymnastics: 'Gymnastics',
   accessory: 'Accessory',
+  mobility: 'Mobility',
 };
 
 export default function ExerciseLibrary() {
