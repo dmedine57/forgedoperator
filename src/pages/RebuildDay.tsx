@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useRebuildData } from '@/hooks/useRebuildData';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { useToast } from '@/hooks/use-toast';
@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { startOfWeek, addDays, format } from 'date-fns';
 import { REBUILD_WORKOUTS, REBUILD_PROGRESSION, RebuildExercise } from '@/lib/rebuildTemplates';
+import { EXERCISE_LIBRARY } from '@/lib/exerciseLibraryData';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
+  BookOpen,
 } from 'lucide-react';
 import {
   Collapsible,
@@ -30,6 +32,24 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import KilroyFooter from '@/components/KilroyFooter';
+
+// Helper to find matching library entry for an exercise
+function findLibraryEntry(exerciseName: string) {
+  // Try exact match first
+  let entry = EXERCISE_LIBRARY.find(
+    e => e.name.toLowerCase() === exerciseName.toLowerCase()
+  );
+  
+  if (!entry) {
+    // Try partial match - exercise name contains library name or vice versa
+    entry = EXERCISE_LIBRARY.find(
+      e => exerciseName.toLowerCase().includes(e.name.toLowerCase()) ||
+           e.name.toLowerCase().includes(exerciseName.toLowerCase())
+    );
+  }
+  
+  return entry;
+}
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -343,6 +363,7 @@ export default function RebuildDay() {
 // Exercise Card Component
 function ExerciseCard({ exercise, index }: { exercise: RebuildExercise; index: number }) {
   const [expanded, setExpanded] = useState(false);
+  const libraryEntry = findLibraryEntry(exercise.name);
   
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded}>
@@ -373,11 +394,21 @@ function ExerciseCard({ exercise, index }: { exercise: RebuildExercise; index: n
           </CardHeader>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <CardContent className="pt-0 pb-4 px-4">
+          <CardContent className="pt-0 pb-4 px-4 space-y-3">
             {exercise.notes && (
               <p className="text-xs text-muted-foreground bg-muted/30 rounded p-2">
                 💡 {exercise.notes}
               </p>
+            )}
+            {libraryEntry && (
+              <Link 
+                to={`/exercise-library?search=${encodeURIComponent(libraryEntry.name)}&modality=rebuild`}
+                className="flex items-center gap-2 text-xs text-primary hover:underline font-mono"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <BookOpen className="w-3 h-3" />
+                View coaching cues & technique
+              </Link>
             )}
           </CardContent>
         </CollapsibleContent>
