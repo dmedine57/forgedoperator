@@ -42,6 +42,18 @@ export interface MetconPR {
   rpe?: number;
 }
 
+export interface HyroxPR {
+  type: 'race_simulation' | 'benchmark';
+  label: string;
+  value: string;
+  secondaryValue?: string;
+  date: string;
+  totalTimeSeconds?: number;
+  avgRunPace?: string;
+  avgStationTime?: number;
+  rpe?: number;
+}
+
 // Brzycki formula: 1RM = weight × (36 / (37 - reps))
 export function calculateBrzycki1RM(weight: number, reps: number): number {
   if (reps <= 0 || reps >= 37) return weight;
@@ -80,6 +92,7 @@ export function usePersonalRecords() {
   const [exercises, setExercises] = useState<string[]>([]);
   const [cardioPRs, setCardioPRs] = useState<CardioPR[]>([]);
   const [metconPRs, setMetconPRs] = useState<MetconPR[]>([]);
+  const [hyroxPRs, setHyroxPRs] = useState<HyroxPR[]>([]);
 
   // Fetch all unique exercises the user has logged
   const fetchExercises = useCallback(async () => {
@@ -285,6 +298,137 @@ export function usePersonalRecords() {
     }
   }, [user]);
 
+  // Fetch HYROX personal bests from hyrox_logs
+  const fetchHyroxPRs = useCallback(async () => {
+    if (!supabase || !user) return;
+
+    try {
+      const { data: hyroxLogs, error } = await supabase
+        .from('hyrox_logs')
+        .select('session_date, session_type, conditioning_name, conditioning_score, conditioning_type, total_time_seconds, avg_run_pace, avg_station_time, rpe, scale_option')
+        .eq('user_id', user.id)
+        .order('session_date', { ascending: false });
+
+      if (error) throw error;
+      if (!hyroxLogs || hyroxLogs.length === 0) {
+        setHyroxPRs([]);
+        return;
+      }
+
+      const prs: HyroxPR[] = [];
+
+      // Best Race Simulation (fastest total time)
+      const raceSimulations = hyroxLogs.filter(log => log.total_time_seconds && log.total_time_seconds > 0);
+      if (raceSimulations.length > 0) {
+        const bestRace = raceSimulations.reduce((best, log) => 
+          (log.total_time_seconds || Infinity) < (best.total_time_seconds || Infinity) ? log : best
+        );
+        prs.push({
+          type: 'race_simulation',
+          label: 'Best Race Simulation',
+          value: formatTime(bestRace.total_time_seconds || 0),
+          secondaryValue: bestRace.avg_run_pace ? `Avg Pace: ${bestRace.avg_run_pace}` : undefined,
+          date: bestRace.session_date,
+          totalTimeSeconds: bestRace.total_time_seconds || undefined,
+          avgRunPace: bestRace.avg_run_pace || undefined,
+          avgStationTime: bestRace.avg_station_time || undefined,
+          rpe: bestRace.rpe || undefined
+        });
+      }
+
+      // Best Average Run Pace (fastest pace across sessions)
+      const sessionsWithPace = hyroxLogs.filter(log => log.avg_run_pace);
+      if (sessionsWithPace.length > 0) {
+        const parsePace = (pace: string): number => {
+          const parts = pace.replace('/km', '').replace('/mi', '').split(':').map(Number);
+          if (parts.length === 2) return parts[0] * 60 + parts[1];
+          return Infinity;
+        };
+        const bestPaceSession = sessionsWithPace.reduce((best, log) => 
+          parsePace(log.avg_run_pace || '') < parsePace(best.avg_run_pace || '') ? log : best
+        );
+        prs.push({
+          type: 'race_simulation',
+          label: 'Fastest Avg Run Pace',
+          value: bestPaceSession.avg_run_pace || '--',
+          date: bestPaceSession.session_date,
+          avgRunPace: bestPaceSession.avg_run_pace || undefined,
+          rpe: bestPaceSession.rpe || undefined
+        });
+      }
+
+      // Best Average Station Time (fastest avg station)
+      const sessionsWithStation = hyroxLogs.filter(log => log.avg_station_time && log.avg_station_time > 0);
+      if (sessionsWithStation.length > 0) {
+        const bestStationSession = sessionsWithStation.reduce((best, log) => 
+          (log.avg_station_time || Infinity) < (best.avg_station_time || Infinity) ? log : best
+        );
+        prs.push({
+          type: 'race_simulation',
+          label: 'Fastest Avg Station',
+          value: formatTime(bestStationSession.avg_station_time || 0),
+          date: bestStationSession.session_date,
+          avgStationTime: bestStationSession.avg_station_time || undefined,
+          rpe: bestStationSession.rpe || undefined
+        });
+      }
+
+      // Benchmark workouts (conditioning sessions with scores)
+      const benchmarkMap = new Map<string, HyroxPR>();
+      hyroxLogs.forEach(log => {
+        if (!log.conditioning_name || !log.conditioning_score) return;
+
+        const existing = benchmarkMap.get(log.conditioning_name);
+        
+        // For 'time' score types, lower is better. Otherwise, higher is better.
+        const isBetter = (newScore: string, oldScore: string | undefined, scoreType: string | null): boolean => {
+          if (!oldScore) return true;
+          
+          if (scoreType === 'time') {
+            const parseTimeScore = (score: string): number => {
+              if (score.includes(':')) {
+                const parts = score.split(':').map(Number);
+                if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+                if (parts.length === 2) return parts[0] * 60 + parts[1];
+              }
+              return parseFloat(score) || Infinity;
+            };
+            return parseTimeScore(newScore) < parseTimeScore(oldScore);
+          }
+          
+          // For rounds/reps, higher is better
+          const parseRoundScore = (score: string): number => {
+            const match = score.match(/(\d+)\s*\+?\s*(\d*)/);
+            if (match) {
+              const rounds = parseInt(match[1]) || 0;
+              const reps = parseInt(match[2]) || 0;
+              return rounds * 1000 + reps;
+            }
+            return parseFloat(score) || 0;
+          };
+          return parseRoundScore(newScore) > parseRoundScore(oldScore);
+        };
+
+        if (isBetter(log.conditioning_score, existing?.value, log.conditioning_type)) {
+          benchmarkMap.set(log.conditioning_name, {
+            type: 'benchmark',
+            label: log.conditioning_name,
+            value: log.conditioning_score,
+            secondaryValue: log.scale_option ? `${log.scale_option}` : undefined,
+            date: log.session_date,
+            rpe: log.rpe || undefined
+          });
+        }
+      });
+
+      prs.push(...Array.from(benchmarkMap.values()));
+
+      setHyroxPRs(prs);
+    } catch (err) {
+      console.error('Error fetching HYROX PRs:', err);
+    }
+  }, [user]);
+
   // Fetch PR data for a specific exercise
   const fetchExercisePRs = useCallback(async (exerciseName: string): Promise<ExercisePRData | null> => {
     if (!supabase || !user) return null;
@@ -451,16 +595,19 @@ export function usePersonalRecords() {
     fetchExercises();
     fetchCardioPRs();
     fetchMetconPRs();
-  }, [fetchExercises, fetchCardioPRs, fetchMetconPRs]);
+    fetchHyroxPRs();
+  }, [fetchExercises, fetchCardioPRs, fetchMetconPRs, fetchHyroxPRs]);
 
   return {
     exercises,
     cardioPRs,
     metconPRs,
+    hyroxPRs,
     loading,
     fetchExercises,
     fetchCardioPRs,
     fetchMetconPRs,
+    fetchHyroxPRs,
     fetchExercisePRs,
     addManualPR,
     calculateBrzycki1RM,
