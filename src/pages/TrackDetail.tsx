@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
-  Dumbbell, Footprints, Bike, Flame, Layers, Heart,
+  Dumbbell, Footprints, Bike, Flame, Layers, Heart, Trophy,
   ArrowLeft, ArrowRight, Check, Calendar, TrendingUp, Target, 
   Clock, Repeat, AlertTriangle, Zap, Shield, Activity
 } from 'lucide-react';
@@ -35,6 +35,10 @@ const trackSEO = {
   rebuild: {
     title: 'REBUILD Track - Foundational Movement Recovery',
     description: 'Restore movement confidence after surgery, injury, or extended layoff. Controlled tempo, low intensity, and progressive trust-building.'
+  },
+  hyrox: {
+    title: 'HYROX Track - Hybrid Racing Preparation',
+    description: 'Prepare for HYROX-style racing with structured running, functional stations, and fatigue-tolerant training. Lite and Pro programs available.'
   }
 };
 
@@ -433,6 +437,67 @@ const trackData = {
       'Breathing and mobility finishers included',
       'Scapular and core stability focus',
       'No high-risk or max-effort movements'
+    ]
+  },
+  hyrox: {
+    icon: Trophy,
+    title: 'HYROX',
+    subtitle: 'Hybrid Racing Preparation',
+    heroDescription: 'Prepare for HYROX-style racing: sustained running combined with fixed functional stations under fatigue. Two programs available—Lite for beginners, Pro for competitive athletes.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Target,
+          title: 'Race-Specific Training',
+          description: 'Every session mimics race demands: running between stations, sled work, carries, wall balls. You train exactly what you race.'
+        },
+        {
+          icon: Repeat,
+          title: 'Controlled Progression',
+          description: '8-week cycles progress from accumulation through intensification to peak. Volume and intensity are managed to prevent overtraining.'
+        },
+        {
+          icon: Activity,
+          title: 'Running Under Fatigue',
+          description: 'Learn to maintain running pace after lifting, carries, and station work. This is the separator in HYROX competition.'
+        },
+        {
+          icon: Shield,
+          title: 'Submaximal Strength',
+          description: 'Strength work stays at 70-85%. No max lifts, no failed reps. Strength supports racing—it doesn\'t compete with it.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'HYROX Operator Lite',
+        days: 5,
+        description: 'For beginners and intermediate athletes. Build aerobic capacity, pacing discipline, and functional strength without burnout.',
+        structure: ['Day 1: Strength + Short Engine', 'Day 2: Run Intervals + Core', 'Day 3: HYROX Stations (scaled)', 'Day 4: Strength Endurance + Carries', 'Day 5: Zone 2 (optional)']
+      },
+      {
+        name: 'HYROX Operator Pro',
+        days: 6,
+        description: 'For experienced hybrid athletes preparing for HYROX Open, Pro, or Elite divisions. Race-specific intensity.',
+        structure: ['Day 1: Heavy Strength + Engine', 'Day 2: Run Intervals + Pull', 'Day 3: HYROX Chipper', 'Day 4: Strength Endurance', 'Day 5: Long Engine', 'Day 6: Zone 2/Simulation']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Strength + Engine', intensity: 'Hard' },
+      { day: 'Tue', type: 'Run Intervals', intensity: 'Controlled' },
+      { day: 'Wed', type: 'HYROX Stations', intensity: 'Hard' },
+      { day: 'Thu', type: 'Carries + Endurance', intensity: 'Controlled' },
+      { day: 'Fri', type: 'Long Engine', intensity: 'Endurance' },
+      { day: 'Sat', type: 'Zone 2 / Simulation', intensity: 'Recovery' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'HYROX station simulation (sled, ski, carries, wall balls)',
+      'Run intervals at projected race pace',
+      'Strength capped at 70-85% (no max lifts)',
+      '8-week periodized cycles with deload',
+      'Coach notes for every week phase'
     ]
   }
 };

@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle, Sparkles, Heart } from 'lucide-react';
+import { Dumbbell, Timer, Bike, Zap, Info, CheckCircle, Sparkles, Heart, Trophy } from 'lucide-react';
 
 interface TrackRecommendation {
   id: string;
@@ -127,6 +127,7 @@ export function generateTrackRecommendations(
     hybrid: 'Hybrid',
     endurance: 'Endurance',
     crossfit: 'CrossFit',
+    hyrox: 'HYROX',
     general: 'General Fitness',
     rebuild: 'Foundational Rebuild',
   };
@@ -241,7 +242,7 @@ export function generateTrackRecommendations(
 
   // CrossFit track
   const hasCrossfit = currentActivities.includes('crossfit');
-  if ((focusMode === 'crossfit' || hasCrossfit) && focusMode !== 'rebuild') {
+  if ((focusMode === 'crossfit' || hasCrossfit) && focusMode !== 'rebuild' && focusMode !== 'hyrox') {
     const isRecommended = focusMode === 'crossfit';
     let reason = '';
     
@@ -259,6 +260,31 @@ export function generateTrackRecommendations(
       icon: Zap,
       isRecommended,
       isOptional: focusMode !== 'crossfit',
+    });
+  }
+
+  // HYROX track
+  const hasHyrox = currentActivities.includes('hyrox') || currentActivities.includes('functional_fitness');
+  if ((focusMode === 'hyrox' || hasHyrox || focusMode === 'hybrid') && focusMode !== 'rebuild') {
+    const isRecommended = focusMode === 'hyrox';
+    let reason = '';
+    
+    if (focusMode === 'hyrox') {
+      reason = 'Your HYROX focus targets race-specific hybrid training.';
+    } else if (hasHyrox) {
+      reason = 'You indicated HYROX or functional fitness as a current activity.';
+    } else if (focusMode === 'hybrid') {
+      reason = 'Hybrid training pairs well with HYROX-style race prep.';
+    }
+
+    tracks.push({
+      id: 'hyrox',
+      name: 'HYROX Track',
+      description: '8-week race prep with running, sled work, carries, and stations.',
+      reason,
+      icon: Trophy,
+      isRecommended,
+      isOptional: focusMode !== 'hyrox',
     });
   }
 
