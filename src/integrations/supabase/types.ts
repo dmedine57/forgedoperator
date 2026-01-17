@@ -336,6 +336,8 @@ export type Database = {
       }
       hyrox_logs: {
         Row: {
+          avg_run_pace: string | null
+          avg_station_time: number | null
           conditioning_name: string | null
           conditioning_score: string | null
           conditioning_type: string | null
@@ -346,17 +348,22 @@ export type Database = {
           plan_key: string
           program_instance_id: string | null
           rpe: number | null
+          running_splits: Json | null
           scale_option: string | null
           scheduled_session_id: string | null
           session_date: string
           session_type: string | null
+          station_times: Json | null
           strength_exercise: string | null
           strength_reps: number | null
           strength_weight_lb: number | null
+          total_time_seconds: number | null
           user_id: string
           week_number: number
         }
         Insert: {
+          avg_run_pace?: string | null
+          avg_station_time?: number | null
           conditioning_name?: string | null
           conditioning_score?: string | null
           conditioning_type?: string | null
@@ -367,17 +374,22 @@ export type Database = {
           plan_key: string
           program_instance_id?: string | null
           rpe?: number | null
+          running_splits?: Json | null
           scale_option?: string | null
           scheduled_session_id?: string | null
           session_date: string
           session_type?: string | null
+          station_times?: Json | null
           strength_exercise?: string | null
           strength_reps?: number | null
           strength_weight_lb?: number | null
+          total_time_seconds?: number | null
           user_id: string
           week_number: number
         }
         Update: {
+          avg_run_pace?: string | null
+          avg_station_time?: number | null
           conditioning_name?: string | null
           conditioning_score?: string | null
           conditioning_type?: string | null
@@ -388,13 +400,16 @@ export type Database = {
           plan_key?: string
           program_instance_id?: string | null
           rpe?: number | null
+          running_splits?: Json | null
           scale_option?: string | null
           scheduled_session_id?: string | null
           session_date?: string
           session_type?: string | null
+          station_times?: Json | null
           strength_exercise?: string | null
           strength_reps?: number | null
           strength_weight_lb?: number | null
+          total_time_seconds?: number | null
           user_id?: string
           week_number?: number
         }

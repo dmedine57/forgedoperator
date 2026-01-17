@@ -35,6 +35,12 @@ export interface HyroxLog {
   scale_option?: 'rx' | 'scaled' | 'limited';
   rpe?: number;
   notes?: string;
+  // New performance tracking fields
+  station_times?: Record<string, number>;
+  running_splits?: number[];
+  total_time_seconds?: number;
+  avg_run_pace?: string;
+  avg_station_time?: number;
   created_at: string;
 }
 
@@ -229,6 +235,12 @@ export function useHyroxData(): UseHyroxDataReturn {
           rpe: log.rpe,
           notes: log.notes,
           scheduled_session_id: log.scheduled_session_id,
+          // Performance tracking fields
+          station_times: log.station_times,
+          running_splits: log.running_splits,
+          total_time_seconds: log.total_time_seconds,
+          avg_run_pace: log.avg_run_pace,
+          avg_station_time: log.avg_station_time,
         });
 
       if (error) throw error;
@@ -247,6 +259,11 @@ export function useHyroxData(): UseHyroxDataReturn {
               strength_weight_lb: log.strength_weight_lb,
               rpe: log.rpe,
               scale_option: log.scale_option,
+              station_times: log.station_times,
+              running_splits: log.running_splits,
+              total_time_seconds: log.total_time_seconds,
+              avg_run_pace: log.avg_run_pace,
+              avg_station_time: log.avg_station_time,
             },
             completed_at: new Date().toISOString(),
           }, {

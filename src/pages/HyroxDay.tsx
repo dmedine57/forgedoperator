@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
+import HyroxPerformanceLogger, { HyroxPerformanceData } from '@/components/HyroxPerformanceLogger';
 import { 
   ArrowLeft, 
   Trophy,
@@ -27,13 +28,22 @@ import {
   Dumbbell,
   Scale,
   Zap,
-  Footprints
+  Footprints,
+  Timer
 } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 type ScaleOption = 'rx' | 'scaled' | 'limited';
+
+// Helper to format seconds to mm:ss
+const formatSeconds = (seconds?: number): string => {
+  if (!seconds) return '-';
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
 
 export default function HyroxDay() {
   const { dayIndex } = useParams<{ dayIndex: string }>();
@@ -78,6 +88,12 @@ export default function HyroxDay() {
   const [sessionRpe, setSessionRpe] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
   
+  // Performance tracking data
+  const [performanceData, setPerformanceData] = useState<HyroxPerformanceData>({
+    stationTimes: {},
+    runningSplits: [],
+  });
+  
   // Summary state
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -119,6 +135,12 @@ export default function HyroxDay() {
       scale_option: scaleOption,
       rpe: sessionRpe || undefined,
       notes: notes || undefined,
+      // Performance tracking data
+      station_times: Object.keys(performanceData.stationTimes).length > 0 ? performanceData.stationTimes : undefined,
+      running_splits: performanceData.runningSplits.length > 0 ? performanceData.runningSplits : undefined,
+      total_time_seconds: performanceData.totalTimeSeconds,
+      avg_run_pace: performanceData.avgRunPace,
+      avg_station_time: performanceData.avgStationTime,
     });
     
     setIsSubmitting(false);
@@ -205,6 +227,36 @@ export default function HyroxDay() {
                   </div>
                 </div>
               </div>
+              
+              {/* Performance Metrics Summary */}
+              {(summaryData.total_time_seconds || performanceData.totalTimeSeconds) && (
+                <div className="bg-primary/10 border border-primary/30 rounded-lg p-3">
+                  <p className="text-xs font-mono text-muted-foreground mb-2 flex items-center gap-1">
+                    <Timer className="w-3 h-3" />
+                    PERFORMANCE METRICS
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <p className="text-lg font-mono font-bold text-primary">
+                        {formatSeconds(summaryData.total_time_seconds || performanceData.totalTimeSeconds)}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">TOTAL TIME</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-mono font-bold">
+                        {summaryData.avg_run_pace || performanceData.avgRunPace || '-'}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">AVG RUN</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-mono font-bold">
+                        {formatSeconds(summaryData.avg_station_time || performanceData.avgStationTime)}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">AVG STATION</p>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="flex items-center justify-center gap-2">
                 <Badge variant={(summaryData.scale_option || scaleOption) === 'rx' ? 'default' : 'secondary'} className="font-mono">
                   {(summaryData.scale_option || scaleOption || 'rx').toUpperCase()}
@@ -620,7 +672,12 @@ export default function HyroxDay() {
               </CardContent>
             </Card>
 
-            {/* Complete Button */}
+            {/* Detailed Performance Tracking */}
+            <HyroxPerformanceLogger
+              session={session}
+              onDataChange={setPerformanceData}
+              initialData={performanceData}
+            />
             <Button 
               className="w-full font-mono py-6"
               onClick={handleCompleteSession}
