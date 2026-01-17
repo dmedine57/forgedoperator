@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.send-app-updates]
 verify_jwt = false
+
+[functions.notify-feedback]
+verify_jwt = false
