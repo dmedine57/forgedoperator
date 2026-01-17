@@ -64,6 +64,8 @@ export default function FeedbackForm() {
     setIsSubmitting(true);
 
     try {
+      const deviceInfo = getDeviceInfo();
+      
       const { error } = await supabase
         .from('user_feedback')
         .insert({
@@ -72,10 +74,26 @@ export default function FeedbackForm() {
           message: message.trim(),
           route: includeDiagnostics ? window.location.pathname : null,
           app_version: '1.0.0',
-          metadata: getDeviceInfo(),
+          metadata: deviceInfo,
         });
 
       if (error) throw error;
+
+      // Send email notification
+      try {
+        await supabase.functions.invoke('notify-feedback', {
+          body: {
+            type,
+            message: message.trim(),
+            route: includeDiagnostics ? window.location.pathname : null,
+            userEmail: user?.email,
+            metadata: deviceInfo,
+          },
+        });
+      } catch (emailError) {
+        console.error('Failed to send email notification:', emailError);
+        // Don't fail the whole submission if email fails
+      }
 
       toast({
         title: 'Feedback Sent',
