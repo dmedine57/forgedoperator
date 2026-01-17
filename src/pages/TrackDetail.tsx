@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
-  Dumbbell, Footprints, Bike, Flame, Layers, 
+  Dumbbell, Footprints, Bike, Flame, Layers, Heart,
   ArrowLeft, ArrowRight, Check, Calendar, TrendingUp, Target, 
-  Clock, Repeat, AlertTriangle, Zap
+  Clock, Repeat, AlertTriangle, Zap, Shield, Activity
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
@@ -31,6 +31,10 @@ const trackSEO = {
   hybrid: {
     title: 'HYBRID Track - The Battle Rhythm System',
     description: 'Train lifting, running, and cycling together. The Battle Rhythm coordinates modalities so they work together instead of competing.'
+  },
+  rebuild: {
+    title: 'REBUILD Track - Foundational Movement Recovery',
+    description: 'Restore movement confidence after surgery, injury, or extended layoff. Controlled tempo, low intensity, and progressive trust-building.'
   }
 };
 
@@ -374,6 +378,61 @@ const trackData = {
       'Cumulative fatigue monitoring',
       'Conditioning auto-fill on rest days',
       'Flexible modality priority settings'
+    ]
+  },
+  rebuild: {
+    icon: Heart,
+    title: 'REBUILD',
+    subtitle: 'Foundational Movement Recovery',
+    heroDescription: 'Restore movement confidence, mobility, and low-load strength while respecting pain, surgery history, and equipment limits. This is not about pushing limits—it\'s about rebuilding trust in your body.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Shield,
+          title: 'Protected Intensity',
+          description: 'RPE capped at 5-6. No max loading, no forced progressions. Every session is designed to leave you feeling better, not broken down.'
+        },
+        {
+          icon: Clock,
+          title: 'Tempo Over Load',
+          description: 'Controlled tempo (3-1-2) builds muscle control and joint stability. Weight is the last variable we increase—control comes first.'
+        },
+        {
+          icon: Activity,
+          title: 'Earned Progression',
+          description: 'Progress through Control → Volume → Range of Motion → Load. Your body earns each stage before moving to the next.'
+        },
+        {
+          icon: AlertTriangle,
+          title: 'Safety First',
+          description: 'Movement selection avoids high-risk patterns. No barbell back squats, Olympic lifts, or plyometrics. Bands and bodyweight lead the way.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Foundational Rebuild (4 days)',
+        days: 4,
+        description: 'A complete reconditioning program for those returning from surgery, managing chronic pain, or rebuilding after extended time away from training.',
+        structure: ['Day 1: Upper Body (Push/Pull Balance)', 'Day 2: Lower Body (Squat/Hinge Patterns)', 'Day 3: Mobility + Conditioning', 'Day 4: Full Body Control']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Upper Rebuild', intensity: 'Controlled' },
+      { day: 'Tue', type: 'Rest', intensity: 'Off' },
+      { day: 'Wed', type: 'Lower Rebuild', intensity: 'Controlled' },
+      { day: 'Thu', type: 'Rest', intensity: 'Off' },
+      { day: 'Fri', type: 'Mobility + Conditioning', intensity: 'Recovery' },
+      { day: 'Sat', type: 'Full Body Control', intensity: 'Controlled' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'RPE capped at 5-6 for all exercises',
+      'Tempo prescriptions on every movement',
+      'Breathing and mobility finishers included',
+      'Scapular and core stability focus',
+      'No high-risk or max-effort movements'
     ]
   }
 };
