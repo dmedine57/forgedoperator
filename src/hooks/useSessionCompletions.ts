@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 
-export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning';
+export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning' | 'rebuild';
 
 export interface CompletionInfo {
   modality: CompletionModality;
@@ -56,7 +56,7 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
       const endStr = format(weekEnd, 'yyyy-MM-dd');
 
       // Query all log tables in parallel for this week
-      const [runResult, bikeResult, crossfitResult, conditioningResult] = await Promise.all([
+      const [runResult, bikeResult, crossfitResult, conditioningResult, rebuildResult] = await Promise.all([
         supabase
           .from('run_logs')
           .select('session_date, session_type, duration_min, distance_mi, rpe, notes')
@@ -79,6 +79,14 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
           .from('conditioning_logs')
           .select('session_date, conditioning_type, duration_min, rpe, notes, status')
           .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        // Rebuild uses strength_logs with program_key = 'rebuild_4'
+        supabase
+          .from('strength_logs')
+          .select('session_date, day_index, rpe, notes')
+          .eq('user_id', user.id)
+          .eq('program_key', 'rebuild_4')
           .gte('session_date', startStr)
           .lte('session_date', endStr),
       ]);
@@ -165,6 +173,25 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
                 rpe: log.rpe,
                 notes: log.notes,
                 status: log.status,
+              },
+            });
+          }
+        });
+      }
+
+      // Process rebuild logs (from strength_logs with program_key = 'rebuild_4')
+      if (rebuildResult.data) {
+        const rebuildDates = new Set<string>();
+        rebuildResult.data.forEach(log => {
+          if (!rebuildDates.has(log.session_date)) {
+            rebuildDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'rebuild',
+              session_date: log.session_date,
+              summary: {
+                day_index: log.day_index,
+                rpe: log.rpe,
+                notes: log.notes,
               },
             });
           }
