@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight } from 'lucide-react';
+import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
@@ -160,7 +160,7 @@ export default function LandingPage() {
             </h2>
           </div>
           
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[{
             key: 'lift',
             icon: Dumbbell,
@@ -181,6 +181,11 @@ export default function LandingPage() {
             icon: Flame,
             title: 'CROSSFIT',
             description: 'Intensity managed across the week to prevent burnout.'
+          }, {
+            key: 'hyrox',
+            icon: Trophy,
+            title: 'HYROX',
+            description: 'Race-specific training for hybrid competition with station work.'
           }, {
             key: 'hybrid',
             icon: Layers,
