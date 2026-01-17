@@ -1052,6 +1052,440 @@ export const EXERCISE_LIBRARY: ExerciseLibraryItem[] = [
       'Cutting ROM on dropset'
     ],
     substitutions: ['Cable Lateral Raise', 'Leaning Lateral Raise', 'Machine Lateral Raise']
+  },
+
+  // ============ FOUNDATIONAL REBUILD EXERCISES ============
+  {
+    key: 'band_row_slow',
+    name: 'Band Row (Slow Tempo)',
+    modality: 'lift',
+    movementPattern: 'pull',
+    equipment: ['resistance band'],
+    primaryMuscles: ['lats', 'rhomboids'],
+    secondaryMuscles: ['biceps', 'rear deltoids'],
+    description: 'A controlled rowing movement using resistance bands with emphasis on slow tempo and scapular retraction. Ideal for rebuilding upper back strength safely.',
+    coachingCues: [
+      'Anchor band at chest height',
+      'Pull for 3 seconds, squeeze 1 second, release 2 seconds',
+      'Focus on squeezing shoulder blades together',
+      'Keep elbows close to body',
+      'Maintain upright posture throughout'
+    ],
+    commonMistakes: [
+      'Rushing the movement',
+      'Shrugging shoulders up',
+      'Using momentum instead of control',
+      'Not achieving full scapular retraction'
+    ],
+    substitutions: ['Cable Row', 'TRX Row', 'Dumbbell Row']
+  },
+  {
+    key: 'incline_pushup',
+    name: 'Incline Push-up',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['bodyweight', 'bench', 'wall'],
+    primaryMuscles: ['pectorals', 'anterior deltoids'],
+    secondaryMuscles: ['triceps', 'core'],
+    description: 'Push-ups performed with hands elevated on a wall, bench, or stairs. Reduces load on shoulders and chest while building foundational pushing strength.',
+    coachingCues: [
+      'Choose height based on ability: wall is easiest, lower is harder',
+      'Keep body in straight line from head to heels',
+      'Lower chest toward surface with control',
+      'Elbows at 45-degree angle, not flared',
+      'Stop before fatigue compromises form'
+    ],
+    commonMistakes: [
+      'Sagging hips or piking up',
+      'Not going deep enough',
+      'Flaring elbows to 90 degrees',
+      'Holding breath'
+    ],
+    substitutions: ['Wall Push-up', 'Knee Push-up', 'Band Press']
+  },
+  {
+    key: 'db_floor_press_neutral',
+    name: 'DB Floor Press (Neutral Grip)',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['dumbbells', 'mat'],
+    primaryMuscles: ['pectorals', 'triceps'],
+    secondaryMuscles: ['anterior deltoids'],
+    description: 'Dumbbell pressing from the floor with palms facing each other. The floor limits range of motion, protecting shoulders while building pressing strength.',
+    coachingCues: [
+      'Lie on floor with knees bent, feet flat',
+      'Hold dumbbells with palms facing each other',
+      'Lower until triceps touch floor',
+      'Press up without bouncing',
+      'Keep wrists stacked over elbows'
+    ],
+    commonMistakes: [
+      'Going too heavy',
+      'Bouncing arms off floor',
+      'Arching lower back',
+      'Flaring elbows wide'
+    ],
+    substitutions: ['Incline Push-up', 'Band Press', 'Machine Chest Press']
+  },
+  {
+    key: 'scapular_pushup',
+    name: 'Scapular Push-up',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['serratus anterior'],
+    secondaryMuscles: ['core', 'shoulders'],
+    description: 'A push-up variation where arms stay locked and only the shoulder blades move. Builds scapular stability essential for shoulder health.',
+    coachingCues: [
+      'Start in push-up position, arms fully locked',
+      'Let shoulder blades pinch together (retract)',
+      'Push through hands to spread shoulder blades (protract)',
+      'Keep core tight, no hip movement',
+      'Move slowly and controlled'
+    ],
+    commonMistakes: [
+      'Bending elbows',
+      'Moving hips up and down',
+      'Rushing the movement',
+      'Not achieving full range of scapular motion'
+    ],
+    substitutions: ['Wall Scapular Push-up', 'Scapular Pull-up', 'Band Pull-Apart']
+  },
+  {
+    key: 'wall_slides',
+    name: 'Scapular Wall Slides',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['wall'],
+    primaryMuscles: ['lower traps', 'serratus anterior'],
+    secondaryMuscles: ['rotator cuff', 'rhomboids'],
+    description: 'Standing with back and arms against wall, slide arms overhead while maintaining contact. Builds shoulder mobility and scapular control.',
+    coachingCues: [
+      'Stand with entire back flat against wall',
+      'Arms at 90 degrees (goalpost position)',
+      'Slide arms up while keeping contact with wall',
+      'Go only as high as you can maintain wall contact',
+      'Lower with control'
+    ],
+    commonMistakes: [
+      'Arching lower back off wall',
+      'Forcing arms higher than mobility allows',
+      'Losing contact with wall',
+      'Shrugging shoulders'
+    ],
+    substitutions: ['Floor Angels', 'Band Pull-Apart', 'Face Pull']
+  },
+  {
+    key: 'sit_to_stand',
+    name: 'Sit-to-Stand',
+    modality: 'lift',
+    movementPattern: 'squat',
+    equipment: ['chair', 'box', 'bench'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'core'],
+    description: 'Standing up from a seated position with control. A foundational movement pattern that builds squat strength and leg power safely.',
+    coachingCues: [
+      'Sit on edge of chair/box',
+      'Feet shoulder-width, slightly back',
+      'Lean forward slightly, then stand',
+      'Control the descent, don\'t plop down',
+      'No pushing off with hands'
+    ],
+    commonMistakes: [
+      'Using momentum to stand',
+      'Falling back onto seat',
+      'Knees caving inward',
+      'Using hands to push up'
+    ],
+    substitutions: ['Box Squat', 'Goblet Squat', 'Wall Squat']
+  },
+  {
+    key: 'band_rdl',
+    name: 'Band-Assisted RDL',
+    modality: 'lift',
+    movementPattern: 'hinge',
+    equipment: ['resistance band'],
+    primaryMuscles: ['hamstrings', 'glutes'],
+    secondaryMuscles: ['erector spinae', 'core'],
+    description: 'Romanian deadlift pattern using a band for feedback and assistance. Teaches hip hinge mechanics with minimal spinal load.',
+    coachingCues: [
+      'Anchor band in front at hip height',
+      'Hold band with both hands',
+      'Push hips back, keeping slight knee bend',
+      'Feel stretch in hamstrings',
+      'Drive hips forward to stand'
+    ],
+    commonMistakes: [
+      'Rounding lower back',
+      'Bending knees too much',
+      'Not hinging at hips',
+      'Looking up (breaking neck neutral)'
+    ],
+    substitutions: ['Bodyweight Good Morning', 'Hip Hinge to Wall', 'Light DB RDL']
+  },
+  {
+    key: 'reverse_lunge_short',
+    name: 'Reverse Lunge (Short Stride)',
+    modality: 'lift',
+    movementPattern: 'squat',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'hip flexors'],
+    description: 'Stepping backward into a lunge with a shorter-than-normal stride. Reduces stress on knees and hips while building single-leg strength.',
+    coachingCues: [
+      'Step back only as far as comfortable',
+      'Keep front shin relatively vertical',
+      'Lower back knee toward floor',
+      'Push through front heel to return',
+      'Hold wall for balance if needed'
+    ],
+    commonMistakes: [
+      'Stepping too far back',
+      'Front knee traveling too far forward',
+      'Losing balance',
+      'Rushing the movement'
+    ],
+    substitutions: ['Split Squat', 'Step-up', 'Assisted Lunge']
+  },
+  {
+    key: 'slow_calf_raise',
+    name: 'Slow Calf Raise',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['bodyweight', 'wall'],
+    primaryMuscles: ['gastrocnemius', 'soleus'],
+    secondaryMuscles: [],
+    description: 'Calf raises with slow tempo (2-2-2) emphasizing control and full range of motion. Builds ankle stability and calf strength.',
+    coachingCues: [
+      'Hold wall for balance',
+      '2 seconds up, 2 seconds hold, 2 seconds down',
+      'Go to full stretch at bottom',
+      'Rise onto balls of feet at top',
+      'Keep knees slightly soft'
+    ],
+    commonMistakes: [
+      'Bouncing at bottom',
+      'Not using full range',
+      'Going too fast',
+      'Bending knees too much'
+    ],
+    substitutions: ['Single-Leg Calf Raise', 'Seated Calf Raise']
+  },
+  {
+    key: 'marching_in_place',
+    name: 'Marching in Place',
+    modality: 'lift',
+    movementPattern: 'monostructural',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hip flexors', 'core'],
+    secondaryMuscles: ['quadriceps', 'calves'],
+    description: 'Controlled marching with high knees. A low-impact conditioning movement that builds hip flexor strength and coordination.',
+    coachingCues: [
+      'Stand tall with shoulders back',
+      'Lift knees to hip height',
+      'Pump opposite arm with each step',
+      'Land softly on balls of feet',
+      'Keep core engaged'
+    ],
+    commonMistakes: [
+      'Slouching forward',
+      'Not lifting knees high enough',
+      'Stomping loudly',
+      'Holding breath'
+    ],
+    substitutions: ['Walking', 'Step Touch', 'Light Jog']
+  },
+  {
+    key: 'farmer_carry_light',
+    name: 'Farmer Carry (Light)',
+    modality: 'lift',
+    movementPattern: 'carry',
+    equipment: ['dumbbells', 'kettlebells'],
+    primaryMuscles: ['forearms', 'traps'],
+    secondaryMuscles: ['core', 'shoulders', 'glutes'],
+    description: 'Walking with light weights at your sides. Builds grip strength, core stability, and postural endurance with minimal joint stress.',
+    coachingCues: [
+      'Hold weights at sides, arms straight',
+      'Stand tall, shoulders back',
+      'Walk with normal gait',
+      'Focus on posture, not load',
+      'Breathe normally throughout'
+    ],
+    commonMistakes: [
+      'Going too heavy',
+      'Shrugging shoulders up',
+      'Leaning to one side',
+      'Holding breath'
+    ],
+    substitutions: ['Suitcase Carry', 'Goblet Carry', 'Band Carries']
+  },
+  {
+    key: 'step_up_low',
+    name: 'Step-Up (Low Height)',
+    modality: 'lift',
+    movementPattern: 'squat',
+    equipment: ['step', 'box', 'stairs'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'calves'],
+    description: 'Step-ups using a low platform (4-8 inches). Builds single-leg strength with minimal knee stress and controlled movement.',
+    coachingCues: [
+      'Use 4-8 inch step or lowest stair',
+      'Place entire foot on step',
+      'Drive through heel to stand',
+      'Control lowering, don\'t drop',
+      'No push-off from floor foot'
+    ],
+    commonMistakes: [
+      'Using too high a step',
+      'Pushing off with bottom foot',
+      'Leaning forward excessively',
+      'Rushing the lowering phase'
+    ],
+    substitutions: ['Sit-to-Stand', 'Split Squat', 'Assisted Step-up']
+  },
+  {
+    key: 'landmine_press_light',
+    name: 'Landmine or Low-Angle DB Press',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['barbell', 'landmine attachment', 'dumbbells'],
+    primaryMuscles: ['anterior deltoids', 'pectorals'],
+    secondaryMuscles: ['triceps', 'core'],
+    description: 'Pressing at a 45-degree angle using a landmine or low-angle dumbbell press. Reduces shoulder stress while building pressing strength.',
+    coachingCues: [
+      'Stand or half-kneel facing landmine',
+      'Hold end of barbell at shoulder',
+      'Press at 45-degree angle',
+      'Keep core engaged, no arching',
+      'Use light weight, focus on control'
+    ],
+    commonMistakes: [
+      'Going too heavy',
+      'Arching lower back',
+      'Pressing straight up instead of forward',
+      'Losing core tension'
+    ],
+    substitutions: ['Incline Push-up', 'DB Floor Press', 'Band Press']
+  },
+  {
+    key: 'side_plank_knee',
+    name: 'Side Plank (Knee Down)',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['bodyweight', 'mat'],
+    primaryMuscles: ['obliques', 'quadratus lumborum'],
+    secondaryMuscles: ['glutes', 'shoulders'],
+    description: 'A modified side plank with the bottom knee on the ground. Builds lateral core stability while reducing shoulder and hip demand.',
+    coachingCues: [
+      'Lie on side, elbow under shoulder',
+      'Bottom knee bent, top leg straight or bent',
+      'Lift hips to create straight line from knee to shoulder',
+      'Stack hips vertically',
+      'Breathe normally, hold 20-30 seconds'
+    ],
+    commonMistakes: [
+      'Letting hips sag',
+      'Rolling forward or backward',
+      'Holding breath',
+      'Tensing neck and shoulders'
+    ],
+    substitutions: ['Dead Bug', 'Pallof Press', 'Bird Dog']
+  },
+  {
+    key: 'breathing_reset',
+    name: 'Breathing Reset',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['bodyweight', 'mat'],
+    primaryMuscles: ['diaphragm', 'transverse abdominis'],
+    secondaryMuscles: ['pelvic floor', 'intercostals'],
+    description: 'Diaphragmatic breathing exercise to activate the parasympathetic nervous system and establish core engagement before training.',
+    coachingCues: [
+      'Lie on back or sit comfortably',
+      'Inhale 4 seconds, feeling ribs expand 360 degrees',
+      'Hold 4 seconds at top',
+      'Exhale 6 seconds, gently pulling navel in',
+      'Repeat 5 breaths'
+    ],
+    commonMistakes: [
+      'Breathing only into chest',
+      'Tensing shoulders',
+      'Rushing the breath',
+      'Forcing excessively'
+    ],
+    substitutions: ['Crocodile Breathing', 'Box Breathing']
+  },
+  {
+    key: 'thoracic_rotation',
+    name: 'Thoracic Rotation',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['bodyweight', 'mat'],
+    primaryMuscles: ['erector spinae', 'obliques'],
+    secondaryMuscles: ['rhomboids', 'intercostals'],
+    description: 'Rotational stretching of the mid-back. Opens thoracic spine and improves rotational mobility essential for upper body movements.',
+    coachingCues: [
+      'Thread the needle or open book position',
+      'Keep hips stacked and stable',
+      'Rotate through mid-back only',
+      'Pause at end range, breathe',
+      'Move slowly and controlled'
+    ],
+    commonMistakes: [
+      'Rotating from lower back',
+      'Moving too fast',
+      'Not pausing at end range',
+      'Holding breath'
+    ],
+    substitutions: ['Cat-Cow', 'Prone Scorpion', 'Seated Rotation']
+  },
+  {
+    key: 'hip_90_90',
+    name: 'Hip 90/90 Stretch',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['mat'],
+    primaryMuscles: ['hip rotators', 'glutes'],
+    secondaryMuscles: ['hip flexors', 'adductors'],
+    description: 'Seated hip stretch with both legs at 90-degree angles. Improves internal and external hip rotation mobility.',
+    coachingCues: [
+      'Sit with both legs at 90-degree angles',
+      'Front shin parallel to chest',
+      'Back shin parallel to side',
+      'Sit tall, lean gently forward',
+      'Switch sides by rotating through center'
+    ],
+    commonMistakes: [
+      'Rounding back excessively',
+      'Forcing range that isn\'t there',
+      'Not sitting up tall',
+      'Holding breath'
+    ],
+    substitutions: ['Pigeon Stretch', 'Figure Four', 'Seated Hip Rotation']
+  },
+  {
+    key: 'worlds_greatest_stretch',
+    name: 'World\'s Greatest Stretch',
+    modality: 'lift',
+    movementPattern: 'accessory',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hip flexors', 'thoracic spine'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'shoulders'],
+    description: 'A multi-planar dynamic stretch combining a lunge with thoracic rotation. Addresses multiple mobility restrictions in one movement.',
+    coachingCues: [
+      'Start in lunge position',
+      'Place same-side hand on floor',
+      'Rotate opposite arm to ceiling',
+      'Hold briefly, feel the stretch',
+      'Breathe deeply into the stretch'
+    ],
+    commonMistakes: [
+      'Back knee collapsing',
+      'Not rotating through mid-back',
+      'Holding breath',
+      'Rushing through the movement'
+    ],
+    substitutions: ['Lunge with Twist', 'Spiderman Stretch', 'Hip Flexor Stretch']
   }
 ];
 

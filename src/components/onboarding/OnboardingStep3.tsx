@@ -38,6 +38,8 @@ const LIMITATION_OPTIONS = [
   { id: 'back', label: 'Back' },
   { id: 'knee', label: 'Knee' },
   { id: 'hip', label: 'Hip' },
+  { id: 'surgery', label: 'Post-surgery recovery' },
+  { id: 'chronic_pain', label: 'Chronic pain / old injury' },
   { id: 'other', label: 'Other' },
 ];
 
