@@ -39,6 +39,7 @@ import {
   Loader2,
   Download,
   Trophy,
+  Gift,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -669,10 +670,10 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Admin Feedback Inbox - Only visible to admin */}
+        {/* Admin Tools - Only visible to admin */}
         {canAccessAdminUI(user?.id, role) && (
           <Card className="bg-card/50 border-border/50">
-            <CardContent className="py-4">
+            <CardContent className="py-4 space-y-2">
               <Button 
                 variant="outline" 
                 className="w-full border-primary/50 text-primary hover:bg-primary/10"
@@ -680,6 +681,14 @@ export default function Profile() {
               >
                 <Inbox className="w-4 h-4 mr-2" />
                 FEEDBACK INBOX (ADMIN)
+              </Button>
+              <Button 
+                variant="outline" 
+                className="w-full border-primary/50 text-primary hover:bg-primary/10"
+                onClick={() => navigate('/admin/comp-access')}
+              >
+                <Gift className="w-4 h-4 mr-2" />
+                COMP ACCESS (ADMIN)
               </Button>
             </CardContent>
           </Card>

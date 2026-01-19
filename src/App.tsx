@@ -25,6 +25,7 @@ import Profile from "./pages/Profile";
 import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import AdminFeedback from "./pages/AdminFeedback";
+import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
 
@@ -110,6 +111,7 @@ function AppRouter() {
       <Route path="/personal-records" element={<PersonalRecords />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
+      <Route path="/admin/comp-access" element={<AdminCompAccess />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
       <Route path="/install" element={<Install />} />
       <Route path="/paywall" element={<Navigate to="/" replace />} />
