@@ -177,7 +177,7 @@ export default function Auth() {
     } else {
       toast({
         title: 'Registration Successful',
-        description: 'Check your email to confirm your account.'
+        description: 'Check your email to confirm your account. If you don\'t see it, check your spam or junk folder.'
       });
     }
   };
