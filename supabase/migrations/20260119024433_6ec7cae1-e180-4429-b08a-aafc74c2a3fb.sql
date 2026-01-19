@@ -1,0 +1,4 @@
+INSERT INTO app_changelog (title, description, version, published, created_at) VALUES 
+('HYROX Training Programs', 'Two new 8-week race preparation programs: HYROX Lite for beginners and HYROX Pro for advanced athletes. Includes station-specific training, running splits tracking, and performance logging.', '1.6.0', true, NOW()),
+('Foundational Rebuild Program', 'A specialized 4-day recovery track for post-surgery, chronic pain, or long layoff situations. Focuses on movement confidence with controlled tempo, RPE caps at 5-6, and mobility-first approach.', '1.5.9', true, NOW() - INTERVAL '1 day'),
+('Exercise Library Expansion', 'Added dedicated Rebuild and HYROX tabs with modality-specific exercises. Rebuild includes mobility and low-impact movements. HYROX includes all 8 race stations with scaling options.', '1.5.8', true, NOW() - INTERVAL '2 days');
