@@ -114,6 +114,10 @@ export interface SubscriptionRecord {
   stripe_subscription_id: string | null;
   current_period_end: string | null;
   updated_at: string;
+  // Comp access fields
+  comp_access?: boolean;
+  comp_granted_at?: string | null;
+  comp_granted_by?: string | null;
 }
 
 // Helper to compute trial days remaining
@@ -125,9 +129,11 @@ export function getTrialDaysRemaining(subscription: SubscriptionRecord | null): 
   return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
-// Check if user has app access (trialing or active)
+// Check if user has app access (trialing, active, or comp access)
 export function hasAppAccess(subscription: SubscriptionRecord | null): boolean {
   if (!subscription) return false;
+  // Check comp access first - bypasses subscription status
+  if (subscription.comp_access === true) return true;
   const status = subscription.status;
   // Support both old and new status formats
   return status === 'TRIAL' || status === 'ACTIVE' || status === 'trialing' || status === 'active';
