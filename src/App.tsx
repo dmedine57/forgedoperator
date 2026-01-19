@@ -27,6 +27,7 @@ import ExerciseLibrary from "./pages/ExerciseLibrary";
 import AdminFeedback from "./pages/AdminFeedback";
 import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -68,6 +69,7 @@ function AppRouter() {
         <Route path="/login" element={<Auth />} />
         <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/install" element={<Install />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
@@ -118,6 +120,7 @@ function AppRouter() {
       <Route path="/onboarding" element={<Navigate to="/" replace />} />
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/auth" element={<Navigate to="/" replace />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
