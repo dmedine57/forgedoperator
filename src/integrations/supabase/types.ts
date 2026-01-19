@@ -869,6 +869,9 @@ export type Database = {
       }
       subscription_status: {
         Row: {
+          comp_access: boolean | null
+          comp_granted_at: string | null
+          comp_granted_by: string | null
           current_period_end: string | null
           plan: string | null
           status: string
@@ -880,6 +883,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comp_access?: boolean | null
+          comp_granted_at?: string | null
+          comp_granted_by?: string | null
           current_period_end?: string | null
           plan?: string | null
           status?: string
@@ -891,6 +897,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comp_access?: boolean | null
+          comp_granted_at?: string | null
+          comp_granted_by?: string | null
           current_period_end?: string | null
           plan?: string | null
           status?: string
@@ -1218,6 +1227,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin: { Args: never; Returns: boolean }
       is_feedback_admin: { Args: never; Returns: boolean }
     }
     Enums: {
