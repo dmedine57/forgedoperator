@@ -30,7 +30,7 @@ export interface CardioPR {
   value: string;
   secondaryValue?: string;
   date: string;
-  type: 'time' | 'distance';
+  type: 'time' | 'distance' | 'pace';
 }
 
 export interface MetconPR {
@@ -120,105 +120,208 @@ export function usePersonalRecords() {
     }
   }, [user]);
 
-  // Fetch cardio personal bests from run_logs
+  // Fetch cardio personal bests from run_logs and bike_logs
   const fetchCardioPRs = useCallback(async () => {
     if (!supabase || !user) return;
 
     try {
-      const { data: runLogs, error } = await supabase
+      // Fetch run logs - don't filter out null time_seconds, we can derive from duration_min
+      const { data: runLogs, error: runError } = await supabase
         .from('run_logs')
         .select('session_date, session_type, distance_mi, time_seconds, duration_min')
-        .eq('user_id', user.id)
-        .not('time_seconds', 'is', null);
+        .eq('user_id', user.id);
 
-      if (error) throw error;
-      if (!runLogs || runLogs.length === 0) {
-        setCardioPRs([]);
-        return;
-      }
+      // Fetch bike logs
+      const { data: bikeLogs, error: bikeError } = await supabase
+        .from('bike_logs')
+        .select('session_date, session_type, distance_mi, time_seconds, duration_min')
+        .eq('user_id', user.id);
+
+      if (runError) throw runError;
+      if (bikeError) throw bikeError;
 
       const prs: CardioPR[] = [];
 
-      // Fastest Mile (closest to 1 mile with best time)
-      const mileRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 0.9 && r.distance_mi <= 1.1);
-      if (mileRuns.length > 0) {
-        const fastestMile = mileRuns.reduce((best, run) => {
-          const runPace = (run.time_seconds || 0) / (run.distance_mi || 1);
-          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 1);
-          return runPace < bestPace ? run : best;
-        });
-        prs.push({
-          label: 'Fastest Mile',
-          value: formatTime(fastestMile.time_seconds || 0),
-          secondaryValue: calculatePace(fastestMile.distance_mi || 1, fastestMile.time_seconds || 0),
-          date: fastestMile.session_date,
-          type: 'time'
-        });
+      // Helper to get time in seconds from either time_seconds or duration_min
+      const getTimeSeconds = (log: { time_seconds?: number | null; duration_min?: number | null }): number | null => {
+        if (log.time_seconds) return log.time_seconds;
+        if (log.duration_min) return log.duration_min * 60;
+        return null;
+      };
+
+      // Process RUN logs
+      if (runLogs && runLogs.length > 0) {
+        // Filter to runs with valid time data
+        const timedRuns = runLogs.filter(r => r.distance_mi && r.distance_mi > 0 && getTimeSeconds(r));
+        
+        // Fastest Mile (closest to 1 mile with best pace)
+        const mileRuns = timedRuns.filter(r => r.distance_mi! >= 0.9 && r.distance_mi! <= 1.1);
+        if (mileRuns.length > 0) {
+          const fastestMile = mileRuns.reduce((best, run) => {
+            const runPace = getTimeSeconds(run)! / (run.distance_mi || 1);
+            const bestPace = getTimeSeconds(best)! / (best.distance_mi || 1);
+            return runPace < bestPace ? run : best;
+          });
+          const timeSeconds = getTimeSeconds(fastestMile)!;
+          prs.push({
+            label: 'Fastest Mile',
+            value: formatTime(timeSeconds),
+            secondaryValue: calculatePace(fastestMile.distance_mi || 1, timeSeconds),
+            date: fastestMile.session_date,
+            type: 'time'
+          });
+        }
+
+        // Best 5K (closest to 3.1 miles)
+        const fiveKRuns = timedRuns.filter(r => r.distance_mi! >= 2.9 && r.distance_mi! <= 3.3);
+        if (fiveKRuns.length > 0) {
+          const fastest5K = fiveKRuns.reduce((best, run) => {
+            const runPace = getTimeSeconds(run)! / (run.distance_mi || 3.1);
+            const bestPace = getTimeSeconds(best)! / (best.distance_mi || 3.1);
+            return runPace < bestPace ? run : best;
+          });
+          const timeSeconds = getTimeSeconds(fastest5K)!;
+          prs.push({
+            label: 'Best 5K',
+            value: formatTime(timeSeconds),
+            secondaryValue: calculatePace(fastest5K.distance_mi || 3.1, timeSeconds),
+            date: fastest5K.session_date,
+            type: 'time'
+          });
+        }
+
+        // Longest Run (by distance)
+        const longestRun = runLogs.reduce((best, run) => 
+          (run.distance_mi || 0) > (best.distance_mi || 0) ? run : best
+        );
+        if (longestRun.distance_mi && longestRun.distance_mi > 0) {
+          const timeSeconds = getTimeSeconds(longestRun);
+          prs.push({
+            label: 'Longest Run',
+            value: `${longestRun.distance_mi.toFixed(2)} mi`,
+            secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
+            date: longestRun.session_date,
+            type: 'distance'
+          });
+        }
+
+        // Best 10K (closest to 6.2 miles)
+        const tenKRuns = timedRuns.filter(r => r.distance_mi! >= 5.9 && r.distance_mi! <= 6.5);
+        if (tenKRuns.length > 0) {
+          const fastest10K = tenKRuns.reduce((best, run) => {
+            const runPace = getTimeSeconds(run)! / (run.distance_mi || 6.2);
+            const bestPace = getTimeSeconds(best)! / (best.distance_mi || 6.2);
+            return runPace < bestPace ? run : best;
+          });
+          const timeSeconds = getTimeSeconds(fastest10K)!;
+          prs.push({
+            label: 'Best 10K',
+            value: formatTime(timeSeconds),
+            secondaryValue: calculatePace(fastest10K.distance_mi || 6.2, timeSeconds),
+            date: fastest10K.session_date,
+            type: 'time'
+          });
+        }
+
+        // Best Half Marathon (closest to 13.1 miles)
+        const halfRuns = timedRuns.filter(r => r.distance_mi! >= 12.8 && r.distance_mi! <= 13.4);
+        if (halfRuns.length > 0) {
+          const fastestHalf = halfRuns.reduce((best, run) => {
+            const runPace = getTimeSeconds(run)! / (run.distance_mi || 13.1);
+            const bestPace = getTimeSeconds(best)! / (best.distance_mi || 13.1);
+            return runPace < bestPace ? run : best;
+          });
+          const timeSeconds = getTimeSeconds(fastestHalf)!;
+          prs.push({
+            label: 'Best Half Marathon',
+            value: formatTime(timeSeconds),
+            secondaryValue: calculatePace(fastestHalf.distance_mi || 13.1, timeSeconds),
+            date: fastestHalf.session_date,
+            type: 'time'
+          });
+        }
+
+        // Best Run Pace (any run with best pace)
+        if (timedRuns.length > 0) {
+          const fastestPaceRun = timedRuns.reduce((best, run) => {
+            const runPace = getTimeSeconds(run)! / (run.distance_mi || 1);
+            const bestPace = getTimeSeconds(best)! / (best.distance_mi || 1);
+            return runPace < bestPace ? run : best;
+          });
+          const timeSeconds = getTimeSeconds(fastestPaceRun)!;
+          prs.push({
+            label: 'Best Run Pace',
+            value: calculatePace(fastestPaceRun.distance_mi || 1, timeSeconds),
+            secondaryValue: `${fastestPaceRun.distance_mi?.toFixed(2)} mi`,
+            date: fastestPaceRun.session_date,
+            type: 'pace'
+          });
+        }
       }
 
-      // Best 5K (closest to 3.1 miles)
-      const fiveKRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 2.9 && r.distance_mi <= 3.3);
-      if (fiveKRuns.length > 0) {
-        const fastest5K = fiveKRuns.reduce((best, run) => {
-          const runPace = (run.time_seconds || 0) / (run.distance_mi || 3.1);
-          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 3.1);
-          return runPace < bestPace ? run : best;
-        });
-        prs.push({
-          label: 'Best 5K',
-          value: formatTime(fastest5K.time_seconds || 0),
-          secondaryValue: calculatePace(fastest5K.distance_mi || 3.1, fastest5K.time_seconds || 0),
-          date: fastest5K.session_date,
-          type: 'time'
-        });
+      // Process BIKE logs
+      if (bikeLogs && bikeLogs.length > 0) {
+        // Filter to rides with valid time data
+        const timedRides = bikeLogs.filter(r => r.distance_mi && r.distance_mi > 0 && getTimeSeconds(r));
+
+        // Longest Ride (by distance)
+        const longestRide = bikeLogs.reduce((best, ride) => 
+          (ride.distance_mi || 0) > (best.distance_mi || 0) ? ride : best
+        );
+        if (longestRide.distance_mi && longestRide.distance_mi > 0) {
+          const timeSeconds = getTimeSeconds(longestRide);
+          prs.push({
+            label: 'Longest Ride',
+            value: `${longestRide.distance_mi.toFixed(2)} mi`,
+            secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
+            date: longestRide.session_date,
+            type: 'distance'
+          });
+        }
+
+        // Best Ride Pace/Speed (any ride with best speed)
+        if (timedRides.length > 0) {
+          const fastestRide = timedRides.reduce((best, ride) => {
+            const rideSpeed = (ride.distance_mi || 0) / (getTimeSeconds(ride)! / 3600); // mph
+            const bestSpeed = (best.distance_mi || 0) / (getTimeSeconds(best)! / 3600);
+            return rideSpeed > bestSpeed ? ride : best;
+          });
+          const timeSeconds = getTimeSeconds(fastestRide)!;
+          const avgSpeed = (fastestRide.distance_mi || 0) / (timeSeconds / 3600);
+          prs.push({
+            label: 'Best Avg Speed',
+            value: `${avgSpeed.toFixed(1)} mph`,
+            secondaryValue: `${fastestRide.distance_mi?.toFixed(2)} mi`,
+            date: fastestRide.session_date,
+            type: 'pace'
+          });
+        }
+
+        // Total Bike Mileage (sum of all rides)
+        const totalBikeMiles = bikeLogs.reduce((sum, ride) => sum + (ride.distance_mi || 0), 0);
+        if (totalBikeMiles > 0) {
+          prs.push({
+            label: 'Total Bike Miles',
+            value: `${totalBikeMiles.toFixed(1)} mi`,
+            secondaryValue: `${bikeLogs.length} rides`,
+            date: bikeLogs[0]?.session_date,
+            type: 'distance'
+          });
+        }
       }
 
-      // Longest Run (by distance)
-      const longestRun = runLogs.reduce((best, run) => 
-        (run.distance_mi || 0) > (best.distance_mi || 0) ? run : best
-      );
-      if (longestRun.distance_mi && longestRun.distance_mi > 0) {
-        prs.push({
-          label: 'Longest Run',
-          value: `${longestRun.distance_mi.toFixed(2)} mi`,
-          secondaryValue: longestRun.time_seconds ? formatTime(longestRun.time_seconds) : undefined,
-          date: longestRun.session_date,
-          type: 'distance'
-        });
-      }
-
-      // Best 10K (closest to 6.2 miles)
-      const tenKRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 5.9 && r.distance_mi <= 6.5);
-      if (tenKRuns.length > 0) {
-        const fastest10K = tenKRuns.reduce((best, run) => {
-          const runPace = (run.time_seconds || 0) / (run.distance_mi || 6.2);
-          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 6.2);
-          return runPace < bestPace ? run : best;
-        });
-        prs.push({
-          label: 'Best 10K',
-          value: formatTime(fastest10K.time_seconds || 0),
-          secondaryValue: calculatePace(fastest10K.distance_mi || 6.2, fastest10K.time_seconds || 0),
-          date: fastest10K.session_date,
-          type: 'time'
-        });
-      }
-
-      // Best Half Marathon (closest to 13.1 miles)
-      const halfRuns = runLogs.filter(r => r.distance_mi && r.distance_mi >= 12.8 && r.distance_mi <= 13.4);
-      if (halfRuns.length > 0) {
-        const fastestHalf = halfRuns.reduce((best, run) => {
-          const runPace = (run.time_seconds || 0) / (run.distance_mi || 13.1);
-          const bestPace = (best.time_seconds || 0) / (best.distance_mi || 13.1);
-          return runPace < bestPace ? run : best;
-        });
-        prs.push({
-          label: 'Best Half Marathon',
-          value: formatTime(fastestHalf.time_seconds || 0),
-          secondaryValue: calculatePace(fastestHalf.distance_mi || 13.1, fastestHalf.time_seconds || 0),
-          date: fastestHalf.session_date,
-          type: 'time'
-        });
+      // Add total run mileage if we have run logs
+      if (runLogs && runLogs.length > 0) {
+        const totalRunMiles = runLogs.reduce((sum, run) => sum + (run.distance_mi || 0), 0);
+        if (totalRunMiles > 0) {
+          prs.push({
+            label: 'Total Run Miles',
+            value: `${totalRunMiles.toFixed(1)} mi`,
+            secondaryValue: `${runLogs.length} runs`,
+            date: runLogs[0]?.session_date,
+            type: 'distance'
+          });
+        }
       }
 
       setCardioPRs(prs);
