@@ -43,7 +43,7 @@ export interface MetconPR {
 }
 
 export interface HyroxPR {
-  type: 'race_simulation' | 'benchmark';
+  type: 'race_simulation' | 'benchmark' | 'station';
   label: string;
   value: string;
   secondaryValue?: string;
@@ -305,7 +305,7 @@ export function usePersonalRecords() {
     try {
       const { data: hyroxLogs, error } = await supabase
         .from('hyrox_logs')
-        .select('session_date, session_type, conditioning_name, conditioning_score, conditioning_type, total_time_seconds, avg_run_pace, avg_station_time, rpe, scale_option')
+        .select('session_date, session_type, conditioning_name, conditioning_score, conditioning_type, total_time_seconds, avg_run_pace, avg_station_time, rpe, scale_option, station_times')
         .eq('user_id', user.id)
         .order('session_date', { ascending: false });
 
@@ -314,6 +314,18 @@ export function usePersonalRecords() {
         setHyroxPRs([]);
         return;
       }
+
+      // Station name mapping for display
+      const STATION_NAMES: Record<string, string> = {
+        ski_erg: 'Ski Erg',
+        sled_push: 'Sled Push',
+        sled_pull: 'Sled Pull',
+        burpee_broad_jump: 'Burpee Broad Jump',
+        rowing: 'Rowing',
+        farmers_carry: 'Farmers Carry',
+        sandbag_lunges: 'Sandbag Lunges',
+        wall_balls: 'Wall Balls',
+      };
 
       const prs: HyroxPR[] = [];
 
@@ -422,6 +434,32 @@ export function usePersonalRecords() {
       });
 
       prs.push(...Array.from(benchmarkMap.values()));
+
+      // Station PRs (best time for each individual station)
+      const stationPRMap = new Map<string, { time: number; date: string }>();
+      hyroxLogs.forEach(log => {
+        if (!log.station_times || typeof log.station_times !== 'object') return;
+        
+        const stationTimes = log.station_times as Record<string, number>;
+        Object.entries(stationTimes).forEach(([stationKey, timeSeconds]) => {
+          if (typeof timeSeconds !== 'number' || timeSeconds <= 0) return;
+          
+          const existing = stationPRMap.get(stationKey);
+          if (!existing || timeSeconds < existing.time) {
+            stationPRMap.set(stationKey, { time: timeSeconds, date: log.session_date });
+          }
+        });
+      });
+
+      stationPRMap.forEach((data, stationKey) => {
+        const stationName = STATION_NAMES[stationKey] || stationKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        prs.push({
+          type: 'station',
+          label: stationName,
+          value: formatTime(data.time),
+          date: data.date
+        });
+      });
 
       setHyroxPRs(prs);
     } catch (err) {

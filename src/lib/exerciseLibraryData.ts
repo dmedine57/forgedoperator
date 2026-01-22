@@ -2581,6 +2581,215 @@ const HYROX_EXERCISES: ExerciseLibraryItem[] = [
     ],
     scalingOptions: ['Slower pace', 'Shorter distance', 'Hand walkouts'],
     substitutions: ['Plank Shoulder Taps', 'Mountain Climbers', 'Dead Bug']
+  },
+  // HYROX Warmup & Mobility Exercises
+  {
+    key: 'hyrox_a_skips',
+    name: 'A-Skips',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hip flexors', 'quadriceps', 'calves'],
+    secondaryMuscles: ['core', 'glutes'],
+    description: 'Running drill emphasizing high knee drive and quick ground contact. Essential for developing running mechanics and warming up before intervals.',
+    coachingCues: [
+      'Drive knee high toward chest',
+      'Quick, light foot contact',
+      'Stay tall through the torso',
+      'Pump opposite arm with each skip',
+      'Land on balls of feet'
+    ],
+    commonMistakes: [
+      'Leaning backward',
+      'Not driving knee high enough',
+      'Heavy, flat-footed landing',
+      'Arms not coordinating with legs',
+      'Moving too slowly'
+    ],
+    scalingOptions: ['March in place', 'Slow tempo A-Skips', 'High knees'],
+    substitutions: ['High Knees', 'B-Skips', 'Butt Kicks']
+  },
+  {
+    key: 'hyrox_b_skips',
+    name: 'B-Skips',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hamstrings', 'hip flexors', 'glutes'],
+    secondaryMuscles: ['core', 'calves'],
+    description: 'Running drill that adds a leg extension and pawing motion to A-Skips. Develops hamstring engagement and proper running mechanics.',
+    coachingCues: [
+      'Start with A-Skip knee drive',
+      'Extend leg out in front',
+      'Pull foot down and back (pawing motion)',
+      'Land underneath center of mass',
+      'Maintain tall posture throughout'
+    ],
+    commonMistakes: [
+      'Not extending leg fully',
+      'Passive landing instead of active pull',
+      'Leaning backward',
+      'Over-striding',
+      'Losing rhythm and coordination'
+    ],
+    scalingOptions: ['Slow tempo B-Skips', 'A-Skips only', 'Walking B-Skip drill'],
+    substitutions: ['A-Skips', 'High Knees', 'Strides']
+  },
+  {
+    key: 'hyrox_strides',
+    name: 'Strides',
+    modality: 'hyrox',
+    movementPattern: 'monostructural',
+    equipment: ['running track', 'open space'],
+    primaryMuscles: ['quadriceps', 'hamstrings', 'glutes'],
+    secondaryMuscles: ['calves', 'core', 'hip flexors'],
+    description: 'Short accelerations to near-max speed followed by gradual deceleration. Used to activate fast-twitch fibers and prep nervous system before running.',
+    coachingCues: [
+      'Build speed gradually over first 30m',
+      'Hit 75-85% of max speed mid-stride',
+      'Float and decelerate for final 20m',
+      'Stay relaxed, no tension in face/shoulders',
+      'Full recovery between strides'
+    ],
+    commonMistakes: [
+      'Going all-out from the start',
+      'Tensing up at top speed',
+      'Not decelerating gradually',
+      'Insufficient rest between strides',
+      'Over-striding'
+    ],
+    scalingOptions: ['Slower build-up', 'Shorter distance (30m)', 'More rest between'],
+    substitutions: ['Tempo Runs', 'Accelerations', 'Pickups']
+  },
+  {
+    key: 'hyrox_hollow_hold',
+    name: 'Hollow Hold',
+    modality: 'hyrox',
+    movementPattern: 'core',
+    equipment: ['mat', 'bodyweight'],
+    primaryMuscles: ['rectus abdominis', 'transverse abdominis'],
+    secondaryMuscles: ['hip flexors', 'quadriceps'],
+    description: 'Isometric core exercise with lower back pressed to floor, legs and shoulders elevated. Builds the core endurance needed for HYROX stations.',
+    coachingCues: [
+      'Press lower back firmly into floor',
+      'Extend arms overhead by ears',
+      'Legs straight, toes pointed, hovering off ground',
+      'Tuck chin slightly, shoulders off ground',
+      'Breathe steadily without losing position'
+    ],
+    commonMistakes: [
+      'Lower back arching off floor',
+      'Holding breath',
+      'Legs too high (reduces difficulty)',
+      'Neck strain from pulling chin up',
+      'Losing position as fatigue sets in'
+    ],
+    scalingOptions: ['Tuck knees', 'Hands by sides', 'Feet higher', 'Shorter hold times'],
+    substitutions: ['Dead Bug', 'Plank', 'Flutter Kicks']
+  },
+  {
+    key: 'hyrox_dead_bug',
+    name: 'Dead Bug',
+    modality: 'hyrox',
+    movementPattern: 'core',
+    equipment: ['mat', 'bodyweight'],
+    primaryMuscles: ['transverse abdominis', 'rectus abdominis'],
+    secondaryMuscles: ['hip flexors', 'erector spinae'],
+    description: 'Anti-extension core exercise with controlled opposite arm/leg movement. Develops coordination and core stability for running and loaded carries.',
+    coachingCues: [
+      'Press lower back into floor throughout',
+      'Start with arms vertical, knees at 90 degrees',
+      'Extend opposite arm and leg together',
+      'Return to start with control',
+      'Exhale as you extend, inhale as you return'
+    ],
+    commonMistakes: [
+      'Lower back arching off floor',
+      'Moving too quickly',
+      'Not fully extending arm and leg',
+      'Holding breath',
+      'Same-side arm and leg moving together'
+    ],
+    scalingOptions: ['Legs only', 'Arms only', 'Smaller range of motion'],
+    substitutions: ['Hollow Hold', 'Bird Dog', 'Plank']
+  },
+  {
+    key: 'hyrox_couch_stretch',
+    name: 'Couch Stretch',
+    modality: 'hyrox',
+    movementPattern: 'mobility',
+    equipment: ['wall', 'couch', 'box'],
+    primaryMuscles: ['hip flexors', 'quadriceps', 'rectus femoris'],
+    secondaryMuscles: ['glutes', 'core'],
+    description: 'Deep hip flexor and quad stretch with back foot elevated. Essential recovery stretch for runners and anyone doing sled work or lunges.',
+    coachingCues: [
+      'Back knee against wall or couch',
+      'Front foot planted, shin vertical',
+      'Squeeze glute of back leg to increase stretch',
+      'Maintain tall, upright torso',
+      'Breathe deeply into the stretch'
+    ],
+    commonMistakes: [
+      'Leaning forward instead of staying upright',
+      'Not engaging glute of stretched leg',
+      'Rushing the stretch',
+      'Forcing too deep too fast',
+      'Holding breath'
+    ],
+    scalingOptions: ['Pillow under knee', 'Less back extension', 'Shorter hold time'],
+    substitutions: ['Half-Kneeling Hip Flexor Stretch', 'Quad Stretch', 'Low Lunge']
+  },
+  {
+    key: 'hyrox_pigeon_stretch',
+    name: 'Pigeon Stretch',
+    modality: 'hyrox',
+    movementPattern: 'mobility',
+    equipment: ['mat', 'bodyweight'],
+    primaryMuscles: ['piriformis', 'glutes', 'hip external rotators'],
+    secondaryMuscles: ['hip flexors', 'lower back'],
+    description: 'Deep hip opener targeting the glutes and piriformis. Critical for recovery after running segments and loaded carries in HYROX.',
+    coachingCues: [
+      'Front shin angled (work toward parallel)',
+      'Back leg extended straight behind',
+      'Square hips toward floor',
+      'Fold forward to increase stretch',
+      'Relax and breathe into tight areas'
+    ],
+    commonMistakes: [
+      'Rotating hips to one side',
+      'Collapsing onto front hip',
+      'Back leg rotating out',
+      'Forcing depth too quickly',
+      'Not relaxing into the stretch'
+    ],
+    scalingOptions: ['Figure-4 on back', '90/90 seated stretch', 'Block under front hip'],
+    substitutions: ['Figure Four Stretch', '90/90 Hip Stretch', 'Seated Piriformis Stretch']
+  },
+  {
+    key: 'hyrox_box_breathing',
+    name: 'Box Breathing',
+    modality: 'hyrox',
+    movementPattern: 'accessory',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['diaphragm', 'intercostals'],
+    secondaryMuscles: ['transverse abdominis', 'pelvic floor'],
+    description: 'Breathing technique used for recovery and nervous system regulation. Activates parasympathetic response after high-intensity HYROX work.',
+    coachingCues: [
+      'Inhale through nose for 4 seconds',
+      'Hold at top for 4 seconds',
+      'Exhale through mouth for 4 seconds',
+      'Hold at bottom for 4 seconds',
+      'Repeat for 2-5 minutes'
+    ],
+    commonMistakes: [
+      'Breathing too shallow',
+      'Counting too fast',
+      'Tensing up during holds',
+      'Breathing only into chest',
+      'Getting impatient and rushing'
+    ],
+    scalingOptions: ['3-second intervals', 'Remove holds', 'Shorter total duration'],
+    substitutions: ['4-7-8 Breathing', 'Crocodile Breathing', 'Nasal Breathing']
   }
 ];
 

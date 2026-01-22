@@ -357,6 +357,26 @@ export default function PersonalRecords() {
                       </div>
                     </div>
                   )}
+
+                  {/* Station PRs */}
+                  {hyroxPRs.filter(pr => pr.type === 'station').length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="font-mono text-xs text-muted-foreground uppercase tracking-wider">Station Records</h3>
+                      <div className="grid grid-cols-2 gap-3">
+                        {hyroxPRs.filter(pr => pr.type === 'station').map((pr, index) => (
+                          <Card key={index} className="bg-card/50 border-border/50">
+                            <CardContent className="py-3">
+                              <p className="font-mono text-[10px] text-muted-foreground truncate">{pr.label}</p>
+                              <p className="font-mono text-lg font-bold text-primary">{pr.value}</p>
+                              <p className="font-mono text-[10px] text-muted-foreground">
+                                {format(new Date(pr.date), 'MMM d')}
+                              </p>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </TabsContent>
