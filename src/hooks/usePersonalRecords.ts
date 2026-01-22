@@ -668,7 +668,7 @@ export function usePersonalRecords() {
 
   // Add a manual HYROX PR entry
   const addManualHyroxPR = useCallback(async (data: {
-    type: 'race_simulation' | 'benchmark';
+    type: 'race_simulation' | 'benchmark' | 'strength';
     name?: string;
     totalTimeSeconds?: number;
     avgRunPace?: string;
@@ -676,6 +676,9 @@ export function usePersonalRecords() {
     conditioningType?: string;
     scaleOption?: string;
     rpe?: number;
+    strengthExercise?: string;
+    strengthWeight?: number;
+    strengthReps?: number;
   }): Promise<boolean> => {
     if (!supabase || !user) return false;
 
@@ -695,12 +698,17 @@ export function usePersonalRecords() {
         insertData.total_time_seconds = data.totalTimeSeconds;
         insertData.avg_run_pace = data.avgRunPace;
         insertData.session_type = 'race_simulation';
-      } else {
+      } else if (data.type === 'benchmark') {
         insertData.conditioning_name = data.name;
         insertData.conditioning_score = data.conditioningScore;
         insertData.conditioning_type = data.conditioningType;
         insertData.scale_option = data.scaleOption;
         insertData.session_type = 'benchmark';
+      } else if (data.type === 'strength') {
+        insertData.strength_exercise = data.strengthExercise;
+        insertData.strength_weight_lb = data.strengthWeight;
+        insertData.strength_reps = data.strengthReps;
+        insertData.session_type = 'strength';
       }
 
       if (data.rpe) {
