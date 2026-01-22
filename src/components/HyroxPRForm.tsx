@@ -4,12 +4,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Timer, Zap } from 'lucide-react';
+import { Loader2, Timer, Zap, Dumbbell } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface HyroxPRFormProps {
   onSubmit: (data: {
-    type: 'race_simulation' | 'benchmark';
+    type: 'race_simulation' | 'benchmark' | 'strength';
     name?: string;
     totalTimeSeconds?: number;
     avgRunPace?: string;
@@ -17,6 +17,9 @@ interface HyroxPRFormProps {
     conditioningType?: string;
     scaleOption?: string;
     rpe?: number;
+    strengthExercise?: string;
+    strengthWeight?: number;
+    strengthReps?: number;
   }) => Promise<boolean>;
   onSuccess: () => void;
 }
@@ -35,8 +38,27 @@ const BENCHMARK_WORKOUTS = [
   'Custom Workout'
 ];
 
+// Common HYROX strength exercises
+const HYROX_STRENGTH_EXERCISES = [
+  'Deadlift',
+  'Trap Bar Deadlift',
+  'Romanian Deadlift',
+  'Back Squat',
+  'Front Squat',
+  'Goblet Squat',
+  'Lunges',
+  'Hip Thrust',
+  'Farmers Carry Hold',
+  'Sled Push (Weighted)',
+  'Sled Pull (Weighted)',
+  'Wall Ball (Heavy)',
+  'Rowing (Max Watts)',
+  'Ski Erg (Max Watts)',
+  'Custom Exercise'
+];
+
 export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
-  const [formType, setFormType] = useState<'race' | 'benchmark'>('race');
+  const [formType, setFormType] = useState<'race' | 'benchmark' | 'strength'>('race');
   const [submitting, setSubmitting] = useState(false);
   
   // Race simulation fields
@@ -56,6 +78,13 @@ export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
   const [scoreReps, setScoreReps] = useState('');
   const [scaleOption, setScaleOption] = useState('rx');
   const [benchmarkRpe, setBenchmarkRpe] = useState('');
+  
+  // Strength fields
+  const [strengthExercise, setStrengthExercise] = useState('');
+  const [customExercise, setCustomExercise] = useState('');
+  const [strengthWeight, setStrengthWeight] = useState('');
+  const [strengthReps, setStrengthReps] = useState('');
+  const [strengthRpe, setStrengthRpe] = useState('');
 
   const handleSubmit = async () => {
     setSubmitting(true);
@@ -84,7 +113,7 @@ export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
           toast.success('Race time added!');
           onSuccess();
         }
-      } else {
+      } else if (formType === 'benchmark') {
         const workoutName = benchmarkName === 'Custom Workout' ? customName : benchmarkName;
         if (!workoutName) {
           toast.error('Please select or enter a workout name');
@@ -126,6 +155,41 @@ export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
           toast.success('Benchmark workout added!');
           onSuccess();
         }
+      } else if (formType === 'strength') {
+        const exerciseName = strengthExercise === 'Custom Exercise' ? customExercise : strengthExercise;
+        if (!exerciseName) {
+          toast.error('Please select or enter an exercise name');
+          setSubmitting(false);
+          return;
+        }
+        
+        const weight = parseFloat(strengthWeight);
+        const reps = parseInt(strengthReps);
+        
+        if (!weight || weight <= 0) {
+          toast.error('Please enter a valid weight');
+          setSubmitting(false);
+          return;
+        }
+        
+        if (!reps || reps <= 0) {
+          toast.error('Please enter valid reps');
+          setSubmitting(false);
+          return;
+        }
+        
+        const success = await onSubmit({
+          type: 'strength',
+          strengthExercise: exerciseName,
+          strengthWeight: weight,
+          strengthReps: reps,
+          rpe: strengthRpe ? parseInt(strengthRpe) : undefined
+        });
+        
+        if (success) {
+          toast.success('Strength PR added!');
+          onSuccess();
+        }
       }
     } catch (err) {
       toast.error('Failed to add PR');
@@ -136,15 +200,19 @@ export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
 
   return (
     <div className="space-y-4">
-      <Tabs value={formType} onValueChange={(v) => setFormType(v as 'race' | 'benchmark')}>
-        <TabsList className="grid w-full grid-cols-2">
+      <Tabs value={formType} onValueChange={(v) => setFormType(v as 'race' | 'benchmark' | 'strength')}>
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="race" className="font-mono text-xs">
             <Timer className="w-3 h-3 mr-1" />
-            Race Simulation
+            Race
           </TabsTrigger>
           <TabsTrigger value="benchmark" className="font-mono text-xs">
             <Zap className="w-3 h-3 mr-1" />
             Benchmark
+          </TabsTrigger>
+          <TabsTrigger value="strength" className="font-mono text-xs">
+            <Dumbbell className="w-3 h-3 mr-1" />
+            Strength
           </TabsTrigger>
         </TabsList>
 
@@ -336,6 +404,74 @@ export function HyroxPRForm({ onSubmit, onSuccess }: HyroxPRFormProps) {
           <div className="space-y-2">
             <Label className="font-mono text-xs">RPE (optional)</Label>
             <Select value={benchmarkRpe} onValueChange={setBenchmarkRpe}>
+              <SelectTrigger className="font-mono">
+                <SelectValue placeholder="Select RPE" />
+              </SelectTrigger>
+              <SelectContent>
+                {[6, 7, 8, 9, 10].map(n => (
+                  <SelectItem key={n} value={n.toString()} className="font-mono">{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="strength" className="space-y-4 pt-4">
+          {/* Exercise Name */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs">Exercise</Label>
+            <Select value={strengthExercise} onValueChange={setStrengthExercise}>
+              <SelectTrigger className="font-mono">
+                <SelectValue placeholder="Select exercise" />
+              </SelectTrigger>
+              <SelectContent>
+                {HYROX_STRENGTH_EXERCISES.map(name => (
+                  <SelectItem key={name} value={name} className="font-mono">{name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {strengthExercise === 'Custom Exercise' && (
+              <Input
+                type="text"
+                value={customExercise}
+                onChange={(e) => setCustomExercise(e.target.value)}
+                placeholder="Enter exercise name"
+                className="font-mono mt-2"
+              />
+            )}
+          </div>
+
+          {/* Weight */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs">Weight</Label>
+            <div className="relative">
+              <Input
+                type="number"
+                value={strengthWeight}
+                onChange={(e) => setStrengthWeight(e.target.value)}
+                placeholder="225"
+                className="font-mono pr-10"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">lb</span>
+            </div>
+          </div>
+
+          {/* Reps */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs">Reps</Label>
+            <Input
+              type="number"
+              value={strengthReps}
+              onChange={(e) => setStrengthReps(e.target.value)}
+              placeholder="5"
+              className="font-mono"
+            />
+          </div>
+
+          {/* RPE */}
+          <div className="space-y-2">
+            <Label className="font-mono text-xs">RPE (optional)</Label>
+            <Select value={strengthRpe} onValueChange={setStrengthRpe}>
               <SelectTrigger className="font-mono">
                 <SelectValue placeholder="Select RPE" />
               </SelectTrigger>
