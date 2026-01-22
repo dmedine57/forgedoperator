@@ -43,7 +43,7 @@ export interface MetconPR {
 }
 
 export interface HyroxPR {
-  type: 'race_simulation' | 'benchmark' | 'station';
+  type: 'race_simulation' | 'benchmark' | 'station' | 'strength';
   label: string;
   value: string;
   secondaryValue?: string;
@@ -52,6 +52,9 @@ export interface HyroxPR {
   avgRunPace?: string;
   avgStationTime?: number;
   rpe?: number;
+  weight?: number;
+  reps?: number;
+  estimated1RM?: number;
 }
 
 // Brzycki formula: 1RM = weight × (36 / (37 - reps))
@@ -305,7 +308,7 @@ export function usePersonalRecords() {
     try {
       const { data: hyroxLogs, error } = await supabase
         .from('hyrox_logs')
-        .select('session_date, session_type, conditioning_name, conditioning_score, conditioning_type, total_time_seconds, avg_run_pace, avg_station_time, rpe, scale_option, station_times')
+        .select('session_date, session_type, conditioning_name, conditioning_score, conditioning_type, total_time_seconds, avg_run_pace, avg_station_time, rpe, scale_option, station_times, strength_exercise, strength_weight_lb, strength_reps')
         .eq('user_id', user.id)
         .order('session_date', { ascending: false });
 
@@ -458,6 +461,40 @@ export function usePersonalRecords() {
           label: stationName,
           value: formatTime(data.time),
           date: data.date
+        });
+      });
+
+      // Strength PRs from HYROX sessions (best estimated 1RM for each exercise)
+      const strengthPRMap = new Map<string, { weight: number; reps: number; estimated1RM: number; date: string }>();
+      hyroxLogs.forEach(log => {
+        if (!log.strength_exercise || !log.strength_weight_lb || !log.strength_reps) return;
+        
+        const exerciseName = log.strength_exercise;
+        const weight = Number(log.strength_weight_lb);
+        const reps = Number(log.strength_reps);
+        const estimated1RM = calculateBrzycki1RM(weight, reps);
+        
+        const existing = strengthPRMap.get(exerciseName);
+        if (!existing || estimated1RM > existing.estimated1RM) {
+          strengthPRMap.set(exerciseName, {
+            weight,
+            reps,
+            estimated1RM,
+            date: log.session_date
+          });
+        }
+      });
+
+      strengthPRMap.forEach((data, exerciseName) => {
+        prs.push({
+          type: 'strength',
+          label: exerciseName,
+          value: `${data.weight} lb × ${data.reps}`,
+          secondaryValue: `Est. 1RM: ${data.estimated1RM} lb`,
+          date: data.date,
+          weight: data.weight,
+          reps: data.reps,
+          estimated1RM: data.estimated1RM
         });
       });
 

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target } from 'lucide-react';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target, Dumbbell } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
@@ -349,6 +349,36 @@ export default function PersonalRecords() {
                                     <p className="font-mono text-xs text-muted-foreground mt-1">RPE {pr.rpe}</p>
                                   )}
                                   <Zap className="w-5 h-5 text-primary ml-auto mt-1" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Strength PRs */}
+                  {hyroxPRs.filter(pr => pr.type === 'strength').length > 0 && (
+                    <div className="space-y-3">
+                      <h3 className="font-mono text-xs text-muted-foreground uppercase tracking-wider">Strength Records</h3>
+                      <div className="grid gap-3">
+                        {hyroxPRs.filter(pr => pr.type === 'strength').map((pr, index) => (
+                          <Card key={index} className="bg-card/50 border-border/50">
+                            <CardContent className="py-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-mono text-xs text-muted-foreground">{pr.label}</p>
+                                  <p className="font-mono text-2xl font-bold text-primary">{pr.value}</p>
+                                  {pr.secondaryValue && (
+                                    <p className="font-mono text-xs text-muted-foreground">{pr.secondaryValue}</p>
+                                  )}
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-mono text-xs text-muted-foreground">
+                                    {format(new Date(pr.date), 'MMM d, yyyy')}
+                                  </p>
+                                  <Dumbbell className="w-5 h-5 text-primary ml-auto mt-1" />
                                 </div>
                               </div>
                             </CardContent>
