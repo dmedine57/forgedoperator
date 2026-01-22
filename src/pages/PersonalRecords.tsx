@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target, Dumbbell } from 'lucide-react';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target, Dumbbell, Flag } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
@@ -284,12 +284,21 @@ export default function PersonalRecords() {
             </TabsContent>
 
             <TabsContent value="hyrox" className="space-y-4">
+              {/* Race Simulation Button */}
+              <Button 
+                onClick={() => navigate('/hyrox-race')}
+                className="w-full font-mono bg-gradient-to-r from-primary to-primary/80"
+              >
+                <Flag className="w-4 h-4 mr-2" />
+                Start Race Simulation
+              </Button>
+
               {/* Add HYROX PR Button */}
               <Dialog open={showAddHyroxPR} onOpenChange={setShowAddHyroxPR}>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="w-full font-mono text-xs border-dashed">
                     <Plus className="w-4 h-4 mr-2" />
-                    Add HYROX PR
+                    Add Manual PR
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[400px]">
