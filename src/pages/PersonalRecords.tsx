@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { ExercisePicker } from '@/components/ExercisePicker';
+import { HyroxProgressCharts } from '@/components/HyroxProgressCharts';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
@@ -281,6 +282,9 @@ export default function PersonalRecords() {
             </TabsContent>
 
             <TabsContent value="hyrox" className="space-y-4">
+              {/* Progress Charts */}
+              <HyroxProgressCharts />
+
               {hyroxPRs.length === 0 ? (
                 <Card className="bg-card/50 border-border/50">
                   <CardContent className="py-12 text-center">
