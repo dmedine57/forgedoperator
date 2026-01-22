@@ -4,7 +4,7 @@ import { startOfWeek, addDays, format } from 'date-fns';
 import { useHyroxData } from '@/hooks/useHyroxData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
-import { HyroxExercise, HyroxStrengthBlock, HYROX_PLANS, getPhaseLabel } from '@/lib/hyroxTemplates';
+import { HyroxExercise, HyroxStrengthBlock, HyroxConditioning, HYROX_PLANS, getPhaseLabel } from '@/lib/hyroxTemplates';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -16,6 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FatigueWarningBanner from '@/components/FatigueWarningBanner';
 import HyroxPerformanceLogger, { HyroxPerformanceData } from '@/components/HyroxPerformanceLogger';
+import { TimerPanel } from '@/components/TimerPanel';
+import { TimerConfig, TimerResult } from '@/hooks/useWorkoutTimer';
 import { 
   ArrowLeft, 
   Trophy,
@@ -43,6 +45,83 @@ const formatSeconds = (seconds?: number): string => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}:${secs.toString().padStart(2, '0')}`;
+};
+
+// Helper to parse conditioning time frame to seconds for timer
+const parseConditioningDuration = (timeFrame: string): number | null => {
+  // Match patterns like "15 min", "30-45 min", "15-18 min AMRAP", etc.
+  const minMatch = timeFrame.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*min/i);
+  if (minMatch) {
+    // Use the higher number if a range, otherwise use the single number
+    const duration = minMatch[2] ? parseInt(minMatch[2]) : parseInt(minMatch[1]);
+    return duration * 60;
+  }
+  return null;
+};
+
+// Helper to generate timer config from conditioning
+const getTimerConfigFromConditioning = (conditioning: HyroxConditioning): TimerConfig | null => {
+  const { type, timeFrame } = conditioning;
+  
+  switch (type) {
+    case 'amrap': {
+      const durationSec = parseConditioningDuration(timeFrame);
+      if (durationSec) {
+        return { timer_type: 'amrap', duration_sec: durationSec };
+      }
+      break;
+    }
+    case 'for_time': {
+      // For time uses count-up with optional cap
+      const capSec = parseConditioningDuration(timeFrame);
+      return { 
+        timer_type: 'for_time', 
+        duration_sec: capSec || 30 * 60 // Default 30 min cap
+      };
+    }
+    case 'intervals': {
+      // Parse intervals like "5×800m" - use 4 min work, 2:30 rest as typical
+      const repMatch = timeFrame.match(/(\d+)[×x]/i);
+      const rounds = repMatch ? parseInt(repMatch[1]) : 5;
+      return {
+        timer_type: 'intervals',
+        interval_work_sec: 240, // 4 min typical 800m-1k interval
+        interval_rest_sec: 150, // 2:30 rest
+        interval_rounds: rounds,
+      };
+    }
+    case 'rounds': {
+      // For rounds-based, provide a simple count-up timer
+      return { timer_type: 'for_time', duration_sec: 45 * 60 }; // 45 min cap
+    }
+    case 'steady': {
+      // Zone 2 / steady state - simple duration timer
+      const durationSec = parseConditioningDuration(timeFrame);
+      if (durationSec) {
+        return { timer_type: 'amrap', duration_sec: durationSec };
+      }
+      break;
+    }
+  }
+  return null;
+};
+
+// Helper to get the appropriate score label and placeholder
+const getConditioningScoreInfo = (type: HyroxConditioning['type']): { label: string; placeholder: string } => {
+  switch (type) {
+    case 'amrap':
+      return { label: 'ROUNDS + REPS', placeholder: 'e.g., 5 rounds + 12 reps' };
+    case 'for_time':
+      return { label: 'COMPLETION TIME', placeholder: 'e.g., 18:32' };
+    case 'rounds':
+      return { label: 'ROUNDS COMPLETED', placeholder: 'e.g., 4 rounds' };
+    case 'intervals':
+      return { label: 'INTERVAL NOTES', placeholder: 'e.g., avg 3:45/800m' };
+    case 'steady':
+      return { label: 'DURATION / NOTES', placeholder: 'e.g., 45 min, felt good' };
+    default:
+      return { label: 'SCORE', placeholder: 'Enter result' };
+  }
 };
 
 export default function HyroxDay() {
@@ -80,6 +159,7 @@ export default function HyroxDay() {
   const [sessionStarted, setSessionStarted] = useState(false);
   const [scaleOption, setScaleOption] = useState<ScaleOption>('rx');
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
+  const [timerElapsed, setTimerElapsed] = useState<number>(0);
   
   // Logging inputs
   const [strengthWeight, setStrengthWeight] = useState<string>('');
@@ -97,6 +177,34 @@ export default function HyroxDay() {
   // Summary state
   const [showSummary, setShowSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Timer configuration based on conditioning type
+  const timerConfig = useMemo(() => {
+    if (!session) return null;
+    return getTimerConfigFromConditioning(session.conditioning);
+  }, [session]);
+
+  // Session timer ID for persistence
+  const sessionTimerId = `hyrox_${planKey}_w${currentWeekNumber}_d${sessionDayNumber}`;
+
+  // Handle timer completion - auto-fill score for For Time workouts
+  const handleTimerComplete = useCallback((result: TimerResult) => {
+    if (session?.conditioning.type === 'for_time' && result.completed) {
+      // Auto-fill the completion time
+      const mins = Math.floor(result.elapsed_sec / 60);
+      const secs = result.elapsed_sec % 60;
+      setConditioningScore(`${mins}:${secs.toString().padStart(2, '0')}`);
+      toast({ 
+        title: 'Timer Complete!', 
+        description: `Time captured: ${mins}:${secs.toString().padStart(2, '0')}`
+      });
+    } else if (session?.conditioning.type === 'amrap' && result.completed) {
+      toast({ 
+        title: 'AMRAP Complete!', 
+        description: 'Enter your rounds + reps below'
+      });
+    }
+  }, [session, toast]);
 
   const handleStartSession = () => {
     setSessionStarted(true);
@@ -540,7 +648,7 @@ export default function HyroxDay() {
               </Card>
             )}
 
-            {/* Conditioning Section */}
+            {/* Conditioning Section with Timer */}
             <Card className={`bg-card/50 border-border/50 ${completedSections.has('Conditioning') ? 'opacity-60' : ''}`}>
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Conditioning')}>
@@ -554,7 +662,17 @@ export default function HyroxDay() {
                 </div>
               </CardHeader>
               {!completedSections.has('Conditioning') && (
-                <CardContent className="pt-0">
+                <CardContent className="pt-0 space-y-3">
+                  {/* Timer Panel - renders for AMRAP, For Time, Intervals */}
+                  {timerConfig && (
+                    <TimerPanel
+                      sessionId={sessionTimerId}
+                      config={timerConfig}
+                      onTimerComplete={handleTimerComplete}
+                      onElapsedTimeChange={setTimerElapsed}
+                    />
+                  )}
+                  
                   <div className="bg-accent/10 border border-accent/30 rounded p-3">
                     <div className="flex items-center gap-2 mb-2">
                       <Footprints className="w-4 h-4 text-accent" />
@@ -622,20 +740,24 @@ export default function HyroxDay() {
                   </div>
                 )}
 
-                {/* Conditioning Score */}
+                {/* Conditioning Score - context-aware labels */}
                 <div className="space-y-2">
                   <Label className="text-xs font-mono text-muted-foreground">
-                    CONDITIONING SCORE ({session.conditioning.type === 'rounds' ? 'Rounds' : 
-                      session.conditioning.type === 'for_time' ? 'Time' : 'Score'})
+                    {getConditioningScoreInfo(session.conditioning.type).label}
                   </Label>
                   <Input
                     type="text"
-                    placeholder={session.conditioning.type === 'rounds' ? 'e.g., 4 rounds' : 
-                      session.conditioning.type === 'for_time' ? 'e.g., 18:32' : 'Score/notes'}
+                    placeholder={getConditioningScoreInfo(session.conditioning.type).placeholder}
                     value={conditioningScore}
                     onChange={(e) => setConditioningScore(e.target.value)}
                     className="bg-background/50 font-mono"
                   />
+                  {timerElapsed > 0 && session.conditioning.type === 'for_time' && !conditioningScore && (
+                    <p className="text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3 inline mr-1" />
+                      Timer elapsed: {formatSeconds(timerElapsed)} - complete timer for auto-fill
+                    </p>
+                  )}
                 </div>
 
                 {/* RPE */}
