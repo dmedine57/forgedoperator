@@ -666,6 +666,62 @@ export function usePersonalRecords() {
     }
   }, [user]);
 
+  // Add a manual HYROX PR entry
+  const addManualHyroxPR = useCallback(async (data: {
+    type: 'race_simulation' | 'benchmark';
+    name?: string;
+    totalTimeSeconds?: number;
+    avgRunPace?: string;
+    conditioningScore?: string;
+    conditioningType?: string;
+    scaleOption?: string;
+    rpe?: number;
+  }): Promise<boolean> => {
+    if (!supabase || !user) return false;
+
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      
+      const insertData: Record<string, any> = {
+        user_id: user.id,
+        session_date: today,
+        plan_key: 'manual_pr',
+        week_number: 1,
+        day_number: 1,
+        notes: 'Manual PR entry'
+      };
+
+      if (data.type === 'race_simulation') {
+        insertData.total_time_seconds = data.totalTimeSeconds;
+        insertData.avg_run_pace = data.avgRunPace;
+        insertData.session_type = 'race_simulation';
+      } else {
+        insertData.conditioning_name = data.name;
+        insertData.conditioning_score = data.conditioningScore;
+        insertData.conditioning_type = data.conditioningType;
+        insertData.scale_option = data.scaleOption;
+        insertData.session_type = 'benchmark';
+      }
+
+      if (data.rpe) {
+        insertData.rpe = data.rpe;
+      }
+
+      const { error } = await supabase
+        .from('hyrox_logs')
+        .insert(insertData);
+
+      if (error) throw error;
+
+      // Refresh HYROX PRs
+      await fetchHyroxPRs();
+      return true;
+    } catch (err) {
+      console.error('Error adding manual HYROX PR:', err);
+      return false;
+    }
+  }, [user, fetchHyroxPRs]);
+
   useEffect(() => {
     fetchExercises();
     fetchCardioPRs();
@@ -685,6 +741,7 @@ export function usePersonalRecords() {
     fetchHyroxPRs,
     fetchExercisePRs,
     addManualPR,
+    addManualHyroxPR,
     calculateBrzycki1RM,
     calculate1RMPercentage
   };

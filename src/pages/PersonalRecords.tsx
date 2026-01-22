@@ -14,13 +14,14 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { ExercisePicker } from '@/components/ExercisePicker';
 import { HyroxProgressCharts } from '@/components/HyroxProgressCharts';
+import { HyroxPRForm } from '@/components/HyroxPRForm';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedExercise = searchParams.get('exercise');
   
-  const { exercises, cardioPRs, metconPRs, hyroxPRs, loading, fetchExercisePRs, addManualPR, fetchExercises } = usePersonalRecords();
+  const { exercises, cardioPRs, metconPRs, hyroxPRs, loading, fetchExercisePRs, addManualPR, addManualHyroxPR, fetchExercises, fetchHyroxPRs } = usePersonalRecords();
   const [searchQuery, setSearchQuery] = useState('');
   const [exerciseData, setExerciseData] = useState<ExercisePRData | null>(null);
   const [loadingExercise, setLoadingExercise] = useState(false);
@@ -31,6 +32,7 @@ export default function PersonalRecords() {
   const [manualWeight, setManualWeight] = useState('');
   const [manualReps, setManualReps] = useState('');
   const [addingPR, setAddingPR] = useState(false);
+  const [showAddHyroxPR, setShowAddHyroxPR] = useState(false);
 
   // Filter exercises based on search
   const filteredExercises = exercises.filter(ex =>
@@ -282,6 +284,25 @@ export default function PersonalRecords() {
             </TabsContent>
 
             <TabsContent value="hyrox" className="space-y-4">
+              {/* Add HYROX PR Button */}
+              <Dialog open={showAddHyroxPR} onOpenChange={setShowAddHyroxPR}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="w-full font-mono text-xs border-dashed">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add HYROX PR
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[400px]">
+                  <DialogHeader>
+                    <DialogTitle className="font-mono">Add HYROX PR</DialogTitle>
+                  </DialogHeader>
+                  <HyroxPRForm 
+                    onSubmit={addManualHyroxPR}
+                    onSuccess={() => setShowAddHyroxPR(false)}
+                  />
+                </DialogContent>
+              </Dialog>
+
               {/* Progress Charts */}
               <HyroxProgressCharts />
 
