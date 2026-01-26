@@ -61,30 +61,38 @@ export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
 };
 
 // ============================================================
-// SHARED WARM-UP & COOL-DOWN
+// SHARED WARM-UP & COOL-DOWN (with item_type for UI rendering)
 // ============================================================
 
-const WARMUP_LOWER = [
-  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
-  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Leg swings, hip circles, walking lunges, high knees.' },
-  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + banded clamshells.' },
+// General warm-up and dynamic stretching (shared base)
+const WARMUP_BASE_LOWER = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.', item_type: 'warmup' as const },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Leg swings, hip circles, walking lunges, high knees.', item_type: 'warmup' as const },
 ];
 
-const WARMUP_UPPER = [
-  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
-  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Arm circles, band pull-aparts, cat-cow, thoracic rotations.' },
-  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular push-ups.' },
+const WARMUP_BASE_UPPER = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.', item_type: 'warmup' as const },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'Arm circles, band pull-aparts, cat-cow, thoracic rotations.', item_type: 'warmup' as const },
 ];
 
-const WARMUP_FULL_BODY = [
-  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.' },
-  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'World\'s greatest stretch, leg swings, arm circles.' },
-  { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + band pull-aparts.' },
+const WARMUP_BASE_FULL_BODY = [
+  { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Bike, row, or brisk walk to raise heart rate.', item_type: 'warmup' as const },
+  { name: 'Dynamic Stretching', sets: 1, reps: '1 round', intensity: 'controlled', rest_seconds: 0, notes: 'World\'s greatest stretch, leg swings, arm circles.', item_type: 'warmup' as const },
 ];
+
+// Workout-specific activation exercises (tailored to main lifts)
+const ACTIVATION_SQUAT_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + goblet squat holds (3s pause).', item_type: 'warmup' as const };
+const ACTIVATION_HINGE_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Banded good mornings + single-leg RDL (bodyweight).', item_type: 'warmup' as const };
+const ACTIVATION_BENCH_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + push-up to downward dog.', item_type: 'warmup' as const };
+const ACTIVATION_OVERHEAD_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Scapular push-ups + band dislocates.', item_type: 'warmup' as const };
+const ACTIVATION_PULL_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Face pulls + dead hangs (20s).', item_type: 'warmup' as const };
+const ACTIVATION_FULL_BODY = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + band pull-aparts + cat-cow.', item_type: 'warmup' as const };
+const ACTIVATION_CHEST_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band chest flys + scapular push-ups.', item_type: 'warmup' as const };
+const ACTIVATION_ARMS_FOCUSED = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Wrist circles + light band curls + triceps extensions.', item_type: 'warmup' as const };
 
 const COOLDOWN = [
-  { name: 'Cool-down Walk', sets: 1, reps: '3-5 min', intensity: 'easy', rest_seconds: 0, notes: 'Light walk or bike to lower heart rate.' },
-  { name: 'Static Stretching', sets: 1, reps: '30s each', intensity: 'relaxed', rest_seconds: 0, notes: 'Hold stretches for worked muscle groups. Breathe deeply.' },
+  { name: 'Cool-down Walk', sets: 1, reps: '3-5 min', intensity: 'easy', rest_seconds: 0, notes: 'Light walk or bike to lower heart rate.', item_type: 'cooldown' as const },
+  { name: 'Static Stretching', sets: 1, reps: '30s each', intensity: 'relaxed', rest_seconds: 0, notes: 'Hold stretches for worked muscle groups. Breathe deeply.', item_type: 'cooldown' as const },
 ];
 
 // ============================================================
@@ -92,7 +100,8 @@ const COOLDOWN = [
 // ============================================================
 
 const LOWER_A_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_LOWER,
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_SQUAT_FOCUSED,
   { name: 'Back Squat', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'No barbell: goblet squat or leg press.', slot_key: 'squat_primary' },
   { name: 'Romanian Deadlift', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: 'DB RDL ok.', slot_key: 'hinge_primary' },
   { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'lunge_pattern' },
@@ -103,7 +112,8 @@ const LOWER_A_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const UPPER_A_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_BENCH_FOCUSED,
   { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: 'DB bench ok.', slot_key: 'bench_primary' },
   { name: 'Pull-ups / Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'vertical_pull' },
   { name: 'DB Incline Press', sets: 3, reps: '8-10', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'incline_press' },
@@ -114,7 +124,8 @@ const UPPER_A_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const LOWER_B_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_LOWER,
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_HINGE_FOCUSED,
   { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '4-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: 'If new to deadlift: trap bar or RDL.', slot_key: 'hinge_heavy' },
   { name: 'Front Squat or Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'squat_secondary' },
   { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'hip_thrust' },
@@ -125,7 +136,8 @@ const LOWER_B_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const UPPER_B_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_OVERHEAD_FOCUSED,
   { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'overhead_press' },
   { name: 'Barbell Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'row_primary' },
   { name: 'Dips or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null, slot_key: 'dip_pattern' },
@@ -140,7 +152,8 @@ const UPPER_B_EXERCISES: ExerciseDefinition[] = [
 // ============================================================
 
 const FULL_BODY_A_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_FULL_BODY,
+  ...WARMUP_BASE_FULL_BODY,
+  ACTIVATION_SQUAT_FOCUSED,
   { name: 'Back Squat', sets: 4, reps: '5-8', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'squat_primary' },
   { name: 'Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'bench_primary' },
   { name: 'Row', sets: 4, reps: '8-10', intensity: 'moderate', rest_seconds: 150, notes: null, slot_key: 'row_secondary' },
@@ -151,7 +164,8 @@ const FULL_BODY_A_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const FULL_BODY_B_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_FULL_BODY,
+  ...WARMUP_BASE_FULL_BODY,
+  ACTIVATION_HINGE_FOCUSED,
   { name: 'Deadlift/Trap Bar', sets: 4, reps: '3-6', intensity: 'RPE 7-8', rest_seconds: 180, notes: null, slot_key: 'hinge_heavy' },
   { name: 'Overhead Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'overhead_press' },
   { name: 'Pull-ups/Lat Pulldown', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'vertical_pull' },
@@ -162,7 +176,8 @@ const FULL_BODY_B_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const FULL_BODY_C_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_FULL_BODY,
+  ...WARMUP_BASE_FULL_BODY,
+  ACTIVATION_FULL_BODY,
   { name: 'Front Squat/Leg Press', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'squat_secondary' },
   { name: 'DB Bench or Dips', sets: 4, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'dip_pattern' },
   { name: 'Chest-supported Row', sets: 4, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'chest_supported_row' },
@@ -190,7 +205,8 @@ const CORE_TABATA_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const CHEST_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_CHEST_FOCUSED,
   { name: 'Barbell Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'bench_primary' },
   { name: 'Incline DB Press', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'incline_press' },
   { name: 'Cable or Pec-Deck Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
@@ -202,7 +218,8 @@ const CHEST_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const BACK_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_PULL_FOCUSED,
   { name: 'Barbell or Chest-Supported Row', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'row_primary' },
   { name: 'Pull-ups or Lat Pulldown', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: null, slot_key: 'vertical_pull' },
   { name: 'Single-Arm DB Row or Seated Cable Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'row_secondary' },
@@ -213,7 +230,8 @@ const BACK_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const SHOULDERS_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_OVERHEAD_FOCUSED,
   { name: 'Overhead Press (Barbell or DB)', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'overhead_press' },
   { name: 'Lateral Raise (DB or Cable)', sets: 4, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'lateral_raise' },
   { name: 'Front Raise (Plate or DB)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
@@ -225,7 +243,8 @@ const SHOULDERS_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const LEGS_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_LOWER,
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_SQUAT_FOCUSED,
   { name: 'Back Squat or Leg Press', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'squat_primary' },
   { name: 'Romanian Deadlift', sets: 4, reps: '6-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'hinge_primary' },
   { name: 'Walking Lunge', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'lunge_pattern' },
@@ -236,7 +255,8 @@ const LEGS_EXERCISES: ExerciseDefinition[] = [
 ];
 
 const ARMS_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_UPPER,
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_ARMS_FOCUSED,
   { name: 'Close-Grip Bench Press or Weighted Dips', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: 'Triceps: all three heads.', slot_key: 'dip_pattern' },
   { name: 'Overhead Triceps Extension (DB or Cable)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
   { name: 'Cable Pressdown (Straight or V-bar)', sets: 3, reps: '10-15', intensity: 'controlled', rest_seconds: 90, notes: null },
@@ -258,6 +278,7 @@ export interface ExerciseDefinition {
   rest_seconds: number;
   notes: string | null;
   slot_key?: string; // Optional slot key for variant rotation
+  item_type?: 'warmup' | 'cooldown' | 'exercise'; // Type for UI rendering
 }
 
 export interface WorkoutTemplate {

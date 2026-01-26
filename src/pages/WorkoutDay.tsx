@@ -739,6 +739,7 @@ export default function WorkoutDay() {
             {draftState.exercises.map((exercise, exIndex) => {
               const workoutItem = workout.items.find(i => i.id === exercise.exerciseId);
               const isCompleted = draftState.completedExercises.includes(exercise.exerciseId);
+              const isWarmupOrCooldown = workoutItem?.item_type === 'warmup' || workoutItem?.item_type === 'cooldown';
               const suggested = exercise.exerciseName ? getSuggestedWeight(exercise.exerciseName) : 0;
               const lastExec = exercise.exerciseName ? getLastExecution(exercise.exerciseName) : null;
               
@@ -747,7 +748,7 @@ export default function WorkoutDay() {
                   key={exercise.exerciseId} 
                   className={`bg-card/50 border-border/50 transition-all ${
                     isCompleted ? 'opacity-60 border-green-600/30' : ''
-                  }`}
+                  } ${isWarmupOrCooldown ? 'border-muted/30' : ''}`}
                 >
                   <CardContent className="py-4">
                     <div className="flex items-start gap-3">
@@ -762,148 +763,166 @@ export default function WorkoutDay() {
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-muted-foreground font-mono">#{exIndex + 1}</span>
-                              <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
+                              <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''} ${isWarmupOrCooldown ? 'text-muted-foreground' : ''}`}>
                                 {exercise.exerciseName}
                               </p>
+                              {isWarmupOrCooldown && (
+                                <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
+                                  {workoutItem?.item_type}
+                                </span>
+                              )}
                             </div>
                             <div className="flex flex-wrap gap-3 mt-1">
                               <div className="flex items-center gap-1 text-sm">
                                 <Target className="w-3 h-3 text-primary" />
-                                <span>{workoutItem?.sets || 3} × {workoutItem?.reps}</span>
+                                <span>{workoutItem?.sets || 1} × {workoutItem?.reps}</span>
                               </div>
                               {workoutItem?.intensity && (
-                                <span className="text-sm text-primary">{workoutItem.intensity}</span>
+                                <span className="text-sm text-primary/70">{workoutItem.intensity}</span>
                               )}
                             </div>
                           </div>
-                          {/* Copy from previous */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => copyFromPrevious(exercise.exerciseId, exercise.exerciseName, exercise.slotKey)}
-                            className="text-xs text-muted-foreground"
-                          >
-                            <Copy className="w-3 h-3 mr-1" />
-                            Copy Last
-                          </Button>
-                        </div>
-
-                        {/* Suggested & Streak */}
-                        <div className="flex flex-wrap gap-2">
-                          {suggested > 0 && (
-                            <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
-                              <TrendingUp className="w-3 h-3" />
-                              <span>Suggested: {suggested} lb</span>
-                            </div>
-                          )}
-                          {lastExec && lastExec.streak_success > 0 && (
-                            <div className="flex items-center gap-1 text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">
-                              <Flame className="w-3 h-3" />
-                              <span>Streak: {lastExec.streak_success}/2</span>
-                            </div>
-                          )}
-                          {lastExec && lastExec.last_weight && (
-                            <button
-                              onClick={() => openHistory(exercise.exerciseName)}
-                              className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
+                          {/* Copy from previous - only for main exercises */}
+                          {!isWarmupOrCooldown && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => copyFromPrevious(exercise.exerciseId, exercise.exerciseName, exercise.slotKey)}
+                              className="text-xs text-muted-foreground"
                             >
-                              <History className="w-3 h-3" />
-                              <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
-                            </button>
+                              <Copy className="w-3 h-3 mr-1" />
+                              Copy Last
+                            </Button>
                           )}
                         </div>
 
-                        {/* Core Tabata Timer - Special rendering */}
-                        {exercise.exerciseName === 'Core Tabata' ? (
-                          <div className="space-y-3">
-                            <TabataTimer
-                              sessionId={`${workout.id}-${exercise.exerciseId}`}
-                              onComplete={(completed) => {
-                                if (completed && !isCompleted) {
-                                  toggleExercise(exercise.exerciseId);
-                                }
-                              }}
-                            />
-                          </div>
+                        {/* Warmup/Cooldown - Simple notes display */}
+                        {isWarmupOrCooldown ? (
+                          <>
+                            {workoutItem?.notes && (
+                              <p className="text-sm text-muted-foreground">{workoutItem.notes}</p>
+                            )}
+                          </>
                         ) : (
                           <>
-                            {/* Set-by-Set Inputs */}
-                            <div className="space-y-2">
-                              {exercise.sets.map((set, setIdx) => (
-                                <div key={set.setIndex} className="flex items-center gap-2 bg-muted/20 rounded p-2">
-                                  <Checkbox
-                                    checked={set.isComplete}
-                                    onCheckedChange={(checked) => updateSet(exercise.exerciseId, set.setIndex, 'isComplete', !!checked)}
-                                    className="shrink-0"
-                                  />
-                                  <span className="text-xs font-mono text-muted-foreground w-8">S{set.setIndex + 1}</span>
-                                  <div className="flex-1 grid grid-cols-3 gap-2">
-                                    <div>
-                                      <Input
-                                        type="number"
-                                        placeholder="lb"
-                                        value={set.weight}
-                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'weight', e.target.value)}
-                                        className="bg-background/50 font-mono text-sm h-8"
-                                      />
-                                    </div>
-                                    <div>
-                                      <Input
-                                        type="number"
-                                        placeholder="reps"
-                                        value={set.reps}
-                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'reps', e.target.value)}
-                                        className="bg-background/50 font-mono text-sm h-8"
-                                      />
-                                    </div>
-                                    <div>
-                                      <Input
-                                        type="number"
-                                        placeholder="RPE"
-                                        min={1}
-                                        max={10}
-                                        value={set.rpe || ''}
-                                        onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
-                                        className="bg-background/50 font-mono text-sm h-8"
-                                      />
-                                    </div>
-                                  </div>
-                                  {exercise.sets.length > 1 && (
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
-                                      onClick={() => removeSet(exercise.exerciseId, set.setIndex)}
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                    </Button>
-                                  )}
+                            {/* Suggested & Streak - only for main exercises */}
+                            <div className="flex flex-wrap gap-2">
+                              {suggested > 0 && (
+                                <div className="flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                                  <TrendingUp className="w-3 h-3" />
+                                  <span>Suggested: {suggested} lb</span>
                                 </div>
-                              ))}
-                              
-                              {/* Add Set Button */}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="w-full text-xs text-muted-foreground"
-                                onClick={() => addSet(exercise.exerciseId)}
-                              >
-                                <Plus className="w-3 h-3 mr-1" />
-                                Add Set
-                              </Button>
+                              )}
+                              {lastExec && lastExec.streak_success > 0 && (
+                                <div className="flex items-center gap-1 text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">
+                                  <Flame className="w-3 h-3" />
+                                  <span>Streak: {lastExec.streak_success}/2</span>
+                                </div>
+                              )}
+                              {lastExec && lastExec.last_weight && (
+                                <button
+                                  onClick={() => openHistory(exercise.exerciseName)}
+                                  className="flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-1 rounded hover:bg-muted/80 transition-colors"
+                                >
+                                  <History className="w-3 h-3" />
+                                  <span>Last: {lastExec.last_weight} lb × {lastExec.last_reps}</span>
+                                </button>
+                              )}
                             </div>
 
-                            {workoutItem?.notes && (
-                              <p className="text-xs text-muted-foreground">{workoutItem.notes}</p>
-                            )}
+                            {/* Core Tabata Timer - Special rendering */}
+                            {exercise.exerciseName === 'Core Tabata' ? (
+                              <div className="space-y-3">
+                                <TabataTimer
+                                  sessionId={`${workout.id}-${exercise.exerciseId}`}
+                                  onComplete={(completed) => {
+                                    if (completed && !isCompleted) {
+                                      toggleExercise(exercise.exerciseId);
+                                    }
+                                  }}
+                                />
+                              </div>
+                            ) : (
+                              <>
+                                {/* Set-by-Set Inputs */}
+                                <div className="space-y-2">
+                                  {exercise.sets.map((set, setIdx) => (
+                                    <div key={set.setIndex} className="flex items-center gap-2 bg-muted/20 rounded p-2">
+                                      <Checkbox
+                                        checked={set.isComplete}
+                                        onCheckedChange={(checked) => updateSet(exercise.exerciseId, set.setIndex, 'isComplete', !!checked)}
+                                        className="shrink-0"
+                                      />
+                                      <span className="text-xs font-mono text-muted-foreground w-8">S{set.setIndex + 1}</span>
+                                      <div className="flex-1 grid grid-cols-3 gap-2">
+                                        <div>
+                                          <Input
+                                            type="number"
+                                            placeholder="lb"
+                                            value={set.weight}
+                                            onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'weight', e.target.value)}
+                                            className="bg-background/50 font-mono text-sm h-8"
+                                          />
+                                        </div>
+                                        <div>
+                                          <Input
+                                            type="number"
+                                            placeholder="reps"
+                                            value={set.reps}
+                                            onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'reps', e.target.value)}
+                                            className="bg-background/50 font-mono text-sm h-8"
+                                          />
+                                        </div>
+                                        <div>
+                                          <Input
+                                            type="number"
+                                            placeholder="RPE"
+                                            min={1}
+                                            max={10}
+                                            value={set.rpe || ''}
+                                            onChange={(e) => updateSet(exercise.exerciseId, set.setIndex, 'rpe', e.target.value ? parseInt(e.target.value) : null)}
+                                            className="bg-background/50 font-mono text-sm h-8"
+                                          />
+                                        </div>
+                                      </div>
+                                      {exercise.sets.length > 1 && (
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                                          onClick={() => removeSet(exercise.exerciseId, set.setIndex)}
+                                        >
+                                          <Trash2 className="w-3 h-3" />
+                                        </Button>
+                                      )}
+                                    </div>
+                                  ))}
+                                  
+                                  {/* Add Set Button */}
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="w-full text-xs text-muted-foreground"
+                                    onClick={() => addSet(exercise.exerciseId)}
+                                  >
+                                    <Plus className="w-3 h-3 mr-1" />
+                                    Add Set
+                                  </Button>
+                                </div>
 
-                            {/* Rest Timer */}
-                            {workoutItem?.name && workoutItem?.sets && workoutItem.sets > 0 && !isCompleted && (
-                              <RestTimerControl
-                                sessionId={workout.id}
-                                exerciseId={exercise.exerciseId}
-                                exerciseName={workoutItem.name}
-                              />
+                                {workoutItem?.notes && (
+                                  <p className="text-xs text-muted-foreground">{workoutItem.notes}</p>
+                                )}
+
+                                {/* Rest Timer */}
+                                {workoutItem?.name && workoutItem?.sets && workoutItem.sets > 0 && !isCompleted && (
+                                  <RestTimerControl
+                                    sessionId={workout.id}
+                                    exerciseId={exercise.exerciseId}
+                                    exerciseName={workoutItem.name}
+                                  />
+                                )}
+                              </>
                             )}
                           </>
                         )}
