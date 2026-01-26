@@ -299,7 +299,7 @@ export function useTrainingData() {
           workout_id: workout.id,
           user_id: user.id,
           order_index: index,
-          item_type: 'exercise',
+          item_type: ex.item_type || 'exercise',
           name: ex.name,
           sets: ex.sets,
           reps: ex.reps,
