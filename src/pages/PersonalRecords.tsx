@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { ExercisePicker } from '@/components/ExercisePicker';
 import { HyroxProgressCharts } from '@/components/HyroxProgressCharts';
 import { HyroxPRForm } from '@/components/HyroxPRForm';
+import { CardioProgressCharts } from '@/components/CardioProgressCharts';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
@@ -446,6 +447,9 @@ export default function PersonalRecords() {
             </TabsContent>
 
             <TabsContent value="cardio" className="space-y-4">
+              {/* Cardio Progress Charts */}
+              <CardioProgressCharts />
+
               {cardioPRs.length === 0 ? (
                 <Card className="bg-card/50 border-border/50">
                   <CardContent className="py-12 text-center">
