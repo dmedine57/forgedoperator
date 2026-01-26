@@ -11,16 +11,31 @@ export interface WeeklyMileageData {
   totalMiles: number;
 }
 
+export interface PaceProgressData {
+  date: string;
+  dateLabel: string;
+  paceSeconds: number; // seconds per mile
+  sessionType: string;
+}
+
 export interface CardioProgressData {
   weeklyMileage: WeeklyMileageData[];
+  paceProgress: PaceProgressData[];
   totalRunMiles: number;
   totalBikeMiles: number;
   loading: boolean;
 }
 
+// Calculate pace in seconds per mile from distance and time
+function calculatePace(distanceMi: number, timeSeconds: number): number {
+  if (!distanceMi || distanceMi <= 0 || !timeSeconds || timeSeconds <= 0) return 0;
+  return timeSeconds / distanceMi;
+}
+
 export function useCardioProgress(): CardioProgressData {
   const { user } = useAuth();
   const [weeklyMileage, setWeeklyMileage] = useState<WeeklyMileageData[]>([]);
+  const [paceProgress, setPaceProgress] = useState<PaceProgressData[]>([]);
   const [totalRunMiles, setTotalRunMiles] = useState(0);
   const [totalBikeMiles, setTotalBikeMiles] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -30,10 +45,10 @@ export function useCardioProgress(): CardioProgressData {
 
     setLoading(true);
     try {
-      // Fetch run logs
+      // Fetch run logs with time data for pace calculation
       const { data: runLogs, error: runError } = await supabase
         .from('run_logs')
-        .select('session_date, distance_mi')
+        .select('session_date, session_type, distance_mi, time_seconds, duration_min')
         .eq('user_id', user.id)
         .order('session_date', { ascending: true });
 
@@ -47,10 +62,10 @@ export function useCardioProgress(): CardioProgressData {
       if (runError) throw runError;
       if (bikeError) throw bikeError;
 
-      // Aggregate by week
+      // Aggregate by week for mileage chart
       const weeklyMap = new Map<string, { runMiles: number; bikeMiles: number }>();
 
-      // Process run logs
+      // Process run logs for mileage
       (runLogs || []).forEach(log => {
         if (!log.session_date || !log.distance_mi) return;
         const weekStart = format(startOfWeek(parseISO(log.session_date), { weekStartsOn: 0 }), 'yyyy-MM-dd');
@@ -59,7 +74,7 @@ export function useCardioProgress(): CardioProgressData {
         weeklyMap.set(weekStart, existing);
       });
 
-      // Process bike logs
+      // Process bike logs for mileage
       (bikeLogs || []).forEach(log => {
         if (!log.session_date || !log.distance_mi) return;
         const weekStart = format(startOfWeek(parseISO(log.session_date), { weekStartsOn: 0 }), 'yyyy-MM-dd');
@@ -68,7 +83,7 @@ export function useCardioProgress(): CardioProgressData {
         weeklyMap.set(weekStart, existing);
       });
 
-      // Convert map to sorted array
+      // Convert mileage map to sorted array
       const sortedWeeks = Array.from(weeklyMap.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
         .slice(-12) // Last 12 weeks
@@ -81,6 +96,26 @@ export function useCardioProgress(): CardioProgressData {
         }));
 
       setWeeklyMileage(sortedWeeks);
+
+      // Process run logs for pace trend (only runs with valid time and distance)
+      const paceData: PaceProgressData[] = (runLogs || [])
+        .filter(log => {
+          const timeSeconds = log.time_seconds || (log.duration_min ? log.duration_min * 60 : 0);
+          return log.distance_mi && log.distance_mi > 0 && timeSeconds > 0;
+        })
+        .map(log => {
+          const timeSeconds = log.time_seconds || (log.duration_min! * 60);
+          return {
+            date: log.session_date,
+            dateLabel: format(parseISO(log.session_date), 'MMM d'),
+            paceSeconds: calculatePace(log.distance_mi!, timeSeconds),
+            sessionType: log.session_type || 'run',
+          };
+        })
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-20); // Last 20 runs
+
+      setPaceProgress(paceData);
 
       // Calculate totals
       const totalRun = (runLogs || []).reduce((sum, log) => sum + (log.distance_mi || 0), 0);
@@ -98,5 +133,5 @@ export function useCardioProgress(): CardioProgressData {
     fetchProgressData();
   }, [fetchProgressData]);
 
-  return { weeklyMileage, totalRunMiles, totalBikeMiles, loading };
+  return { weeklyMileage, paceProgress, totalRunMiles, totalBikeMiles, loading };
 }

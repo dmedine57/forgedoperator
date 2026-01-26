@@ -739,7 +739,13 @@ export default function WorkoutDay() {
             {draftState.exercises.map((exercise, exIndex) => {
               const workoutItem = workout.items.find(i => i.id === exercise.exerciseId);
               const isCompleted = draftState.completedExercises.includes(exercise.exerciseId);
-              const isWarmupOrCooldown = workoutItem?.item_type === 'warmup' || workoutItem?.item_type === 'cooldown';
+              
+              // Detect warmup/cooldown items by item_type OR by name pattern (for backwards compatibility with existing blocks)
+              const warmupCooldownNames = ['General Warm-up', 'Dynamic Stretching', 'Activation', 'Cool-down Walk', 'Static Stretching'];
+              const isWarmupOrCooldown = workoutItem?.item_type === 'warmup' || 
+                workoutItem?.item_type === 'cooldown' ||
+                warmupCooldownNames.some(name => workoutItem?.name?.includes(name));
+              
               const suggested = exercise.exerciseName ? getSuggestedWeight(exercise.exerciseName) : 0;
               const lastExec = exercise.exerciseName ? getLastExecution(exercise.exerciseName) : null;
               
