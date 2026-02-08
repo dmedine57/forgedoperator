@@ -120,7 +120,7 @@ export function usePersonalRecords() {
     }
   }, [user]);
 
-  // Fetch cardio personal bests from run_logs and bike_logs
+  // Fetch cardio personal bests from run_logs, bike_logs, and swim_logs
   const fetchCardioPRs = useCallback(async () => {
     if (!supabase || !user) return;
 
@@ -137,24 +137,30 @@ export function usePersonalRecords() {
         .select('session_date, session_type, distance_mi, time_seconds, duration_min')
         .eq('user_id', user.id);
 
+      // Fetch swim logs
+      const { data: swimLogs, error: swimError } = await supabase
+        .from('swim_logs')
+        .select('session_date, session_type, distance_m, time_seconds, duration_min')
+        .eq('user_id', user.id);
+
       if (runError) throw runError;
       if (bikeError) throw bikeError;
+      if (swimError) throw swimError;
 
       const prs: CardioPR[] = [];
 
       // Helper to get time in seconds from either time_seconds or duration_min
       const getTimeSeconds = (log: { time_seconds?: number | null; duration_min?: number | null }): number | null => {
         if (log.time_seconds) return log.time_seconds;
-        if (log.duration_min) return log.duration_min * 60;
+        if (log.duration_min) return Math.round(Number(log.duration_min) * 60);
         return null;
       };
 
       // Process RUN logs
       if (runLogs && runLogs.length > 0) {
-        // Filter to runs with valid time data
         const timedRuns = runLogs.filter(r => r.distance_mi && r.distance_mi > 0 && getTimeSeconds(r));
         
-        // Fastest Mile (closest to 1 mile with best pace)
+        // Fastest Mile
         const mileRuns = timedRuns.filter(r => r.distance_mi! >= 0.9 && r.distance_mi! <= 1.1);
         if (mileRuns.length > 0) {
           const fastestMile = mileRuns.reduce((best, run) => {
@@ -172,7 +178,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Best 5K (closest to 3.1 miles)
+        // Best 5K
         const fiveKRuns = timedRuns.filter(r => r.distance_mi! >= 2.9 && r.distance_mi! <= 3.3);
         if (fiveKRuns.length > 0) {
           const fastest5K = fiveKRuns.reduce((best, run) => {
@@ -190,7 +196,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Longest Run (by distance)
+        // Longest Run
         const longestRun = runLogs.reduce((best, run) => 
           (run.distance_mi || 0) > (best.distance_mi || 0) ? run : best
         );
@@ -205,7 +211,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Best 10K (closest to 6.2 miles)
+        // Best 10K
         const tenKRuns = timedRuns.filter(r => r.distance_mi! >= 5.9 && r.distance_mi! <= 6.5);
         if (tenKRuns.length > 0) {
           const fastest10K = tenKRuns.reduce((best, run) => {
@@ -223,7 +229,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Best Half Marathon (closest to 13.1 miles)
+        // Best Half Marathon
         const halfRuns = timedRuns.filter(r => r.distance_mi! >= 12.8 && r.distance_mi! <= 13.4);
         if (halfRuns.length > 0) {
           const fastestHalf = halfRuns.reduce((best, run) => {
@@ -241,7 +247,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Best Run Pace (any run with best pace)
+        // Best Run Pace
         if (timedRuns.length > 0) {
           const fastestPaceRun = timedRuns.reduce((best, run) => {
             const runPace = getTimeSeconds(run)! / (run.distance_mi || 1);
@@ -261,10 +267,9 @@ export function usePersonalRecords() {
 
       // Process BIKE logs
       if (bikeLogs && bikeLogs.length > 0) {
-        // Filter to rides with valid time data
         const timedRides = bikeLogs.filter(r => r.distance_mi && r.distance_mi > 0 && getTimeSeconds(r));
 
-        // Longest Ride (by distance)
+        // Longest Ride
         const longestRide = bikeLogs.reduce((best, ride) => 
           (ride.distance_mi || 0) > (best.distance_mi || 0) ? ride : best
         );
@@ -279,10 +284,10 @@ export function usePersonalRecords() {
           });
         }
 
-        // Best Ride Pace/Speed (any ride with best speed)
+        // Best Avg Speed
         if (timedRides.length > 0) {
           const fastestRide = timedRides.reduce((best, ride) => {
-            const rideSpeed = (ride.distance_mi || 0) / (getTimeSeconds(ride)! / 3600); // mph
+            const rideSpeed = (ride.distance_mi || 0) / (getTimeSeconds(ride)! / 3600);
             const bestSpeed = (best.distance_mi || 0) / (getTimeSeconds(best)! / 3600);
             return rideSpeed > bestSpeed ? ride : best;
           });
@@ -297,7 +302,7 @@ export function usePersonalRecords() {
           });
         }
 
-        // Total Bike Mileage (sum of all rides)
+        // Total Bike Mileage
         const totalBikeMiles = bikeLogs.reduce((sum, ride) => sum + (ride.distance_mi || 0), 0);
         if (totalBikeMiles > 0) {
           prs.push({
@@ -305,6 +310,68 @@ export function usePersonalRecords() {
             value: `${totalBikeMiles.toFixed(1)} mi`,
             secondaryValue: `${bikeLogs.length} rides`,
             date: bikeLogs[0]?.session_date,
+            type: 'distance'
+          });
+        }
+      }
+
+      // Process SWIM logs
+      if (swimLogs && swimLogs.length > 0) {
+        const timedSwims = swimLogs.filter(s => s.distance_m && s.distance_m > 0 && getTimeSeconds(s));
+
+        // Helper: find fastest swim for a target distance with tolerance
+        const findFastestSwim = (targetM: number, toleranceM: number, label: string) => {
+          const matching = timedSwims.filter(s => 
+            s.distance_m! >= targetM - toleranceM && s.distance_m! <= targetM + toleranceM
+          );
+          if (matching.length > 0) {
+            const fastest = matching.reduce((best, swim) => {
+              // Normalize pace to per-100m for fair comparison
+              const swimPace = getTimeSeconds(swim)! / (swim.distance_m || targetM);
+              const bestPace = getTimeSeconds(best)! / (best.distance_m || targetM);
+              return swimPace < bestPace ? swim : best;
+            });
+            const timeSeconds = getTimeSeconds(fastest)!;
+            const per100m = timeSeconds / ((fastest.distance_m || targetM) / 100);
+            const per100Mins = Math.floor(per100m / 60);
+            const per100Secs = Math.round(per100m % 60);
+            prs.push({
+              label,
+              value: formatTime(timeSeconds),
+              secondaryValue: `${per100Mins}:${per100Secs.toString().padStart(2, '0')}/100m`,
+              date: fastest.session_date,
+              type: 'time'
+            });
+          }
+        };
+
+        findFastestSwim(400, 50, 'Fastest 400m Swim');
+        findFastestSwim(800, 50, 'Fastest 800m Swim');
+        findFastestSwim(1600, 100, 'Fastest 1600m Swim');
+
+        // Longest Swim
+        const longestSwim = swimLogs.reduce((best, swim) =>
+          (swim.distance_m || 0) > (best.distance_m || 0) ? swim : best
+        );
+        if (longestSwim.distance_m && longestSwim.distance_m > 0) {
+          const timeSeconds = getTimeSeconds(longestSwim);
+          prs.push({
+            label: 'Longest Swim',
+            value: `${longestSwim.distance_m}m`,
+            secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
+            date: longestSwim.session_date,
+            type: 'distance'
+          });
+        }
+
+        // Total Swim Distance
+        const totalSwimM = swimLogs.reduce((sum, swim) => sum + (swim.distance_m || 0), 0);
+        if (totalSwimM > 0) {
+          prs.push({
+            label: 'Total Swim Distance',
+            value: `${totalSwimM.toLocaleString()}m`,
+            secondaryValue: `${swimLogs.length} sessions`,
+            date: swimLogs[0]?.session_date,
             type: 'distance'
           });
         }
