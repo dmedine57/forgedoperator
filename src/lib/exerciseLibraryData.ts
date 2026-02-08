@@ -3,7 +3,7 @@
  * Static definitions for all exercises used across lifting and CrossFit programs
  */
 
-export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild' | 'hyrox';
+export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild' | 'hyrox' | 'swim';
 export type MovementPattern = 'squat' | 'hinge' | 'push' | 'pull' | 'carry' | 'core' | 'monostructural' | 'olympic' | 'gymnastics' | 'accessory' | 'mobility';
 
 export interface ExerciseLibraryItem {
@@ -2795,3 +2795,167 @@ const HYROX_EXERCISES: ExerciseLibraryItem[] = [
 
 // Add HYROX exercises to the main library
 EXERCISE_LIBRARY.push(...HYROX_EXERCISES);
+
+// ============ SWIM EXERCISES ============
+const SWIM_EXERCISES: ExerciseLibraryItem[] = [
+  {
+    key: 'catch_up_drill',
+    name: 'Catch-Up Drill',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool'],
+    primaryMuscles: ['lats', 'shoulders'],
+    secondaryMuscles: ['core', 'triceps'],
+    description: 'A freestyle drill where one hand stays extended in front until the other hand "catches up" to meet it. Forces you to complete each stroke fully before starting the next, improving timing and reach.',
+    coachingCues: [
+      'Keep lead arm fully extended and still until the other hand touches it',
+      'Rotate your body with each stroke — don\'t swim flat',
+      'Exhale steadily underwater between strokes',
+      'Focus on a long, smooth reach with each arm entry',
+      'Keep a gentle kick throughout — legs stay relaxed'
+    ],
+    commonMistakes: [
+      'Starting the next stroke before the recovering hand arrives',
+      'Dropping the lead arm below shoulder level',
+      'Holding breath instead of exhaling underwater',
+      'Flat body position with no rotation',
+      'Rushing — this drill is about patience, not speed'
+    ],
+    scalingOptions: ['Use fins for easier body position', 'Do 25m repeats with rest', 'Alternate drill/swim laps'],
+    substitutions: ['Fingertip Drag Drill', '3/4 Catch-Up (start next stroke slightly early)', 'Single-Arm Freestyle']
+  },
+  {
+    key: 'fingertip_drag',
+    name: 'Fingertip Drag Drill',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool'],
+    primaryMuscles: ['shoulders', 'lats'],
+    secondaryMuscles: ['triceps', 'core'],
+    description: 'A freestyle drill where you drag your fingertips along the water surface during the recovery phase. Promotes a high elbow recovery and relaxed arm swing, improving stroke efficiency.',
+    coachingCues: [
+      'Keep elbow high — fingertips skim the surface lightly',
+      'Relax the hand and wrist completely during recovery',
+      'Enter the water fingertips-first, reaching forward',
+      'Rotate hips and shoulders together with each stroke',
+      'Maintain a steady, relaxed kick'
+    ],
+    commonMistakes: [
+      'Lifting the entire arm out of the water instead of dragging',
+      'Tensing the hand and forearm during recovery',
+      'Dropping the elbow below the hand',
+      'Entering the water with a flat palm slap',
+      'Forgetting to breathe rhythmically'
+    ],
+    scalingOptions: ['Use fins for stability', 'Alternate 25m drill / 25m swim', 'Start with fist drill first'],
+    substitutions: ['Catch-Up Drill', 'Zipper Drill', 'Single-Arm Freestyle']
+  },
+  {
+    key: 'freestyle_breathing',
+    name: 'Freestyle Breathing',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool'],
+    primaryMuscles: ['core', 'obliques'],
+    secondaryMuscles: ['neck', 'shoulders'],
+    description: 'Bilateral or unilateral breathing technique for freestyle. Proper breathing is the single most important skill for distance swimming — it determines your comfort, rhythm, and endurance in the water.',
+    coachingCues: [
+      'Exhale continuously through nose/mouth while face is in water',
+      'Turn head to breathe — don\'t lift it',
+      'One goggle stays in the water during the breath',
+      'Breathe into the pocket created by your bow wave',
+      'Inhale quickly through mouth, exhale slowly underwater',
+      'Practice bilateral breathing (every 3 strokes) for balance'
+    ],
+    commonMistakes: [
+      'Holding breath underwater then gasping at the surface',
+      'Lifting the entire head to breathe (causes hips to sink)',
+      'Over-rotating or looking forward during the breath',
+      'Only breathing to one side (creates asymmetric stroke)',
+      'Breathing too frequently out of anxiety — trust the exhale'
+    ],
+    scalingOptions: ['Start breathing every 2 strokes on one side', 'Use a kickboard for isolated breathing practice', 'Practice exhale drills standing in shallow end'],
+    substitutions: ['Side Kick Drill', 'Rotary Breathing Drill', '6-3-6 Drill']
+  },
+  {
+    key: 'freestyle_swim',
+    name: 'Freestyle (Front Crawl)',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool'],
+    primaryMuscles: ['lats', 'shoulders', 'triceps'],
+    secondaryMuscles: ['core', 'hip flexors', 'quadriceps'],
+    description: 'The primary stroke for distance swimming. An alternating arm stroke with a flutter kick and rotational breathing. The foundation of the 1600m Swim Operator program.',
+    coachingCues: [
+      'Enter water with fingertips, reach forward before pulling',
+      'Pull with high elbow — hand stays below elbow throughout',
+      'Rotate from hips, not just shoulders',
+      'Keep a steady 2-beat or 6-beat kick',
+      'Head position: look down, not forward',
+      'Streamline off every wall'
+    ],
+    commonMistakes: [
+      'Crossing over the center line with hand entry',
+      'Pulling with a straight arm (no early vertical forearm)',
+      'Kicking from the knees instead of the hips',
+      'Head too high — creates drag and sinks legs',
+      'Sprinting the first 100m and dying at 400m'
+    ],
+    scalingOptions: ['Pull buoy to isolate upper body', 'Paddles for strength emphasis', 'Fins for kick assistance'],
+    substitutions: ['Catch-Up Drill', 'Single-Arm Freestyle', 'Tarzan Drill (head-up freestyle)']
+  },
+  {
+    key: 'side_kick_drill',
+    name: 'Side Kick Drill',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool'],
+    primaryMuscles: ['core', 'obliques', 'hip flexors'],
+    secondaryMuscles: ['quadriceps', 'glutes'],
+    description: 'A body position drill where you kick on your side with one arm extended and the other resting on your hip. Builds rotational awareness and a strong kick foundation for distance freestyle.',
+    coachingCues: [
+      'Stack shoulders vertically — bottom shoulder points to pool floor',
+      'Keep extended arm just below the surface, reaching forward',
+      'Kick from the hips with a narrow, steady flutter',
+      'Breathe by turning head slightly — don\'t lift',
+      'Switch sides every 25m to build bilateral balance'
+    ],
+    commonMistakes: [
+      'Rolling onto stomach instead of staying on side',
+      'Bending at the waist instead of staying long',
+      'Wide, splashy kick instead of tight flutter',
+      'Extended arm sinking too deep',
+      'Holding breath instead of exhaling underwater'
+    ],
+    scalingOptions: ['Use fins for easier propulsion', 'Use a kickboard for support', 'Do 25m repeats with generous rest'],
+    substitutions: ['6-3-6 Drill', 'Catch-Up Drill', 'Freestyle Breathing Drill']
+  },
+  {
+    key: 'pull_buoy_swim',
+    name: 'Pull Buoy Swim',
+    modality: 'swim',
+    movementPattern: 'monostructural',
+    equipment: ['pool', 'pull buoy'],
+    primaryMuscles: ['lats', 'shoulders', 'triceps'],
+    secondaryMuscles: ['core', 'pectorals'],
+    description: 'Swimming freestyle with a pull buoy between your thighs to eliminate the kick and isolate your upper body pull. Excellent for building arm strength and improving body position awareness.',
+    coachingCues: [
+      'Place pull buoy between upper thighs, not knees',
+      'Focus on a strong catch and high-elbow pull',
+      'Keep core engaged — don\'t let hips sway side to side',
+      'Maintain rotation even without kicking',
+      'Use this to practice pacing — it\'s harder than you think'
+    ],
+    commonMistakes: [
+      'Placing buoy too low (between ankles)',
+      'Losing body rotation without the kick to drive it',
+      'Pulling too wide — keep hands inside shoulder width',
+      'Going too fast — use it for technique, not speed',
+      'Forgetting to breathe bilaterally'
+    ],
+    scalingOptions: ['Add paddles for extra resistance', 'Alternate 50m pull / 50m swim', 'Use ankle band for advanced challenge'],
+    substitutions: ['Freestyle Swim', 'Catch-Up Drill', 'Fingertip Drag Drill']
+  }
+];
+
+EXERCISE_LIBRARY.push(...SWIM_EXERCISES);
