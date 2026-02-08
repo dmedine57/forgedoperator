@@ -32,6 +32,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import KilroyFooter from '@/components/KilroyFooter';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 // Helper to find matching library entry for an exercise
 function findLibraryEntry(exerciseName: string) {
@@ -339,6 +340,12 @@ export default function RebuildDay() {
             </CardContent>
           </Card>
         )}
+
+        {/* Muscle Map */}
+        <WorkoutMuscleMap 
+          modality="rebuild" 
+          exercises={session.exercises.map(e => e.name)} 
+        />
 
         {/* Already Completed Message */}
         {isCompleted && !isPreview && (

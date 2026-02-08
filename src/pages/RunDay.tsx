@@ -27,6 +27,7 @@ import {
   MapPin
 } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -258,6 +259,11 @@ export default function RunDay() {
               )}
             </CardContent>
           </Card>
+
+          {/* Muscle Map */}
+          <div className="mt-4">
+            <WorkoutMuscleMap modality="run" />
+          </div>
 
           <Button 
             variant="outline" 

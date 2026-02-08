@@ -26,6 +26,7 @@ import FloatingRestTimer from '@/components/FloatingRestTimer';
 import KilroyFooter from '@/components/KilroyFooter';
 import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { TabataTimer } from '@/components/TabataTimer';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -493,6 +494,12 @@ export default function WorkoutDay() {
                   )}
                 </div>
               )}
+
+              {/* Muscle Map */}
+              <WorkoutMuscleMap 
+                modality="strength" 
+                exercises={draftState.exercises.map(ex => ex.exerciseName)} 
+              />
 
               {/* After Action Notes */}
               <div className="space-y-2">

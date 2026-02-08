@@ -24,6 +24,7 @@ import DraftResumeBanner from "@/components/DraftResumeBanner";
 import { startOfWeek, addDays, format } from "date-fns";
 import { ArrowLeft, Play, Check, Clock, Target, Bike, TrendingUp, MapPin, Timer, AlertCircle } from "lucide-react";
 import KilroyFooter from "@/components/KilroyFooter";
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -382,6 +383,11 @@ export default function BikeDay() {
               )}
             </CardContent>
           </Card>
+
+          {/* Muscle Map */}
+          <div className="mt-4">
+            <WorkoutMuscleMap modality="bike" />
+          </div>
 
           <Button variant="outline" className="w-full mt-6 font-mono" onClick={() => navigate("/week")}>
             <ArrowLeft className="w-4 h-4 mr-2" />

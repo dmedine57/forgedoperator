@@ -34,6 +34,7 @@ import {
   Timer
 } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -370,6 +371,8 @@ export default function HyroxDay() {
                   {(summaryData.scale_option || scaleOption || 'rx').toUpperCase()}
                 </Badge>
               </div>
+              {/* Muscle Map */}
+              <WorkoutMuscleMap modality="hyrox" />
               {(summaryData.notes || notes) && (
                 <div className="bg-muted/30 rounded-lg p-3">
                   <p className="text-xs font-mono text-muted-foreground mb-1">AFTER ACTION NOTES</p>
