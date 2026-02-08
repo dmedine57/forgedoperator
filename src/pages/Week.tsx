@@ -9,6 +9,7 @@ import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useRebuildData } from '@/hooks/useRebuildData';
 import { useHyroxData } from '@/hooks/useHyroxData';
+import { useSwimmingData } from '@/hooks/useSwimmingData';
 import { useFatigueWarnings } from '@/hooks/useFatigueWarnings';
 
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
@@ -16,9 +17,10 @@ import { toast } from 'sonner';
 import { CONDITIONING_TEMPLATES } from '@/lib/conditioningTemplates';
 import { RUN_TEMPLATES } from '@/lib/runTemplates';
 import { BIKE_TEMPLATES } from '@/lib/cyclingTemplates';
+import { SWIM_TEMPLATES } from '@/lib/swimTemplates';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { User, Calendar, Dumbbell, Clock, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, Heart, CheckCircle2 } from 'lucide-react';
+import { User, Calendar, Dumbbell, Clock, ChevronRight, ChevronLeft, AlertTriangle, Sparkles, X, Zap, Footprints, Trophy, Bike, Flame, Heart, CheckCircle2, Waves } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
@@ -45,6 +47,7 @@ export default function Week() {
   const { crossfitPlanEnabled, isCrossFitDay, getCrossFitSessionForDay, crossfitDays, planKey: crossfitPlanKey, currentWeekNumber: crossfitWeekNumber } = useCrossFitData();
   const { rebuildPlanEnabled, isRebuildDay, getRebuildSessionForDay } = useRebuildData();
   const { hyroxPlanEnabled, isHyroxDay, getHyroxSessionForDay, planKey: hyroxPlanKey, currentWeekNumber: hyroxWeekNumber } = useHyroxData();
+  const { swimPlanEnabled, isSwimDay, getSwimSessionForDayIndex } = useSwimmingData();
   // Pass both lifting and crossfit days as "occupied" days for conditioning
   const effectiveTrainingDays = crossfitPlanEnabled ? crossfitDays : trainingDays;
   const { getConditioningForDay, isConditioningDay } = useConditioningData(
@@ -384,21 +387,24 @@ export default function Week() {
             const crossfitSession = isCrossFitDay(index) ? getCrossFitSessionForDay(index) : null;
             const rebuildSession = isRebuildDay(index) ? getRebuildSessionForDay(index) : null;
             const hyroxSession = isHyroxDay(index) ? getHyroxSessionForDay(index) : null;
-            // Only show conditioning if it's a conditioning day AND not a run/bike/crossfit/rebuild/hyrox day
-            const conditioningType = isConditioningDay(index) && !runSession && !bikeInfo && !crossfitSession && !rebuildSession && !hyroxSession ? getConditioningForDay(index) : null;
+            const swimInfo = isSwimDay(index) ? getSwimSessionForDayIndex(index) : null;
+            const swimTemplate = swimInfo?.sessionType ? SWIM_TEMPLATES[swimInfo.sessionType] : null;
+            // Only show conditioning if it's a conditioning day AND not a run/bike/crossfit/rebuild/hyrox/swim day
+            const conditioningType = isConditioningDay(index) && !runSession && !bikeInfo && !crossfitSession && !rebuildSession && !hyroxSession && !swimInfo ? getConditioningForDay(index) : null;
             const conditioning = conditioningType ? CONDITIONING_TEMPLATES[conditioningType] : null;
             
             // Get fatigue warning for this day (but not today, that's shown above)
             const dayWarning = isCurrentWeek && index !== today ? getMostSevereWarning(index) : null;
             
             // Cards to show for this day
-            const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'conditioning' | 'crossfit' | 'rebuild' | 'hyrox'; data: any }> = [];
+            const cards: Array<{ type: 'lift' | 'run' | 'bike' | 'swim' | 'conditioning' | 'crossfit' | 'rebuild' | 'hyrox'; data: any }> = [];
             if (workout) cards.push({ type: 'lift', data: workout });
             if (crossfitSession) cards.push({ type: 'crossfit', data: crossfitSession });
             if (rebuildSession) cards.push({ type: 'rebuild', data: rebuildSession });
             if (hyroxSession) cards.push({ type: 'hyrox', data: hyroxSession });
             if (runTemplate) cards.push({ type: 'run', data: runTemplate });
             if (bikeTemplate) cards.push({ type: 'bike', data: bikeTemplate });
+            if (swimTemplate) cards.push({ type: 'swim', data: swimTemplate });
             if (conditioning) cards.push({ type: 'conditioning', data: conditioning });
             
             // No content = rest day
@@ -438,7 +444,7 @@ export default function Week() {
                   
                    // For run/bike/crossfit/conditioning/rebuild/hyrox, check directly by date (only for current week)
                    let isSessionCompleted = false;
-                   if (isCurrentWeek && (card.type === 'run' || card.type === 'bike' || card.type === 'crossfit' || card.type === 'conditioning' || card.type === 'rebuild' || card.type === 'hyrox')) {
+                   if (isCurrentWeek && (card.type === 'run' || card.type === 'bike' || card.type === 'swim' || card.type === 'crossfit' || card.type === 'conditioning' || card.type === 'rebuild' || card.type === 'hyrox')) {
                      const targetDate = addDays(displayedWeekStart, index);
                      isSessionCompleted = isDateCompleted(targetDate, card.type);
                    }
@@ -456,6 +462,7 @@ export default function Week() {
                     if (card.type === 'lift') navigate(`/workout/${index}${previewParam}`);
                     else if (card.type === 'run') navigate(`/run/${index}${previewParam}`);
                     else if (card.type === 'bike') navigate(`/bike/${index}${previewParam}`);
+                    else if (card.type === 'swim') navigate(`/swim/${index}${previewParam}`);
                     else if (card.type === 'crossfit') navigate(`/crossfit/${index}${previewParam}`);
                     else if (card.type === 'rebuild') navigate(`/rebuild/${index}${previewParam}`);
                     else if (card.type === 'hyrox') navigate(`/hyrox/${index}${previewParam}`);
@@ -484,6 +491,8 @@ export default function Week() {
                               ? 'bg-green-600/20 text-green-400'
                               : card.type === 'bike'
                               ? 'bg-blue-600/20 text-blue-400'
+                              : card.type === 'swim'
+                              ? 'bg-cyan-600/20 text-cyan-400'
                               : card.type === 'crossfit'
                               ? 'bg-orange-600/20 text-orange-400'
                               : card.type === 'rebuild'
@@ -510,6 +519,8 @@ export default function Week() {
                                 ? `Run Mission • ${card.data.duration}`
                                 : card.type === 'bike'
                                 ? `Bike Mission • ${card.data.duration}`
+                                : card.type === 'swim'
+                                ? `Swim Mission • ${card.data.duration}`
                                 : card.type === 'crossfit'
                                 ? `CrossFit • ${card.data.duration}`
                                 : card.type === 'rebuild'
@@ -529,6 +540,8 @@ export default function Week() {
                             <Footprints className="w-5 h-5 text-green-500" />
                           ) : card.type === 'bike' ? (
                             <Bike className="w-5 h-5 text-blue-500" />
+                          ) : card.type === 'swim' ? (
+                            <Waves className="w-5 h-5 text-cyan-500" />
                           ) : card.type === 'crossfit' ? (
                             <Flame className="w-5 h-5 text-orange-500" />
                           ) : card.type === 'rebuild' ? (

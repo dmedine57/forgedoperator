@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { emitPlanChange, onPlanChange } from '@/lib/planChangeEvent';
 
-export type Modality = 'lift' | 'run' | 'bike' | 'crossfit' | 'hyrox' | 'rebuild';
+export type Modality = 'lift' | 'run' | 'bike' | 'crossfit' | 'hyrox' | 'rebuild' | 'swim';
 
 export interface TrackSetting {
   id: string;
@@ -37,6 +37,12 @@ interface UseTrackSettingsReturn {
   bikeDaysPerWeek: number;
   bikeStartDate: string | null;
   
+  // Swim settings
+  swimEnabled: boolean;
+  swimTemplateKey: string | null;
+  swimDays: number[];
+  swimStartDate: string | null;
+  
   // State
   isLoading: boolean;
   
@@ -50,6 +56,10 @@ interface UseTrackSettingsReturn {
   setBikeDays: (days: number[]) => Promise<void>;
   setBikeDaysPerWeek: (count: number) => Promise<void>;
   
+  setSwimEnabled: (enabled: boolean) => Promise<void>;
+  setSwimTemplateKey: (key: string) => Promise<void>;
+  setSwimDays: (days: number[]) => Promise<void>;
+  
   // Full update for complex changes
   updateTrackSetting: (modality: Modality, updates: Partial<Omit<TrackSetting, 'id' | 'user_id' | 'modality' | 'updated_at'>>) => Promise<{ error: Error | null }>;
   
@@ -59,6 +69,7 @@ interface UseTrackSettingsReturn {
 
 const DEFAULT_RUN_TEMPLATE = 'run_base_3';
 const DEFAULT_BIKE_TEMPLATE = 'bike_base_2';
+const DEFAULT_SWIM_TEMPLATE = 'swim_1600_2d';
 
 export function useTrackSettings(): UseTrackSettingsReturn {
   const { user } = useAuth();
@@ -195,6 +206,13 @@ export function useTrackSettings(): UseTrackSettingsReturn {
   const bikeDaysPerWeek = bikeSetting?.days_per_week ?? 2;
   const bikeStartDate = bikeSetting?.start_date ?? null;
 
+  // Swim getters
+  const swimSetting = getSetting('swim');
+  const swimEnabled = swimSetting?.enabled ?? false;
+  const swimTemplateKey = swimSetting?.template_key ?? DEFAULT_SWIM_TEMPLATE;
+  const swimDays = swimSetting?.training_days ?? [];
+  const swimStartDate = swimSetting?.start_date ?? null;
+
   // Run setters
   const setRunEnabled = useCallback(async (enabled: boolean) => {
     await upsertSetting('run', { 
@@ -251,6 +269,28 @@ export function useTrackSettings(): UseTrackSettingsReturn {
     });
   }, [upsertSetting, bikeDays]);
 
+  // Swim setters
+  const setSwimEnabled = useCallback(async (enabled: boolean) => {
+    await upsertSetting('swim', {
+      enabled,
+      template_key: swimTemplateKey || DEFAULT_SWIM_TEMPLATE,
+    });
+  }, [upsertSetting, swimTemplateKey]);
+
+  const setSwimTemplateKey = useCallback(async (key: string) => {
+    await upsertSetting('swim', {
+      template_key: key,
+      start_date: new Date().toISOString().split('T')[0],
+    });
+  }, [upsertSetting]);
+
+  const setSwimDays = useCallback(async (days: number[]) => {
+    await upsertSetting('swim', {
+      training_days: days,
+      enabled: true,
+    });
+  }, [upsertSetting]);
+
   return {
     // Run
     runEnabled,
@@ -264,6 +304,12 @@ export function useTrackSettings(): UseTrackSettingsReturn {
     bikeDays,
     bikeDaysPerWeek,
     bikeStartDate,
+
+    // Swim
+    swimEnabled,
+    swimTemplateKey,
+    swimDays,
+    swimStartDate,
     
     // State
     isLoading,
@@ -276,6 +322,9 @@ export function useTrackSettings(): UseTrackSettingsReturn {
     setBikeTemplateKey,
     setBikeDays,
     setBikeDaysPerWeek,
+    setSwimEnabled,
+    setSwimTemplateKey,
+    setSwimDays,
     updateTrackSetting: upsertSetting,
     refetch: fetchSettings,
   };

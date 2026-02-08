@@ -493,6 +493,7 @@ export type Database = {
           run_baselines: Json | null
           run_plan_key: string | null
           session_length_pref: string | null
+          swim_plan_key: string | null
           training_days: number[] | null
           training_focus: string | null
           updated_at: string | null
@@ -528,6 +529,7 @@ export type Database = {
           run_baselines?: Json | null
           run_plan_key?: string | null
           session_length_pref?: string | null
+          swim_plan_key?: string | null
           training_days?: number[] | null
           training_focus?: string | null
           updated_at?: string | null
@@ -563,6 +565,7 @@ export type Database = {
           run_baselines?: Json | null
           run_plan_key?: string | null
           session_length_pref?: string | null
+          swim_plan_key?: string | null
           training_days?: number[] | null
           training_focus?: string | null
           updated_at?: string | null
@@ -909,6 +912,57 @@ export type Database = {
           trial_used_at?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      swim_logs: {
+        Row: {
+          created_at: string
+          distance_m: number | null
+          duration_min: number | null
+          id: string
+          notes: string | null
+          plan_key: string | null
+          program_instance_id: string | null
+          rpe: number | null
+          scheduled_session_id: string | null
+          session_date: string
+          session_type: string
+          time_seconds: number | null
+          user_id: string
+          week_number: number | null
+        }
+        Insert: {
+          created_at?: string
+          distance_m?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date: string
+          session_type: string
+          time_seconds?: number | null
+          user_id: string
+          week_number?: number | null
+        }
+        Update: {
+          created_at?: string
+          distance_m?: number | null
+          duration_min?: number | null
+          id?: string
+          notes?: string | null
+          plan_key?: string | null
+          program_instance_id?: string | null
+          rpe?: number | null
+          scheduled_session_id?: string | null
+          session_date?: string
+          session_type?: string
+          time_seconds?: number | null
+          user_id?: string
+          week_number?: number | null
         }
         Relationships: []
       }

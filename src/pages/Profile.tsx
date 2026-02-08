@@ -9,6 +9,7 @@ import { useCyclingData } from '@/hooks/useCyclingData';
 import { useCrossFitData } from '@/hooks/useCrossFitData';
 import { useRebuildData } from '@/hooks/useRebuildData';
 import { useHyroxData } from '@/hooks/useHyroxData';
+import { useSwimmingData } from '@/hooks/useSwimmingData';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +50,7 @@ import BikePlanSettings from '@/components/BikePlanSettings';
 import CrossFitPlanSettings from '@/components/CrossFitPlanSettings';
 import RebuildPlanSettings from '@/components/RebuildPlanSettings';
 import HyroxPlanSettings from '@/components/HyroxPlanSettings';
+import SwimPlanSettings from '@/components/SwimPlanSettings';
 import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
 import KilroyFooter from '@/components/KilroyFooter';
@@ -124,6 +126,18 @@ export default function Profile() {
     setHyroxDays,
     markExplanationSeen: markHyroxExplanationSeen,
   } = useHyroxData();
+  const {
+    swimPlanEnabled,
+    swimPlanKey,
+    swimDays,
+    daysPerWeek: swimDaysPerWeek,
+    hasSeenExplanation: swimHasSeenExplanation,
+    currentWeekNumber: swimCurrentWeekNumber,
+    setSwimPlanEnabled,
+    setSwimPlanKey,
+    setSwimDays,
+    markExplanationSeen: markSwimExplanationSeen,
+  } = useSwimmingData();
   const { toast } = useToast();
   
   const [trainingFocus, setTrainingFocus] = useState<TrainingFocus>(profile?.training_focus || 'strength');
@@ -548,6 +562,20 @@ export default function Profile() {
           onPlanKeyChange={setHyroxPlanKey}
           onHyroxDaysChange={setHyroxDays}
           onExplanationSeen={markHyroxExplanationSeen}
+        />
+
+        {/* Swim Plan Settings */}
+        <SwimPlanSettings
+          enabled={swimPlanEnabled}
+          planKey={swimPlanKey}
+          swimDays={swimDays}
+          daysPerWeek={swimDaysPerWeek}
+          hasSeenExplanation={swimHasSeenExplanation}
+          currentWeekNumber={swimCurrentWeekNumber}
+          onEnabledChange={setSwimPlanEnabled}
+          onPlanKeyChange={setSwimPlanKey}
+          onSwimDaysChange={setSwimDays}
+          onExplanationSeen={markSwimExplanationSeen}
         />
 
         {/* Body Stats Card */}

@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from './useAuth';
 import { startOfWeek, endOfWeek, format } from 'date-fns';
 
-export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning' | 'rebuild' | 'hyrox';
+export type CompletionModality = 'lift' | 'run' | 'bike' | 'crossfit' | 'conditioning' | 'rebuild' | 'hyrox' | 'swim';
 
 export interface CompletionInfo {
   modality: CompletionModality;
@@ -56,7 +56,7 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
       const endStr = format(weekEnd, 'yyyy-MM-dd');
 
       // Query all log tables in parallel for this week
-      const [runResult, bikeResult, crossfitResult, conditioningResult, rebuildResult, hyroxResult] = await Promise.all([
+      const [runResult, bikeResult, crossfitResult, conditioningResult, rebuildResult, hyroxResult, swimResult] = await Promise.all([
         supabase
           .from('run_logs')
           .select('session_date, session_type, duration_min, distance_mi, rpe, notes')
@@ -93,6 +93,13 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
         supabase
           .from('hyrox_logs')
           .select('session_date, day_number, week_number, scale_option, conditioning_score, rpe, notes')
+          .eq('user_id', user.id)
+          .gte('session_date', startStr)
+          .lte('session_date', endStr),
+        // Swim logs
+        supabase
+          .from('swim_logs')
+          .select('session_date, session_type, duration_min, distance_m, rpe, notes')
           .eq('user_id', user.id)
           .gte('session_date', startStr)
           .lte('session_date', endStr),
@@ -219,6 +226,27 @@ export function useSessionCompletions(): UseSessionCompletionsReturn {
                 week_number: log.week_number,
                 scale_option: log.scale_option,
                 conditioning_score: log.conditioning_score,
+                rpe: log.rpe,
+                notes: log.notes,
+              },
+            });
+          }
+        });
+      }
+
+      // Process swim logs
+      if (swimResult.data) {
+        const swimDates = new Set<string>();
+        swimResult.data.forEach(log => {
+          if (!swimDates.has(log.session_date)) {
+            swimDates.add(log.session_date);
+            allCompletions.push({
+              modality: 'swim',
+              session_date: log.session_date,
+              summary: {
+                session_type: log.session_type,
+                duration_min: log.duration_min,
+                distance_m: log.distance_m,
                 rpe: log.rpe,
                 notes: log.notes,
               },
