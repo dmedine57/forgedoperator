@@ -8,6 +8,7 @@ export interface WeeklyMileageData {
   weekLabel: string;
   runMiles: number;
   bikeMiles: number;
+  swimMeters: number;
   totalMiles: number;
 }
 
@@ -23,6 +24,7 @@ export interface CardioProgressData {
   paceProgress: PaceProgressData[];
   totalRunMiles: number;
   totalBikeMiles: number;
+  totalSwimMeters: number;
   loading: boolean;
 }
 
@@ -38,6 +40,7 @@ export function useCardioProgress(): CardioProgressData {
   const [paceProgress, setPaceProgress] = useState<PaceProgressData[]>([]);
   const [totalRunMiles, setTotalRunMiles] = useState(0);
   const [totalBikeMiles, setTotalBikeMiles] = useState(0);
+  const [totalSwimMeters, setTotalSwimMeters] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const fetchProgressData = useCallback(async () => {
@@ -59,17 +62,25 @@ export function useCardioProgress(): CardioProgressData {
         .eq('user_id', user.id)
         .order('session_date', { ascending: true });
 
+      // Fetch swim logs
+      const { data: swimLogs, error: swimError } = await supabase
+        .from('swim_logs')
+        .select('session_date, distance_m')
+        .eq('user_id', user.id)
+        .order('session_date', { ascending: true });
+
       if (runError) throw runError;
       if (bikeError) throw bikeError;
+      if (swimError) throw swimError;
 
       // Aggregate by week for mileage chart
-      const weeklyMap = new Map<string, { runMiles: number; bikeMiles: number }>();
+      const weeklyMap = new Map<string, { runMiles: number; bikeMiles: number; swimMeters: number }>();
 
       // Process run logs for mileage
       (runLogs || []).forEach(log => {
         if (!log.session_date || !log.distance_mi) return;
         const weekStart = format(startOfWeek(parseISO(log.session_date), { weekStartsOn: 0 }), 'yyyy-MM-dd');
-        const existing = weeklyMap.get(weekStart) || { runMiles: 0, bikeMiles: 0 };
+        const existing = weeklyMap.get(weekStart) || { runMiles: 0, bikeMiles: 0, swimMeters: 0 };
         existing.runMiles += log.distance_mi;
         weeklyMap.set(weekStart, existing);
       });
@@ -78,8 +89,17 @@ export function useCardioProgress(): CardioProgressData {
       (bikeLogs || []).forEach(log => {
         if (!log.session_date || !log.distance_mi) return;
         const weekStart = format(startOfWeek(parseISO(log.session_date), { weekStartsOn: 0 }), 'yyyy-MM-dd');
-        const existing = weeklyMap.get(weekStart) || { runMiles: 0, bikeMiles: 0 };
+        const existing = weeklyMap.get(weekStart) || { runMiles: 0, bikeMiles: 0, swimMeters: 0 };
         existing.bikeMiles += log.distance_mi;
+        weeklyMap.set(weekStart, existing);
+      });
+
+      // Process swim logs for distance
+      (swimLogs || []).forEach(log => {
+        if (!log.session_date || !log.distance_m) return;
+        const weekStart = format(startOfWeek(parseISO(log.session_date), { weekStartsOn: 0 }), 'yyyy-MM-dd');
+        const existing = weeklyMap.get(weekStart) || { runMiles: 0, bikeMiles: 0, swimMeters: 0 };
+        existing.swimMeters += log.distance_m;
         weeklyMap.set(weekStart, existing);
       });
 
@@ -92,6 +112,7 @@ export function useCardioProgress(): CardioProgressData {
           weekLabel: format(parseISO(weekStart), 'MMM d'),
           runMiles: Math.round(data.runMiles * 10) / 10,
           bikeMiles: Math.round(data.bikeMiles * 10) / 10,
+          swimMeters: Math.round(data.swimMeters),
           totalMiles: Math.round((data.runMiles + data.bikeMiles) * 10) / 10,
         }));
 
@@ -120,8 +141,10 @@ export function useCardioProgress(): CardioProgressData {
       // Calculate totals
       const totalRun = (runLogs || []).reduce((sum, log) => sum + (log.distance_mi || 0), 0);
       const totalBike = (bikeLogs || []).reduce((sum, log) => sum + (log.distance_mi || 0), 0);
+      const totalSwim = (swimLogs || []).reduce((sum, log) => sum + (log.distance_m || 0), 0);
       setTotalRunMiles(Math.round(totalRun * 10) / 10);
       setTotalBikeMiles(Math.round(totalBike * 10) / 10);
+      setTotalSwimMeters(Math.round(totalSwim));
     } catch (err) {
       console.error('Error fetching cardio progress:', err);
     } finally {
@@ -133,5 +156,5 @@ export function useCardioProgress(): CardioProgressData {
     fetchProgressData();
   }, [fetchProgressData]);
 
-  return { weeklyMileage, paceProgress, totalRunMiles, totalBikeMiles, loading };
+  return { weeklyMileage, paceProgress, totalRunMiles, totalBikeMiles, totalSwimMeters, loading };
 }
