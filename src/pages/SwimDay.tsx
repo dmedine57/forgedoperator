@@ -12,8 +12,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { startOfWeek, addDays, format } from 'date-fns';
-import { ArrowLeft, Play, Check, Clock, Target, Waves, Timer, BookOpen } from 'lucide-react';
+import { ArrowLeft, Play, Check, Clock, Target, Waves, Timer, BookOpen, History } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
+import SwimHistoryDrawer from '@/components/SwimHistoryDrawer';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -54,6 +55,7 @@ export default function SwimDay() {
   const [rpe, setRpe] = useState('');
   const [notes, setNotes] = useState('');
   const [isLogging, setIsLogging] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   const isTestSwim = sessionType === 'test_1600m';
 
@@ -230,6 +232,9 @@ export default function SwimDay() {
             <h1 className="text-lg font-mono font-bold">{dayName.toUpperCase()}</h1>
             <p className="text-xs font-mono text-muted-foreground">SWIM MISSION • WEEK {weekNumber}</p>
           </div>
+          <Button variant="ghost" size="icon" onClick={() => setShowHistory(true)}>
+            <History className="w-5 h-5" />
+          </Button>
           <Waves className="w-6 h-6 text-primary" />
         </div>
       </header>
@@ -382,6 +387,7 @@ export default function SwimDay() {
         )}
       </main>
       <KilroyFooter />
+      <SwimHistoryDrawer isOpen={showHistory} onClose={() => setShowHistory(false)} />
     </div>
   );
 }
