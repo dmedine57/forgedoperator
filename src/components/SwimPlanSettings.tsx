@@ -137,8 +137,8 @@ export default function SwimPlanSettings({
   const handleDayPickerSave = async () => {
     if (pendingDays.length === daysPerWeek) {
       setIsSaving(true);
+      // setSwimDays already sets enabled: true, no need for a separate onEnabledChange call
       await onSwimDaysChange(pendingDays);
-      await onEnabledChange(true);
       setIsSaving(false);
       setShowDayPicker(false);
       toast({ title: 'Swim Plan Enabled', description: 'Your swim days have been saved.' });
