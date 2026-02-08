@@ -16,6 +16,7 @@ import { ExercisePicker } from '@/components/ExercisePicker';
 import { HyroxProgressCharts } from '@/components/HyroxProgressCharts';
 import { HyroxPRForm } from '@/components/HyroxPRForm';
 import { CardioProgressCharts } from '@/components/CardioProgressCharts';
+import { SwimProgressCharts } from '@/components/SwimProgressCharts';
 
 export default function PersonalRecords() {
   const navigate = useNavigate();
@@ -449,6 +450,9 @@ export default function PersonalRecords() {
             <TabsContent value="cardio" className="space-y-4">
               {/* Cardio Progress Charts */}
               <CardioProgressCharts />
+
+              {/* Swim Progress Charts */}
+              <SwimProgressCharts />
 
               {cardioPRs.length === 0 ? (
                 <Card className="bg-card/50 border-border/50">
