@@ -17,6 +17,7 @@ import WorkoutDay from "./pages/WorkoutDay";
 import ConditioningDay from "./pages/ConditioningDay";
 import RunDay from "./pages/RunDay";
 import BikeDay from "./pages/BikeDay";
+import SwimDay from "./pages/SwimDay";
 import CrossFitDay from "./pages/CrossFitDay";
 import RebuildDay from "./pages/RebuildDay";
 import HyroxDay from "./pages/HyroxDay";
@@ -108,6 +109,7 @@ function AppRouter() {
       <Route path="/conditioning/:dayIndex" element={<ConditioningDay />} />
       <Route path="/run/:dayIndex" element={<RunDay />} />
       <Route path="/bike/:dayIndex" element={<BikeDay />} />
+      <Route path="/swim/:dayIndex" element={<SwimDay />} />
       <Route path="/crossfit/:dayIndex" element={<CrossFitDay />} />
       <Route path="/rebuild/:dayIndex" element={<RebuildDay />} />
       <Route path="/hyrox/:dayIndex" element={<HyroxDay />} />
