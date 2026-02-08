@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useSwimmingData } from '@/hooks/useSwimmingData';
 import { useSessionCompletions } from '@/hooks/useSessionCompletions';
 import { useAuth } from '@/hooks/useAuth';
 import { SWIM_TEMPLATES, SwimPlanPrescription } from '@/lib/swimTemplates';
+import { EXERCISE_LIBRARY } from '@/lib/exerciseLibraryData';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -11,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { startOfWeek, addDays, format } from 'date-fns';
-import { ArrowLeft, Play, Check, Clock, Target, Waves, Timer } from 'lucide-react';
+import { ArrowLeft, Play, Check, Clock, Target, Waves, Timer, BookOpen } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -55,6 +56,41 @@ export default function SwimDay() {
   const [isLogging, setIsLogging] = useState(false);
 
   const isTestSwim = sessionType === 'test_1600m';
+
+  // Find relevant swim exercise library entries for the current prescription
+  const swimLibraryEntries = useMemo(() => {
+    const swimExercises = EXERCISE_LIBRARY.filter(e => e.modality === 'swim');
+    if (!prescription) return swimExercises.filter(e => e.key === 'freestyle_swim');
+    
+    const prescriptionText = `${prescription.warmup} ${prescription.drillSet || ''} ${prescription.mainSet} ${prescription.cooldown || ''}`.toLowerCase();
+    
+    const matched: typeof swimExercises = [];
+    // Always include freestyle for main swim sessions
+    const freestyle = swimExercises.find(e => e.key === 'freestyle_swim');
+    if (freestyle) matched.push(freestyle);
+    
+    // Match drills mentioned in prescription
+    if (prescriptionText.includes('catch-up') || prescriptionText.includes('catch up')) {
+      const entry = swimExercises.find(e => e.key === 'catch_up_drill');
+      if (entry) matched.push(entry);
+    }
+    if (prescriptionText.includes('fingertip drag') || prescriptionText.includes('fingertip')) {
+      const entry = swimExercises.find(e => e.key === 'fingertip_drag');
+      if (entry) matched.push(entry);
+    }
+    if (prescriptionText.includes('drill')) {
+      const breathing = swimExercises.find(e => e.key === 'freestyle_breathing');
+      if (breathing && !matched.includes(breathing)) matched.push(breathing);
+      const sideKick = swimExercises.find(e => e.key === 'side_kick_drill');
+      if (sideKick && !matched.includes(sideKick)) matched.push(sideKick);
+    }
+    if (prescriptionText.includes('pull')) {
+      const entry = swimExercises.find(e => e.key === 'pull_buoy_swim');
+      if (entry) matched.push(entry);
+    }
+    
+    return matched;
+  }, [prescription]);
 
   useEffect(() => {
     if (sessionType) {
@@ -244,6 +280,36 @@ export default function SwimDay() {
             )}
           </CardContent>
         </Card>
+
+        {/* Drill & Technique Reference */}
+        {swimLibraryEntries.length > 0 && (
+          <Card className="bg-card/50 border-border/50">
+            <CardHeader className="pb-2">
+              <CardTitle className="font-mono text-sm flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-primary" />
+                TECHNIQUE REFERENCE
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {swimLibraryEntries.map((entry) => (
+                <Link
+                  key={entry.key}
+                  to={`/exercise-library?search=${encodeURIComponent(entry.name)}&modality=swim`}
+                  className="flex items-center justify-between p-3 rounded bg-muted/30 hover:bg-muted/50 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <Waves className="w-4 h-4 text-primary" />
+                    <div>
+                      <p className="text-sm font-mono font-medium group-hover:text-primary transition-colors">{entry.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-1">{entry.coachingCues[0]}</p>
+                    </div>
+                  </div>
+                  <BookOpen className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors" />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Start / Log */}
         {!sessionStarted ? (
