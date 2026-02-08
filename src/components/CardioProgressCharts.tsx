@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { useCardioProgress } from '@/hooks/useCardioProgress';
-import { Loader2, TrendingUp, TrendingDown, Route, Bike, Activity } from 'lucide-react';
+import { Loader2, TrendingUp, TrendingDown, Route, Bike, Activity, Waves } from 'lucide-react';
 
 // Format seconds per mile to mm:ss
 function formatPace(seconds: number): string {
@@ -12,7 +12,7 @@ function formatPace(seconds: number): string {
 }
 
 export function CardioProgressCharts() {
-  const { weeklyMileage, paceProgress, totalRunMiles, totalBikeMiles, loading } = useCardioProgress();
+  const { weeklyMileage, paceProgress, totalRunMiles, totalBikeMiles, totalSwimMeters, loading } = useCardioProgress();
 
   if (loading) {
     return (
@@ -31,6 +31,7 @@ export function CardioProgressCharts() {
 
   const hasRunData = weeklyMileage.some(w => w.runMiles > 0);
   const hasBikeData = weeklyMileage.some(w => w.bikeMiles > 0);
+  const hasSwimData = weeklyMileage.some(w => w.swimMeters > 0);
   const hasPaceData = paceProgress.length > 0;
 
   // Check if pace is improving (lower is better)
@@ -40,21 +41,30 @@ export function CardioProgressCharts() {
   return (
     <div className="space-y-4">
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${hasSwimData ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <Card className="bg-card/50 border-border/50">
           <CardContent className="py-3 text-center">
             <Route className="w-4 h-4 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold font-mono text-primary">{totalRunMiles}</p>
-            <p className="text-xs font-mono text-muted-foreground">Total Run Miles</p>
+            <p className="text-xs font-mono text-muted-foreground">Run Miles</p>
           </CardContent>
         </Card>
         <Card className="bg-card/50 border-border/50">
           <CardContent className="py-3 text-center">
             <Bike className="w-4 h-4 mx-auto mb-1 text-chart-2" />
             <p className="text-2xl font-bold font-mono text-chart-2">{totalBikeMiles}</p>
-            <p className="text-xs font-mono text-muted-foreground">Total Bike Miles</p>
+            <p className="text-xs font-mono text-muted-foreground">Bike Miles</p>
           </CardContent>
         </Card>
+        {hasSwimData && (
+          <Card className="bg-card/50 border-border/50">
+            <CardContent className="py-3 text-center">
+              <Waves className="w-4 h-4 mx-auto mb-1 text-cyan-400" />
+              <p className="text-2xl font-bold font-mono text-cyan-400">{totalSwimMeters.toLocaleString()}</p>
+              <p className="text-xs font-mono text-muted-foreground">Swim Meters</p>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Running Pace Trend Chart */}
@@ -128,7 +138,7 @@ export function CardioProgressCharts() {
           <CardContent>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyMileage} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
+                <BarChart data={weeklyMileage} margin={{ top: 5, right: hasSwimData ? 5 : 5, left: -20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
                   <XAxis 
                     dataKey="weekLabel" 
@@ -137,11 +147,22 @@ export function CardioProgressCharts() {
                     tickLine={{ stroke: 'hsl(var(--border))' }}
                   />
                   <YAxis 
+                    yAxisId="left"
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={{ stroke: 'hsl(var(--border))' }}
                     tickLine={{ stroke: 'hsl(var(--border))' }}
                     tickFormatter={(val) => `${val}`}
                   />
+                  {hasSwimData && (
+                    <YAxis 
+                      yAxisId="right"
+                      orientation="right"
+                      tick={{ fontSize: 10, fill: '#22d3ee' }}
+                      axisLine={{ stroke: '#22d3ee' }}
+                      tickLine={{ stroke: '#22d3ee' }}
+                      tickFormatter={(val) => `${val}m`}
+                    />
+                  )}
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--card))',
@@ -151,14 +172,14 @@ export function CardioProgressCharts() {
                       fontSize: '12px'
                     }}
                     formatter={(value: number, name: string) => [
-                      `${value} mi`,
-                      name === 'runMiles' ? 'Run' : 'Bike'
+                      name === 'swimMeters' ? `${value}m` : `${value} mi`,
+                      name === 'runMiles' ? 'Run' : name === 'bikeMiles' ? 'Bike' : 'Swim'
                     ]}
                     labelFormatter={(label) => `Week of ${label}`}
                   />
                   <Legend 
                     wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace' }}
-                    formatter={(value) => value === 'runMiles' ? 'Run' : 'Bike'}
+                    formatter={(value) => value === 'runMiles' ? 'Run' : value === 'bikeMiles' ? 'Bike' : 'Swim'}
                   />
                   {hasRunData && (
                     <Bar 
@@ -166,6 +187,7 @@ export function CardioProgressCharts() {
                       fill="hsl(var(--primary))" 
                       radius={[4, 4, 0, 0]}
                       name="runMiles"
+                      yAxisId="left"
                     />
                   )}
                   {hasBikeData && (
@@ -174,6 +196,16 @@ export function CardioProgressCharts() {
                       fill="hsl(var(--chart-2))" 
                       radius={[4, 4, 0, 0]}
                       name="bikeMiles"
+                      yAxisId="left"
+                    />
+                  )}
+                  {hasSwimData && (
+                    <Bar 
+                      dataKey="swimMeters" 
+                      fill="#22d3ee"
+                      radius={[4, 4, 0, 0]}
+                      name="swimMeters"
+                      yAxisId="right"
                     />
                   )}
                 </BarChart>
