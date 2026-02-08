@@ -31,6 +31,7 @@ export interface CardioPR {
   secondaryValue?: string;
   date: string;
   type: 'time' | 'distance' | 'pace';
+  category?: 'run' | 'bike' | 'swim';
 }
 
 export interface MetconPR {
@@ -174,7 +175,8 @@ export function usePersonalRecords() {
             value: formatTime(timeSeconds),
             secondaryValue: calculatePace(fastestMile.distance_mi || 1, timeSeconds),
             date: fastestMile.session_date,
-            type: 'time'
+            type: 'time',
+            category: 'run'
           });
         }
 
@@ -192,7 +194,8 @@ export function usePersonalRecords() {
             value: formatTime(timeSeconds),
             secondaryValue: calculatePace(fastest5K.distance_mi || 3.1, timeSeconds),
             date: fastest5K.session_date,
-            type: 'time'
+            type: 'time',
+            category: 'run'
           });
         }
 
@@ -207,7 +210,8 @@ export function usePersonalRecords() {
             value: `${longestRun.distance_mi.toFixed(2)} mi`,
             secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
             date: longestRun.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'run'
           });
         }
 
@@ -225,7 +229,8 @@ export function usePersonalRecords() {
             value: formatTime(timeSeconds),
             secondaryValue: calculatePace(fastest10K.distance_mi || 6.2, timeSeconds),
             date: fastest10K.session_date,
-            type: 'time'
+            type: 'time',
+            category: 'run'
           });
         }
 
@@ -243,7 +248,8 @@ export function usePersonalRecords() {
             value: formatTime(timeSeconds),
             secondaryValue: calculatePace(fastestHalf.distance_mi || 13.1, timeSeconds),
             date: fastestHalf.session_date,
-            type: 'time'
+            type: 'time',
+            category: 'run'
           });
         }
 
@@ -260,7 +266,8 @@ export function usePersonalRecords() {
             value: calculatePace(fastestPaceRun.distance_mi || 1, timeSeconds),
             secondaryValue: `${fastestPaceRun.distance_mi?.toFixed(2)} mi`,
             date: fastestPaceRun.session_date,
-            type: 'pace'
+            type: 'pace',
+            category: 'run'
           });
         }
       }
@@ -280,7 +287,8 @@ export function usePersonalRecords() {
             value: `${longestRide.distance_mi.toFixed(2)} mi`,
             secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
             date: longestRide.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'bike'
           });
         }
 
@@ -298,7 +306,8 @@ export function usePersonalRecords() {
             value: `${avgSpeed.toFixed(1)} mph`,
             secondaryValue: `${fastestRide.distance_mi?.toFixed(2)} mi`,
             date: fastestRide.session_date,
-            type: 'pace'
+            type: 'pace',
+            category: 'bike'
           });
         }
 
@@ -310,7 +319,8 @@ export function usePersonalRecords() {
             value: `${totalBikeMiles.toFixed(1)} mi`,
             secondaryValue: `${bikeLogs.length} rides`,
             date: bikeLogs[0]?.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'bike'
           });
         }
       }
@@ -340,7 +350,8 @@ export function usePersonalRecords() {
               value: formatTime(timeSeconds),
               secondaryValue: `${per100Mins}:${per100Secs.toString().padStart(2, '0')}/100m`,
               date: fastest.session_date,
-              type: 'time'
+              type: 'time',
+              category: 'swim'
             });
           }
         };
@@ -360,7 +371,8 @@ export function usePersonalRecords() {
             value: `${longestSwim.distance_m}m`,
             secondaryValue: timeSeconds ? formatTime(timeSeconds) : undefined,
             date: longestSwim.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'swim'
           });
         }
 
@@ -372,7 +384,8 @@ export function usePersonalRecords() {
             value: `${totalSwimM.toLocaleString()}m`,
             secondaryValue: `${swimLogs.length} sessions`,
             date: swimLogs[0]?.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'swim'
           });
         }
       }
@@ -386,7 +399,8 @@ export function usePersonalRecords() {
             value: `${totalRunMiles.toFixed(1)} mi`,
             secondaryValue: `${runLogs.length} runs`,
             date: runLogs[0]?.session_date,
-            type: 'distance'
+            type: 'distance',
+            category: 'run'
           });
         }
       }

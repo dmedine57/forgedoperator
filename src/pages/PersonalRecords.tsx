@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target, Dumbbell, Flag } from 'lucide-react';
+import { ArrowLeft, Search, Trophy, TrendingUp, ChevronRight, Loader2, Plus, Timer, Route, Zap, Target, Dumbbell, Flag, Waves } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
@@ -182,7 +182,7 @@ export default function PersonalRecords() {
         {!selectedExercise ? (
           // Tabbed List View
           <Tabs defaultValue="strength" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-4 bg-card/50">
+            <TabsList className="grid w-full grid-cols-5 bg-card/50">
               <TabsTrigger value="strength" className="font-mono text-xs">
                 <Trophy className="w-3 h-3 mr-1" />
                 Strength
@@ -198,6 +198,10 @@ export default function PersonalRecords() {
               <TabsTrigger value="cardio" className="font-mono text-xs">
                 <Timer className="w-3 h-3 mr-1" />
                 Cardio
+              </TabsTrigger>
+              <TabsTrigger value="swim" className="font-mono text-xs">
+                <Waves className="w-3 h-3 mr-1" />
+                Swim
               </TabsTrigger>
             </TabsList>
 
@@ -451,21 +455,18 @@ export default function PersonalRecords() {
               {/* Cardio Progress Charts */}
               <CardioProgressCharts />
 
-              {/* Swim Progress Charts */}
-              <SwimProgressCharts />
-
-              {cardioPRs.length === 0 ? (
+              {cardioPRs.filter(pr => pr.category !== 'swim').length === 0 ? (
                 <Card className="bg-card/50 border-border/50">
                   <CardContent className="py-12 text-center">
                     <Route className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
                     <p className="text-muted-foreground font-mono">
-                      Complete runs to see your cardio PRs
+                      Complete runs or rides to see your cardio PRs
                     </p>
                   </CardContent>
                 </Card>
               ) : (
                 <div className="grid gap-3">
-                  {cardioPRs.map((pr, index) => (
+                  {cardioPRs.filter(pr => pr.category !== 'swim').map((pr, index) => (
                     <Card key={index} className="bg-card/50 border-border/50">
                       <CardContent className="py-4">
                         <div className="flex items-center justify-between">
@@ -485,6 +486,46 @@ export default function PersonalRecords() {
                             ) : (
                               <Route className="w-5 h-5 text-primary ml-auto mt-1" />
                             )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="swim" className="space-y-4">
+              {/* Swim Progress Charts */}
+              <SwimProgressCharts />
+
+              {cardioPRs.filter(pr => pr.category === 'swim').length === 0 ? (
+                <Card className="bg-card/50 border-border/50">
+                  <CardContent className="py-12 text-center">
+                    <Waves className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+                    <p className="text-muted-foreground font-mono">
+                      Complete swim sessions to see your PRs
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-3">
+                  {cardioPRs.filter(pr => pr.category === 'swim').map((pr, index) => (
+                    <Card key={index} className="bg-card/50 border-border/50">
+                      <CardContent className="py-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-mono text-xs text-muted-foreground">{pr.label}</p>
+                            <p className="font-mono text-2xl font-bold text-cyan-400">{pr.value}</p>
+                            {pr.secondaryValue && (
+                              <p className="font-mono text-xs text-muted-foreground">{pr.secondaryValue}</p>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <p className="font-mono text-xs text-muted-foreground">
+                              {format(new Date(pr.date), 'MMM d, yyyy')}
+                            </p>
+                            <Waves className="w-5 h-5 text-cyan-400 ml-auto mt-1" />
                           </div>
                         </div>
                       </CardContent>
