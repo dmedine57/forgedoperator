@@ -15,6 +15,7 @@ import { startOfWeek, addDays, format } from 'date-fns';
 import { ArrowLeft, Play, Check, Clock, Target, Waves, Timer, BookOpen, History } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
 import SwimHistoryDrawer from '@/components/SwimHistoryDrawer';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -212,6 +213,10 @@ export default function SwimDay() {
               )}
             </CardContent>
           </Card>
+          {/* Muscle Map */}
+          <div className="mt-4">
+            <WorkoutMuscleMap modality="swim" />
+          </div>
           <Button variant="outline" className="w-full mt-6 font-mono" onClick={() => navigate('/week')}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             BACK TO WEEK

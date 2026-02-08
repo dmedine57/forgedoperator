@@ -34,6 +34,7 @@ import {
   Dumbbell
 } from 'lucide-react';
 import KilroyFooter from '@/components/KilroyFooter';
+import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -222,6 +223,9 @@ export default function ConditioningDay() {
                   </div>
                 </div>
               </div>
+
+              {/* Muscle Map */}
+              <WorkoutMuscleMap modality="conditioning" />
 
               {(summaryData.notes || notes) && (
                 <div className="bg-muted/20 rounded-lg p-3">
