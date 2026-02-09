@@ -2959,3 +2959,281 @@ const SWIM_EXERCISES: ExerciseLibraryItem[] = [
 ];
 
 EXERCISE_LIBRARY.push(...SWIM_EXERCISES);
+
+// ── Athletic Foundation Exercises ──
+const AF_EXERCISES: ExerciseLibraryItem[] = [
+  {
+    key: 'pallof_press',
+    name: 'Pallof Press',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['cable machine', 'band'],
+    primaryMuscles: ['obliques', 'transverse abdominis'],
+    secondaryMuscles: ['rectus abdominis', 'glutes'],
+    description: 'An anti-rotation core exercise where you press a cable or band straight out from your chest while resisting rotational force. Builds the trunk stability needed for all athletic movement.',
+    coachingCues: [
+      'Stand perpendicular to the anchor point',
+      'Hold handle at sternum, then press straight out',
+      'Resist the pull — don\'t let your torso rotate',
+      'Squeeze glutes and brace core throughout',
+      'Hold the extended position for 1-2 seconds'
+    ],
+    commonMistakes: [
+      'Allowing the torso to rotate toward the anchor',
+      'Flaring elbows wide instead of pressing straight',
+      'Using too much weight and compensating with shoulders',
+      'Not bracing the core before pressing'
+    ],
+    scalingOptions: ['Lighter band', 'Half-kneeling position', 'Shorter hold'],
+    substitutions: ['Dead Bug', 'Side Plank', 'Bird Dog']
+  },
+  {
+    key: 'dead_bug',
+    name: 'Dead Bug',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['rectus abdominis', 'transverse abdominis'],
+    secondaryMuscles: ['hip flexors', 'obliques'],
+    description: 'A supine anti-extension exercise where you lower opposite arm and leg while maintaining a flat lower back. Teaches core bracing under movement — foundational for all lifting.',
+    coachingCues: [
+      'Lie on back with arms straight up and knees at 90°',
+      'Press lower back firmly into the floor',
+      'Slowly extend opposite arm and leg',
+      'Exhale as you extend, inhale to return',
+      'If your back arches off the floor, reduce range of motion'
+    ],
+    commonMistakes: [
+      'Lower back lifting off the floor',
+      'Moving too fast and losing control',
+      'Extending same-side arm and leg instead of opposite',
+      'Holding breath instead of coordinating breathing'
+    ],
+    scalingOptions: ['Arms only', 'Legs only', 'Reduced range of motion'],
+    substitutions: ['Pallof Press', 'Bird Dog', 'Plank']
+  },
+  {
+    key: 'side_plank',
+    name: 'Side Plank',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['obliques', 'quadratus lumborum'],
+    secondaryMuscles: ['glutes', 'transverse abdominis'],
+    description: 'A lateral hold that builds anti-lateral flexion strength. Critical for hip stability, spinal health, and balanced core development that planks alone can\'t provide.',
+    coachingCues: [
+      'Stack shoulder directly over elbow',
+      'Keep body in a straight line — no sagging hips',
+      'Squeeze top glute to stabilize pelvis',
+      'Breathe steadily — don\'t hold your breath',
+      'Hold for prescribed time, then switch sides'
+    ],
+    commonMistakes: [
+      'Hips sagging toward the floor',
+      'Rolling forward or backward out of alignment',
+      'Placing elbow too far from shoulder',
+      'Holding breath'
+    ],
+    scalingOptions: ['Knee down (bottom knee bent)', 'Shorter hold', 'Wall-supported'],
+    substitutions: ['Pallof Press', 'Side-Lying Hip Raise', 'Suitcase Carry']
+  },
+  {
+    key: 'neutral_grip_db_press',
+    name: 'Neutral-Grip DB Press',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['dumbbells', 'bench'],
+    primaryMuscles: ['chest', 'triceps'],
+    secondaryMuscles: ['anterior deltoids'],
+    description: 'A dumbbell bench press with palms facing each other. The neutral grip reduces shoulder stress while still building pressing strength — ideal for athletes prioritizing joint health.',
+    coachingCues: [
+      'Palms face each other throughout the movement',
+      'Keep elbows at roughly 45° from torso',
+      'Lower dumbbells to chest level with control',
+      'Press up without flaring elbows',
+      'Squeeze chest at the top'
+    ],
+    commonMistakes: [
+      'Rotating wrists during the press',
+      'Flaring elbows out wide',
+      'Bouncing dumbbells off the chest',
+      'Uneven pressing speed left vs right'
+    ],
+    scalingOptions: ['Floor press (reduced ROM)', 'Lighter weight', 'Push-ups instead'],
+    substitutions: ['Push-Ups', 'Incline DB Press', 'Machine Chest Press']
+  },
+  {
+    key: 'landmine_press_af',
+    name: 'Landmine Press',
+    modality: 'lift',
+    movementPattern: 'push',
+    equipment: ['barbell', 'landmine attachment'],
+    primaryMuscles: ['anterior deltoids', 'chest'],
+    secondaryMuscles: ['triceps', 'core', 'serratus anterior'],
+    description: 'A pressing movement using a barbell anchored at one end. The angled path is shoulder-friendly and trains pressing strength with built-in core demand. Can be done standing or half-kneeling.',
+    coachingCues: [
+      'Start with barbell end at shoulder height',
+      'Press up and slightly forward along the bar\'s arc',
+      'Keep core braced — don\'t lean back',
+      'Half-kneeling variation increases core demand',
+      'Control the eccentric back to the shoulder'
+    ],
+    commonMistakes: [
+      'Leaning back excessively to compensate',
+      'Not bracing core during the press',
+      'Pressing too far forward and losing balance',
+      'Using too much weight and losing form'
+    ],
+    scalingOptions: ['Half-kneeling position', 'Lighter weight', 'DB shoulder press instead'],
+    substitutions: ['Half-Kneeling DB Press', 'Push Press', 'Incline DB Press']
+  },
+  {
+    key: 'farmer_carry',
+    name: 'Farmer Carry',
+    modality: 'lift',
+    movementPattern: 'carry',
+    equipment: ['dumbbells', 'kettlebells', 'trap bar'],
+    primaryMuscles: ['forearms', 'traps', 'core'],
+    secondaryMuscles: ['glutes', 'obliques', 'calves'],
+    description: 'Walk with heavy weights in each hand. Builds grip strength, trunk stability, and total-body durability. One of the most transferable exercises for athletic and daily-life performance.',
+    coachingCues: [
+      'Stand tall — shoulders packed down and back',
+      'Engage core and squeeze glutes',
+      'Take controlled, even steps',
+      'Don\'t let weights swing or bounce',
+      'Breathe steadily throughout the carry'
+    ],
+    commonMistakes: [
+      'Shrugging shoulders up toward ears',
+      'Leaning to one side',
+      'Taking steps that are too long',
+      'Holding breath'
+    ],
+    scalingOptions: ['Lighter weight', 'Shorter distance', 'Suitcase carry (one side)'],
+    substitutions: ['Suitcase Carry', 'Trap Bar Carry', 'Plate Pinch Walk']
+  },
+  {
+    key: 'trap_bar_deadlift',
+    name: 'Trap Bar Deadlift',
+    modality: 'lift',
+    movementPattern: 'hinge',
+    equipment: ['trap bar'],
+    primaryMuscles: ['quads', 'glutes', 'hamstrings'],
+    secondaryMuscles: ['erector spinae', 'traps', 'forearms'],
+    description: 'A deadlift variation using a hexagonal bar that positions the load at your sides. More quad-dominant and spine-friendly than conventional deadlifts. Excellent for athletic power development.',
+    coachingCues: [
+      'Step inside the bar and center yourself',
+      'Hinge at hips, grip the handles, brace core',
+      'Drive through the floor — stand up tall',
+      'Keep chest up and back neutral throughout',
+      'Lower with control back to the floor'
+    ],
+    commonMistakes: [
+      'Rounding the lower back',
+      'Starting with hips too high (stiff-leg)',
+      'Not centering in the bar',
+      'Jerking the weight off the floor'
+    ],
+    scalingOptions: ['Elevated handles (high setting)', 'Lighter weight', 'Kettlebell deadlift'],
+    substitutions: ['Conventional Deadlift', 'Romanian Deadlift', 'Kettlebell Deadlift']
+  },
+  {
+    key: 'med_ball_slam',
+    name: 'Med Ball Slam',
+    modality: 'lift',
+    movementPattern: 'core',
+    equipment: ['medicine ball'],
+    primaryMuscles: ['lats', 'rectus abdominis'],
+    secondaryMuscles: ['anterior deltoids', 'triceps', 'glutes'],
+    description: 'An explosive full-body movement where you lift a medicine ball overhead and slam it into the ground. Builds power, conditioning, and aggression in a joint-friendly way.',
+    coachingCues: [
+      'Reach ball fully overhead with straight arms',
+      'Slam down with your whole body — not just arms',
+      'Hinge at hips as you throw down',
+      'Catch or pick up the ball and reset',
+      'Keep a steady rhythm for conditioning sets'
+    ],
+    commonMistakes: [
+      'Only using arms instead of full body',
+      'Not hinging at hips during the slam',
+      'Using a ball that bounces back dangerously',
+      'Rounding the back on pickup'
+    ],
+    scalingOptions: ['Lighter ball', 'Overhead throw (no slam)', 'Fewer reps'],
+    substitutions: ['Kettlebell Swing', 'Battle Ropes', 'Cable Woodchop']
+  },
+  {
+    key: 'hip_flexor_stretch',
+    name: 'Hip Flexor Stretch',
+    modality: 'lift',
+    movementPattern: 'mobility',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hip flexors'],
+    secondaryMuscles: ['quads', 'psoas'],
+    description: 'A kneeling or standing stretch targeting the hip flexors — muscles that become chronically tight from sitting. Essential for hip extension, squat depth, and lower back health.',
+    coachingCues: [
+      'Half-kneeling position — back knee on pad',
+      'Squeeze the glute of the back leg',
+      'Shift hips gently forward until you feel stretch',
+      'Keep torso upright — don\'t lean forward',
+      'Hold for 30-60 seconds per side'
+    ],
+    commonMistakes: [
+      'Leaning torso forward instead of shifting hips',
+      'Not squeezing the glute on the stretching side',
+      'Bouncing instead of holding',
+      'Rounding the lower back'
+    ],
+    substitutions: ['Couch Stretch', '90/90 Hip Stretch', 'Pigeon Stretch']
+  },
+  {
+    key: '90_90_hip_stretch',
+    name: '90/90 Hip Stretch',
+    modality: 'lift',
+    movementPattern: 'mobility',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['hip rotators', 'glutes'],
+    secondaryMuscles: ['hip flexors', 'adductors'],
+    description: 'A seated position with both legs at 90° angles to stretch internal and external hip rotation. Unlocks hip mobility for squats, lunges, and general athletic movement.',
+    coachingCues: [
+      'Sit with front shin parallel to your body, back shin perpendicular',
+      'Both knees at approximately 90°',
+      'Sit tall — lengthen your spine',
+      'Lean gently over the front shin for deeper stretch',
+      'Switch sides and repeat'
+    ],
+    commonMistakes: [
+      'Rounding the back instead of hinging at hips',
+      'Forcing the position if hips are too tight',
+      'Not keeping both sit bones on the floor',
+      'Holding breath'
+    ],
+    substitutions: ['Pigeon Stretch', 'Hip Flexor Stretch', 'Figure-4 Stretch']
+  },
+  {
+    key: 't_spine_rotation',
+    name: 'T-Spine Rotation',
+    modality: 'lift',
+    movementPattern: 'mobility',
+    equipment: ['bodyweight'],
+    primaryMuscles: ['thoracic spine', 'rhomboids'],
+    secondaryMuscles: ['rear deltoids', 'obliques'],
+    description: 'A rotational mobility drill targeting the thoracic spine. Improves overhead position, pressing mechanics, and reduces compensatory lower back rotation.',
+    coachingCues: [
+      'Start on all fours or side-lying',
+      'Place one hand behind your head',
+      'Rotate toward the ceiling, opening the chest',
+      'Follow your elbow with your eyes',
+      'Return with control — don\'t flop back down'
+    ],
+    commonMistakes: [
+      'Rotating from the lower back instead of mid-back',
+      'Moving too fast without control',
+      'Not breathing into the stretch',
+      'Shifting hips instead of isolating thoracic rotation'
+    ],
+    substitutions: ['Cat-Cow', 'Foam Roller Extension', 'Open Book Stretch']
+  }
+];
+
+EXERCISE_LIBRARY.push(...AF_EXERCISES);
