@@ -290,6 +290,74 @@ export const EXERCISE_SLOTS: Record<string, ExerciseSlot> = {
       { name: 'Core', notes: 'Explosive toes-to-bar 6 + med ball slam 10.' },
     ],
   },
+
+  // ========== ATHLETIC FOUNDATION ==========
+  step_up: {
+    key: 'step_up',
+    label: 'Step-Up',
+    category: 'lower',
+    variants: [
+      { name: 'Step-Ups', notes: 'Box at knee height or lower.' },
+      { name: 'Lateral Step-Ups', notes: 'Step sideways onto box.' },
+      { name: 'Weighted Step-Ups', notes: 'Hold dumbbells, controlled tempo.' },
+      { name: 'Low Box Step-Ups', notes: 'Lower box, focus on control and balance.' },
+    ],
+  },
+  farmer_carry: {
+    key: 'farmer_carry',
+    label: 'Carry',
+    category: 'core',
+    variants: [
+      { name: 'Farmer Carry', notes: '30-45 sec. Stand tall, brace core.' },
+      { name: 'Suitcase Carry', notes: 'Single-arm carry, 30-45 sec/side.' },
+      { name: 'Rack Carry', notes: 'Kettlebell in front rack position, 30-45 sec.' },
+      { name: 'Overhead Carry', notes: 'Light load overhead, 20-30 sec. Shoulder stability.' },
+    ],
+  },
+  kb_swing: {
+    key: 'kb_swing',
+    label: 'KB Swing',
+    category: 'lower',
+    variants: [
+      { name: 'Kettlebell Swing', notes: 'Russian style, hip hinge focus.' },
+      { name: 'Single-Arm KB Swing', notes: 'Alternate arms each set.' },
+      { name: 'DB Hip Hinge', notes: 'Dumbbell between legs, hip drive.' },
+      { name: 'Banded Hip Hinge', notes: 'Band around hips, focus on glute squeeze.' },
+    ],
+  },
+  landmine_press: {
+    key: 'landmine_press',
+    label: 'Landmine',
+    category: 'upper',
+    variants: [
+      { name: 'Landmine Press', notes: 'Half-kneeling for stability.' },
+      { name: 'Half-Kneeling DB Press', notes: 'Single-arm, 8-10/side.' },
+      { name: 'Single-Arm Cable Press', notes: 'Standing or half-kneeling.' },
+      { name: 'Half-Kneeling Bottoms-Up KB Press', notes: 'Light load, max stability.' },
+    ],
+  },
+  af_core_circuit: {
+    key: 'af_core_circuit',
+    label: 'Core',
+    category: 'core',
+    variants: [
+      { name: 'Core Circuit', notes: 'Dead Bug 10/side + Side Plank 20-40s/side + Pallof Press 10-12.' },
+      { name: 'Core Circuit', notes: 'Bird Dog 10/side + Plank 45s + Half-Kneeling Pallof 10/side.' },
+      { name: 'Core Circuit', notes: 'Dead Bug 12/side + Copenhagen Plank 15s/side + Anti-Rotation Press 10.' },
+      { name: 'Core Circuit', notes: 'Plank Shoulder Tap 10/side + Side Plank 30s/side + Pallof Press 12.' },
+    ],
+  },
+  neutral_press: {
+    key: 'neutral_press',
+    label: 'Press',
+    category: 'upper',
+    variants: [
+      { name: 'Neutral-Grip DB Press', notes: 'Palms facing, shoulder-friendly.' },
+      { name: 'Push-Ups', notes: 'Elevate hands if needed.' },
+      { name: 'Floor Press (DB)', notes: 'Limits ROM for shoulder safety.' },
+      { name: 'Tempo Push-Ups', notes: '3s down, 1s pause, explosive up.' },
+    ],
+  },
 };
 
 // Get the current variant index for a given variant cycle (0-indexed)
@@ -422,6 +490,26 @@ export const EXERCISE_TO_SLOT_MAP: Record<string, string> = {
   'Arms Finisher': 'arms_finisher',
   'Core Circuit': 'core_circuit',
   'Core': 'core_hanging',
+  // Athletic Foundation exercises
+  'Step-Ups': 'step_up',
+  'Lateral Step-Ups': 'step_up',
+  'Weighted Step-Ups': 'step_up',
+  'Low Box Step-Ups': 'step_up',
+  'Farmer Carry': 'farmer_carry',
+  'Suitcase Carry': 'farmer_carry',
+  'Rack Carry': 'farmer_carry',
+  'Overhead Carry': 'farmer_carry',
+  'Kettlebell Swing': 'kb_swing',
+  'Single-Arm KB Swing': 'kb_swing',
+  'DB Hip Hinge': 'kb_swing',
+  'Banded Hip Hinge': 'kb_swing',
+  'Landmine Press': 'landmine_press',
+  'Half-Kneeling DB Press': 'landmine_press',
+  'Single-Arm Cable Press': 'landmine_press',
+  'Half-Kneeling Bottoms-Up KB Press': 'landmine_press',
+  'Neutral-Grip DB Press': 'neutral_press',
+  'Floor Press (DB)': 'neutral_press',
+  'Tempo Push-Ups': 'neutral_press',
 };
 
 // Get the slot key for an exercise name
