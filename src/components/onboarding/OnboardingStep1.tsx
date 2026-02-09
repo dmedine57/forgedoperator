@@ -6,8 +6,10 @@ import { Target, Dumbbell, Flame, Heart, Timer, Bike, Activity } from 'lucide-re
 
 const OBJECTIVES = [
   { id: 'strength_muscle', label: 'Build Strength / Muscle', icon: Dumbbell },
+  { id: 'athletic_strength', label: 'Athletic Strength / Performance', icon: Activity },
   { id: 'fat_loss', label: 'Fat Loss / Body Recomposition', icon: Flame },
   { id: 'conditioning', label: 'Improve Conditioning', icon: Heart },
+  { id: 'longevity', label: 'Longevity / Joint Health', icon: Heart },
   { id: 'run_performance', label: 'Improve Run Performance', icon: Timer },
   { id: 'bike_endurance', label: 'Improve Cycling Endurance', icon: Bike },
   { id: 'general_fitness', label: 'General Fitness / Readiness', icon: Activity },

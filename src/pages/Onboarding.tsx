@@ -74,6 +74,7 @@ export default function Onboarding() {
       case 'fb_3': return 3;
       case 'mg_5': return 5;
       case 'ul_4':
+      case 'af_4':
       case 'recommend':
       default:
         return 4;
@@ -147,7 +148,20 @@ export default function Onboarding() {
     if (liftingTemplatePref !== 'recommend') {
       return liftingTemplatePref;
     }
-    // Deterministic recommendation based on days
+    
+    // Auto-recommend Athletic Foundation for specific signals
+    const afObjectives = ['athletic_strength', 'longevity', 'general_fitness'];
+    const afLimitations = ['surgery', 'chronic_pain'];
+    const hasAfObjective = objectives.some(o => afObjectives.includes(o));
+    const hasAfLimitation = limitations.some(l => afLimitations.includes(l));
+    const isBalancedFocus = focusMode === 'general' || focusMode === 'hybrid';
+    
+    // Recommend AF if user signals athletic/longevity goals, burnout/joint issues, or balanced training
+    if (hasAfObjective || hasAfLimitation || (isBalancedFocus && !objectives.includes('strength_muscle'))) {
+      return 'af_4';
+    }
+    
+    // Default deterministic recommendation based on days
     if (daysPerWeek <= 3) return 'fb_3';
     if (daysPerWeek === 4) return 'ul_4';
     return 'mg_5';
