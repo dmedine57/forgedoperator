@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
-  Dumbbell, Footprints, Bike, Flame, Layers, Heart, Trophy,
+  Dumbbell, Footprints, Bike, Flame, Layers, Heart, Trophy, Waves, Shield,
   ArrowLeft, ArrowRight, Check, Calendar, TrendingUp, Target, 
-  Clock, Repeat, AlertTriangle, Zap, Shield, Activity
+  Clock, Repeat, AlertTriangle, Zap, Activity
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
@@ -39,6 +39,14 @@ const trackSEO = {
   hyrox: {
     title: 'HYROX Track - Hybrid Racing Preparation',
     description: 'Prepare for HYROX-style racing with structured running, functional stations, and fatigue-tolerant training. Lite and Pro programs available.'
+  },
+  swim: {
+    title: 'SWIM Track - Progressive Distance Building',
+    description: 'Build continuous swimming distance with structured 8-week programs. Pace tracking, recovery structure, and progressive volume for 1600m confidence.'
+  },
+  'athletic-foundation': {
+    title: 'Athletic Foundation - Balanced Strength & Conditioning',
+    description: 'Build athletic strength, conditioning, and confidence without burnout. 4-day program prioritizing repeatable effort, joint health, and long-term progress.'
   }
 };
 
@@ -498,6 +506,129 @@ const trackData = {
       'Strength capped at 70-85% (no max lifts)',
       '8-week periodized cycles with deload',
       'Coach notes for every week phase'
+    ]
+  },
+  swim: {
+    icon: Waves,
+    title: 'SWIM',
+    subtitle: 'Progressive Distance Building',
+    heroDescription: 'Build continuous swimming distance and confidence with structured 8-week programs. Every session has a purpose—technique days stay controlled, distance days build progressively, and recovery is planned.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Target,
+          title: 'Purpose-Driven Sessions',
+          description: 'Each swim is classified: Technique, Endurance, Intervals, or Distance Build. No more aimless laps—every session builds toward 1600m continuous.'
+        },
+        {
+          icon: TrendingUp,
+          title: 'Progressive Volume',
+          description: 'Weekly meters increase gradually across 8 weeks. Distance builds week over week until a recovery week resets the cycle.'
+        },
+        {
+          icon: Clock,
+          title: 'Pace Tracking',
+          description: 'Automated pace-per-100m calculations track your improvement over time. See trends and identify when you\'re getting faster.'
+        },
+        {
+          icon: Calendar,
+          title: '2-Day or 3-Day Options',
+          description: 'Choose the frequency that fits your schedule. Both options build toward the same 1600m distance goal with appropriate progression.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Swim Operator 2-Day',
+        days: 2,
+        description: 'Build swimming confidence and distance with two focused sessions per week. Ideal for hybrid athletes adding swim to their training.',
+        structure: ['Day 1: Technique + Intervals', 'Day 2: Distance Build']
+      },
+      {
+        name: 'Swim Operator 3-Day',
+        days: 3,
+        description: 'Accelerated distance building with three sessions per week. More volume and faster progression toward 1600m.',
+        structure: ['Day 1: Technique + Drills', 'Day 2: Interval Training', 'Day 3: Distance Build']
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Rest', intensity: 'Off' },
+      { day: 'Tue', type: 'Technique', intensity: 'Controlled' },
+      { day: 'Wed', type: 'Rest', intensity: 'Off' },
+      { day: 'Thu', type: 'Intervals', intensity: 'Hard' },
+      { day: 'Fri', type: 'Rest', intensity: 'Off' },
+      { day: 'Sat', type: 'Distance Build', intensity: 'Endurance' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'Session types: Technique, Intervals, Distance Build',
+      'Pace-per-100m tracking and trend analysis',
+      'Distance and duration logging',
+      'RPE tracking for every session',
+      '8-week progressive program structure',
+      'Integration with lifting and cardio schedules'
+    ]
+  },
+  'athletic-foundation': {
+    icon: Shield,
+    title: 'ATHLETIC FOUNDATION',
+    subtitle: 'Build Strength, Conditioning & Confidence',
+    heroDescription: 'A 4-day program designed to build athletic strength, conditioning, and durability without chasing unnecessary hypertrophy or max lifts. Prioritizes repeatable effort, joint health, and long-term progress.',
+    whyItWorks: {
+      title: 'Why This Track Works',
+      points: [
+        {
+          icon: Shield,
+          title: 'No Burnout by Design',
+          description: 'Every week balances lower body, upper body, conditioning, and full-body mobility. No back-to-back high-load days. Recovery is built in.'
+        },
+        {
+          icon: Activity,
+          title: 'Athletic Conditioning',
+          description: 'Day 3 builds aerobic capacity with intervals and athletic skill circuits. RPE stays at 6-7—you build a base without redlining.'
+        },
+        {
+          icon: Repeat,
+          title: 'A/B/C/D Variant System',
+          description: 'Automatic variant scaling based on recovery and consistency. The program meets you where you are and adjusts as you progress.'
+        },
+        {
+          icon: TrendingUp,
+          title: 'Calm Progression',
+          description: 'Weeks 1-2 are conservative. Weeks 3-4 add sets or reps. Week 5 emphasizes execution. No PR chasing, no max effort.'
+        }
+      ]
+    },
+    templates: [
+      {
+        name: 'Athletic Foundation (4 days)',
+        days: 4,
+        description: 'A complete program for building athletic strength, conditioning, and confidence. Repeatable 5-week cycles.',
+        structure: [
+          'Day 1: Lower Body + Core',
+          'Day 2: Upper Body Balance',
+          'Day 3: Conditioning + Athletic Skill',
+          'Day 4: Full Body + Mobility'
+        ]
+      }
+    ],
+    weekLooksLike: [
+      { day: 'Mon', type: 'Lower + Core', intensity: 'Hard' },
+      { day: 'Tue', type: 'Upper Balance', intensity: 'Controlled' },
+      { day: 'Wed', type: 'Rest', intensity: 'Off' },
+      { day: 'Thu', type: 'Conditioning', intensity: 'Controlled' },
+      { day: 'Fri', type: 'Rest', intensity: 'Off' },
+      { day: 'Sat', type: 'Full Body + Mobility', intensity: 'Recovery' },
+      { day: 'Sun', type: 'Rest', intensity: 'Off' }
+    ],
+    features: [
+      'No max lifts or PR chasing',
+      'Conditioning capped at RPE 6-7',
+      'Mandatory mobility block on Day 4',
+      'Variant auto-scaling (Beginner → Performance)',
+      'Joint-health-first exercise selection',
+      '5-week repeatable cycles'
     ]
   }
 };
