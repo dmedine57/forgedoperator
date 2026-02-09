@@ -24,6 +24,7 @@ const LIFTING_TEMPLATES = [
   { id: 'recommend', label: 'Recommend for me' },
   { id: 'fb_3', label: '3-Day Full Body' },
   { id: 'ul_4', label: '4-Day Upper / Lower' },
+  { id: 'af_4', label: '4-Day Athletic Foundation' },
   { id: 'mg_5', label: '5-Day Muscle Group Split' },
 ];
 
