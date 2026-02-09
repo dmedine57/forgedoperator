@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy } from 'lucide-react';
+import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
@@ -186,6 +186,16 @@ export default function LandingPage() {
             icon: Trophy,
             title: 'HYROX',
             description: 'Race-specific training for hybrid competition with station work.'
+          }, {
+            key: 'swim',
+            icon: Waves,
+            title: 'SWIM',
+            description: 'Progressive distance building with pace tracking and recovery structure.'
+          }, {
+            key: 'athletic-foundation',
+            icon: Shield,
+            title: 'ATHLETIC FOUNDATION',
+            description: 'Build strength, conditioning, and confidence without burnout. 4-day balanced program.'
           }, {
             key: 'hybrid',
             icon: Layers,
