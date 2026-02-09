@@ -33,6 +33,7 @@ import CrossFitPhaseIndicator from '@/components/CrossFitPhaseIndicator';
 import HyroxPhaseIndicator from '@/components/HyroxPhaseIndicator';
 import VariantUpdateBanner from '@/components/VariantUpdateBanner';
 import KilroyFooter from '@/components/KilroyFooter';
+import AFCompletionDialog from '@/components/AFCompletionDialog';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -59,6 +60,7 @@ export default function Week() {
   const today = new Date().getDay();
   const [debugOpen, setDebugOpen] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const [showAFCompletion, setShowAFCompletion] = useState(false);
   const initialOffset = parseInt(searchParams.get('offset') || '0', 10);
   const [weekOffset, setWeekOffset] = useState(initialOffset); // 0 = current week, 1-4 = future weeks
   
@@ -79,6 +81,13 @@ export default function Week() {
       checkStripeSubscription();
     }
   }, [searchParams, checkStripeSubscription]);
+
+  // Show AF completion dialog when a new block initializes for AF template
+  useEffect(() => {
+    if (newBlockBanner && trainingBlock?.template_key === 'af_4' && (trainingBlock?.block_sequence || 0) > 1) {
+      setShowAFCompletion(true);
+    }
+  }, [newBlockBanner, trainingBlock?.template_key, trainingBlock?.block_sequence]);
 
   const handleDaysChange = async (newDays: number[]) => {
     await updateTrainingDays(newDays);
@@ -594,6 +603,15 @@ export default function Week() {
           </Button>
         </div>
       </nav>
+      <AFCompletionDialog
+        open={showAFCompletion}
+        onClose={() => setShowAFCompletion(false)}
+        onRepeat={() => setShowAFCompletion(false)}
+        onNavigateProfile={() => {
+          setShowAFCompletion(false);
+          navigate('/profile');
+        }}
+      />
     </div>
   );
 }
