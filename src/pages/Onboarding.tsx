@@ -373,7 +373,7 @@ export default function Onboarding() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]" />
         <div className="w-full max-w-md z-10">
-          <OnboardingComplete onBegin={handleBegin} isLoading={false} />
+          <OnboardingComplete onBegin={handleBegin} isLoading={false} templateKey={determineLiftingTemplate()} />
         </div>
       </div>
     );

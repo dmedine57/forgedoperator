@@ -264,6 +264,20 @@ export default function Week() {
           </Card>
         )}
 
+        {/* Athletic Foundation Coach Message */}
+        {trainingBlock?.template_key === 'af_4' && liftPlanEnabled && isCurrentWeek && (
+          <Card className="bg-primary/5 border-primary/20 mb-4">
+            <CardHeader className="py-3 px-4">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-primary" />
+                <CardDescription className="text-xs font-mono text-primary/80 italic">
+                  This program rewards consistency, not intensity. If you can recover and come back tomorrow, you're doing it right.
+                </CardDescription>
+              </div>
+            </CardHeader>
+          </Card>
+        )}
+
         {/* Deload Banner */}
         {deloadInfo.isDeloadWeek && (
           <Card className="bg-amber-950/40 border-amber-600/50 mb-4">

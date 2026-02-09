@@ -495,6 +495,15 @@ export default function WorkoutDay() {
                 </div>
               )}
 
+              {/* Athletic Foundation Coach Message */}
+              {trainingBlock?.template_key === 'af_4' && (
+                <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
+                  <p className="text-xs font-mono text-primary/80 italic">
+                    This program rewards consistency, not intensity. If you can recover and come back tomorrow, you're doing it right.
+                  </p>
+                </div>
+              )}
+
               {/* Muscle Map */}
               <WorkoutMuscleMap 
                 modality="strength" 
