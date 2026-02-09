@@ -2,7 +2,7 @@
 import { EXERCISE_SLOTS, getExerciseForSlot, getSlotLabel } from './exerciseSlots';
 import { REBUILD_WORKOUTS } from './rebuildTemplates';
 
-export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5';
+export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5' | 'af_4';
 export type RebuildTemplateKey = 'rebuild_4';
 
 export interface ProgramTemplate {
@@ -39,6 +39,14 @@ export const PROGRAM_TEMPLATES: Record<TemplateKey, ProgramTemplate> = {
     description: '5 days per week: chest, back, shoulders, legs, arms',
     workoutTitles: ['Chest', 'Back', 'Shoulders', 'Legs', 'Arms'],
   },
+  af_4: {
+    key: 'af_4',
+    title: 'Athletic Foundation',
+    shortTitle: '4-Day Athletic',
+    days: 4,
+    description: 'Build strength, conditioning, and confidence without burnout',
+    workoutTitles: ['Lower Body + Core', 'Upper Body Balance', 'Conditioning + Skill', 'Full Body + Mobility'],
+  },
 };
 
 // Rebuild program template (separate from strength programs)
@@ -58,6 +66,7 @@ export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
   ul_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
   fb_3: [1, 3, 5],     // Mon, Wed, Fri
   mg_5: [1, 2, 3, 5, 6], // Mon, Tue, Wed, Fri, Sat
+  af_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
 };
 
 // ============================================================
@@ -267,8 +276,56 @@ const ARMS_EXERCISES: ExerciseDefinition[] = [
 ];
 
 // ============================================================
-// TEMPLATE WORKOUT DEFINITIONS
+// ATHLETIC FOUNDATION 4-DAY TEMPLATE (af_4)
 // ============================================================
+
+const ACTIVATION_LOWER_ATHLETIC = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + bodyweight split squat holds (3s).', item_type: 'warmup' as const };
+const ACTIVATION_UPPER_BALANCE = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular push-ups + cat-cow.', item_type: 'warmup' as const };
+const ACTIVATION_ATHLETIC_CONDITIONING = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Jumping jacks + hip circles + arm swings.', item_type: 'warmup' as const };
+
+const AF_LOWER_CORE_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_LOWER_ATHLETIC,
+  { name: 'Bulgarian Split Squat', sets: 4, reps: '6-10/side', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'Dumbbells or goblet. Controlled tempo.', slot_key: 'split_squat' },
+  { name: 'Romanian Deadlift', sets: 4, reps: '8-10', intensity: 'RPE 6-7', rest_seconds: 150, notes: '3 sec eccentric. DB or barbell.', slot_key: 'hinge_primary' },
+  { name: 'Step-Ups', sets: 3, reps: '8-10/side', intensity: 'moderate', rest_seconds: 120, notes: 'Box at knee height or lower.', slot_key: 'step_up' },
+  { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Dead Bug 10/side + Side Plank 20-40s/side + Pallof Press 10-12.', slot_key: 'af_core_circuit' },
+  ...COOLDOWN,
+];
+
+const AF_UPPER_BALANCE_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_UPPER_BALANCE,
+  { name: 'Neutral-Grip DB Press', sets: 4, reps: '8-10', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'Superset with row. Push-ups ok.', slot_key: 'neutral_press' },
+  { name: 'Row (cable or DB)', sets: 4, reps: '8-12', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'One-arm DB or chest-supported row.', slot_key: 'row_secondary' },
+  { name: 'Pull-ups / Lat Pulldown', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: 'Assisted pull-up ok.', slot_key: 'vertical_pull' },
+  { name: 'Landmine Press', sets: 3, reps: '8-10/side', intensity: 'moderate', rest_seconds: 120, notes: 'Half-kneeling DB press ok.', slot_key: 'landmine_press' },
+  { name: 'Farmer Carry', sets: 3, reps: '30-45 sec', intensity: 'moderate', rest_seconds: 90, notes: 'Optional but recommended.', slot_key: 'farmer_carry' },
+  ...COOLDOWN,
+];
+
+const AF_CONDITIONING_SKILL_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_FULL_BODY,
+  ACTIVATION_ATHLETIC_CONDITIONING,
+  { name: 'Conditioning Intervals', sets: 10, reps: '30s work / 60s easy', intensity: 'RPE 6-7', rest_seconds: 0, notes: 'Choose: Bike / Run / Row / Ski / Sled. 8-12 rounds. Do not exceed RPE 8.' },
+  { name: 'Med Ball Slams', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Full body power. Athletic skill circuit.' },
+  { name: 'Step-Ups', sets: 3, reps: '10/side', intensity: 'moderate', rest_seconds: 60, notes: 'Box step-ups as part of skill circuit.', slot_key: 'step_up' },
+  { name: 'Jump Rope or Marching Carry', sets: 3, reps: '30-45 sec', intensity: 'moderate', rest_seconds: 60, notes: 'Marching carry with DBs/KBs ok.' },
+  ...COOLDOWN,
+];
+
+const AF_FULL_BODY_MOBILITY_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_FULL_BODY,
+  ACTIVATION_FULL_BODY,
+  { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '6-8', intensity: 'RPE 5-6', rest_seconds: 120, notes: 'Light-moderate load. Focus on form.', slot_key: 'hinge_heavy' },
+  { name: 'Incline Push-Ups or DB Press', sets: 3, reps: '10', intensity: 'RPE 5-6', rest_seconds: 90, notes: 'DB press ok.', slot_key: 'incline_press' },
+  { name: 'Kettlebell Swing', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'Hip hinge focus. KB or DB ok.', slot_key: 'kb_swing' },
+  { name: 'Farmer Carry', sets: 3, reps: '30 sec', intensity: 'moderate', rest_seconds: 60, notes: 'Stand tall, brace core.', slot_key: 'farmer_carry' },
+  { name: 'Mobility Block', sets: 1, reps: '8-12 min', intensity: 'relaxed', rest_seconds: 0, notes: 'Hip flexor stretch, 90/90 hips, T-spine rotation, box/nasal breathing. Must be logged to complete session.', item_type: 'cooldown' },
+  ...COOLDOWN,
+];
+
+
 
 export interface ExerciseDefinition {
   name: string;
@@ -332,6 +389,12 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
     { title: 'Shoulders', exercises: SHOULDERS_EXERCISES },
     { title: 'Legs', exercises: LEGS_EXERCISES },
     { title: 'Arms', exercises: ARMS_EXERCISES },
+  ],
+  af_4: [
+    { title: 'Lower Body + Core', exercises: AF_LOWER_CORE_EXERCISES },
+    { title: 'Upper Body Balance', exercises: AF_UPPER_BALANCE_EXERCISES },
+    { title: 'Conditioning + Skill', exercises: AF_CONDITIONING_SKILL_EXERCISES },
+    { title: 'Full Body + Mobility', exercises: AF_FULL_BODY_MOBILITY_EXERCISES },
   ],
 };
 
