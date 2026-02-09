@@ -19,6 +19,7 @@ import { CardioProgressCharts } from '@/components/CardioProgressCharts';
 import { SwimProgressCharts } from '@/components/SwimProgressCharts';
 import { useEventResults } from '@/hooks/useEventResults';
 import { EVENT_DEFINITIONS, formatEventTime, getEventsByCategory } from '@/lib/eventDefinitions';
+import { EventProgressCharts } from '@/components/EventProgressCharts';
 import { Badge } from '@/components/ui/badge';
 
 export default function PersonalRecords() {
@@ -263,6 +264,8 @@ export default function PersonalRecords() {
 
                 return (
                   <div className="space-y-6">
+                    {/* Progress Charts */}
+                    <EventProgressCharts results={eventResults} />
                     {eventsWithResults.length === 0 ? (
                       <Card className="bg-card/50 border-border/50">
                         <CardContent className="py-12 text-center">
