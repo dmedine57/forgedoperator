@@ -1,17 +1,11 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ExerciseDetailDialog } from '@/components/ExerciseDetailDialog';
 import {
   ArrowLeft,
   Search,
@@ -22,9 +16,6 @@ import {
   Heart,
   ChevronRight,
   Target,
-  AlertCircle,
-  RefreshCw,
-  Info,
   Zap,
   Waves,
 } from 'lucide-react';
@@ -255,138 +246,10 @@ export default function ExerciseLibrary() {
         </div>
       </main>
 
-      {/* Exercise Detail Dialog */}
-      <Dialog open={!!selectedExercise} onOpenChange={(open) => !open && setSelectedExercise(null)}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-hidden flex flex-col">
-          {selectedExercise && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2">
-                  <Badge className={MODALITY_CONFIG[selectedExercise.modality].color}>
-                    {MODALITY_CONFIG[selectedExercise.modality].label}
-                  </Badge>
-                  <Badge variant="outline">
-                    {PATTERN_LABELS[selectedExercise.movementPattern]}
-                  </Badge>
-                </div>
-                <DialogTitle className="font-mono text-xl">
-                  {selectedExercise.name}
-                </DialogTitle>
-                <DialogDescription className="text-sm">
-                  {selectedExercise.description}
-                </DialogDescription>
-              </DialogHeader>
-
-              <ScrollArea className="flex-1 -mx-6 px-6">
-                <div className="space-y-4 pb-4">
-                  {/* Muscles */}
-                  <div>
-                    <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                      <Target className="w-3.5 h-3.5" />
-                      MUSCLES WORKED
-                    </h4>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedExercise.primaryMuscles.map((muscle) => (
-                        <Badge key={muscle} variant="default" className="font-mono text-xs">
-                          {muscle}
-                        </Badge>
-                      ))}
-                      {selectedExercise.secondaryMuscles.map((muscle) => (
-                        <Badge key={muscle} variant="secondary" className="font-mono text-xs">
-                          {muscle}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Equipment */}
-                  {selectedExercise.equipment.length > 0 && (
-                    <div>
-                      <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                        <Dumbbell className="w-3.5 h-3.5" />
-                        EQUIPMENT
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedExercise.equipment.map((item) => (
-                          <Badge key={item} variant="outline" className="font-mono text-xs">
-                            {item}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Coaching Cues */}
-                  <div>
-                    <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                      <Info className="w-3.5 h-3.5" />
-                      COACHING CUES
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {selectedExercise.coachingCues.map((cue, i) => (
-                        <li key={i} className="text-sm flex gap-2">
-                          <span className="text-primary font-mono text-xs mt-0.5">{i + 1}.</span>
-                          <span>{cue}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Common Mistakes */}
-                  <div>
-                    <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      COMMON MISTAKES
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {selectedExercise.commonMistakes.map((mistake, i) => (
-                        <li key={i} className="text-sm flex gap-2 text-destructive/80">
-                          <span className="font-mono text-xs mt-0.5">✗</span>
-                          <span>{mistake}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Scaling Options (CrossFit) */}
-                  {selectedExercise.scalingOptions && selectedExercise.scalingOptions.length > 0 && (
-                    <div>
-                      <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                        <Flame className="w-3.5 h-3.5" />
-                        SCALING OPTIONS
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedExercise.scalingOptions.map((option) => (
-                          <Badge key={option} variant="outline" className="font-mono text-xs bg-orange-500/10 border-orange-500/30 text-orange-400">
-                            {option}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Substitutions */}
-                  {selectedExercise.substitutions.length > 0 && (
-                    <div>
-                      <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        SUBSTITUTIONS
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedExercise.substitutions.map((sub) => (
-                          <Badge key={sub} variant="secondary" className="font-mono text-xs">
-                            {sub}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </ScrollArea>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ExerciseDetailDialog
+        exercise={selectedExercise}
+        onClose={() => setSelectedExercise(null)}
+      />
     </div>
   );
 }
