@@ -251,6 +251,45 @@ export type Database = {
           },
         ]
       }
+      event_results: {
+        Row: {
+          bike_time_seconds: number | null
+          completed_at: string
+          created_at: string
+          event_key: string
+          id: string
+          notes: string | null
+          run_time_seconds: number | null
+          swim_time_seconds: number | null
+          total_time_seconds: number
+          user_id: string
+        }
+        Insert: {
+          bike_time_seconds?: number | null
+          completed_at?: string
+          created_at?: string
+          event_key: string
+          id?: string
+          notes?: string | null
+          run_time_seconds?: number | null
+          swim_time_seconds?: number | null
+          total_time_seconds: number
+          user_id: string
+        }
+        Update: {
+          bike_time_seconds?: number | null
+          completed_at?: string
+          created_at?: string
+          event_key?: string
+          id?: string
+          notes?: string | null
+          run_time_seconds?: number | null
+          swim_time_seconds?: number | null
+          total_time_seconds?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       exercise_logs: {
         Row: {
           created_at: string

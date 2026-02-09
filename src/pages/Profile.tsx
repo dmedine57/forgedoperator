@@ -53,6 +53,7 @@ import HyroxPlanSettings from '@/components/HyroxPlanSettings';
 import SwimPlanSettings from '@/components/SwimPlanSettings';
 import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
+import { EventTestSection } from '@/components/EventTestSection';
 import KilroyFooter from '@/components/KilroyFooter';
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
@@ -667,6 +668,9 @@ export default function Profile() {
             </Select>
           </CardContent>
         </Card>
+
+        {/* Event Testing Section */}
+        <EventTestSection />
 
         {/* Personal Records & Exercise Library Links */}
         <Card className="bg-card/50 border-border/50">
