@@ -692,6 +692,25 @@ export default function HyroxDay() {
               )}
             </Card>
 
+            {/* Accessory Section */}
+            {session.accessory && session.accessory.length > 0 && (
+              <Card className={`bg-card/50 border-border/50 ${completedSections.has('Accessory') ? 'opacity-60' : ''}`}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleSection('Accessory')}>
+                    <Checkbox checked={completedSections.has('Accessory')} />
+                    <CardTitle className={`font-mono text-sm flex-1 ${completedSections.has('Accessory') ? 'text-green-500 line-through' : ''}`}>
+                      ACCESSORY (optional)
+                    </CardTitle>
+                  </div>
+                </CardHeader>
+                {!completedSections.has('Accessory') && (
+                  <CardContent className="pt-0">
+                    {renderExerciseList(session.accessory, true)}
+                  </CardContent>
+                )}
+              </Card>
+            )}
+
             {/* Cool-down Section */}
             <Card className={`bg-card/50 border-border/50 ${completedSections.has('Cool-down') ? 'opacity-60' : ''}`}>
               <CardHeader className="pb-2">
