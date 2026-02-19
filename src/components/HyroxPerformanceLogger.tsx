@@ -18,7 +18,8 @@ import {
   Plus,
   Trash2,
   Clock,
-  TrendingUp
+  TrendingUp,
+  AlertTriangle
 } from 'lucide-react';
 import { HyroxSession } from '@/lib/hyroxTemplates';
 
@@ -165,6 +166,22 @@ export default function HyroxPerformanceLogger({
       );
     });
   }, [session, isRaceSim]);
+
+  // Exercises in the conditioning that are NOT HYROX race stations (e.g. Deadlifts)
+  const untrackedExercises = useMemo(() => {
+    if (isRaceSim) return [];
+    // Exclude run-type exercises (tracked via run splits) and known HYROX stations
+    return session.conditioning.exercises.filter(e => {
+      const name = e.name.toLowerCase();
+      const isRun = name.includes('run') || name.includes('800m') || name.includes('400m') || name.includes('1k') || name.includes('1km');
+      if (isRun) return false;
+      const isStation = sessionStations.some(station => {
+        const stationWords = station.name.toLowerCase().split(' ');
+        return stationWords.some(word => word.length > 3 && name.includes(word));
+      });
+      return !isStation;
+    });
+  }, [session, isRaceSim, sessionStations]);
 
   // Calculate derived metrics
   const metrics = useMemo(() => {
@@ -388,6 +405,22 @@ export default function HyroxPerformanceLogger({
               </div>
             </CollapsibleContent>
           </Collapsible>
+        )}
+
+        {/* Untracked exercises notice */}
+        {untrackedExercises.length > 0 && (
+          <div className="bg-muted/40 border border-border/40 rounded-lg px-3 py-2 flex gap-2 items-start">
+            <AlertTriangle className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+            <div>
+              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+                <span className="text-foreground/70 font-semibold">Not tracked here: </span>
+                {untrackedExercises.map(e => e.name).join(', ')}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                These aren't official HYROX race stations — log them in your conditioning score above.
+              </p>
+            </div>
+          </div>
         )}
 
         {/* Helper Text */}
