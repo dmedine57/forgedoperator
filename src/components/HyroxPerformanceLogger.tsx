@@ -59,6 +59,26 @@ interface HyroxPerformanceLoggerProps {
   initialData?: HyroxPerformanceData;
 }
 
+// Detect if this is a full race/simulation type (8 stations + 8 runs)
+// vs a circuit/engine workout (rounds with runs + stations mixed)
+const isRaceSimulationSession = (session: HyroxSession): boolean => {
+  return (
+    session.sessionType === 'hyrox_stations' ||
+    session.conditioning.name.toLowerCase().includes('simulation') ||
+    session.conditioning.name.toLowerCase().includes('race')
+  );
+};
+
+// Extract round count from timeFrame string like "4-5 Rounds", "4 Rounds"
+const parseRoundsFromTimeFrame = (timeFrame: string): number | null => {
+  const match = timeFrame.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*round/i);
+  if (match) {
+    // Use the lower number of the range as default
+    return parseInt(match[1]);
+  }
+  return null;
+};
+
 // Helper to parse mm:ss or m:ss format to seconds
 const parseTimeToSeconds = (timeStr: string): number | null => {
   if (!timeStr) return null;
@@ -99,44 +119,52 @@ export default function HyroxPerformanceLogger({
     return {};
   });
   
+  // Detect if this is a race simulation or a circuit/engine workout
+  const isRaceSim = useMemo(() => isRaceSimulationSession(session), [session]);
+
+  // Detect number of rounds from conditioning (for circuit workouts)
+  const roundCount = useMemo(() => {
+    return parseRoundsFromTimeFrame(session.conditioning.timeFrame) || null;
+  }, [session]);
+
+  // For race sims: number of run segments in the workout
+  // For circuits: number of rounds (each round has a run)
+  const defaultRunSplitCount = useMemo(() => {
+    if (isRaceSim) {
+      // Full race: 8 runs (one before each station)
+      return 8;
+    }
+    // For circuit workouts, start with 1 empty input; user adds per round
+    return 1;
+  }, [isRaceSim]);
+
   // Running splits as string inputs
   const [runSplitInputs, setRunSplitInputs] = useState<string[]>(() => {
     if (initialData?.runningSplits) {
       return initialData.runningSplits.map(secs => formatSecondsToTime(secs));
     }
-    return ['', '', '', ''];
+    return Array(defaultRunSplitCount).fill('');
   });
 
   // Detect which stations are in this session's conditioning
   const sessionStations = useMemo(() => {
-    const conditioningExercises = session.conditioning.exercises.map(e => 
-      e.name.toLowerCase().replace(/[^a-z]/g, '_')
-    );
-    
-    // Match against known stations or return all for simulation days
-    if (session.sessionType === 'hyrox_stations' || session.conditioning.name.toLowerCase().includes('simulation')) {
+    // Full race simulation: show all 8 stations
+    if (isRaceSim) {
       return HYROX_STATIONS;
     }
     
-    // Filter to relevant stations based on exercise names
-    return HYROX_STATIONS.filter(station => 
-      conditioningExercises.some(ex => 
-        ex.includes(station.key.split('_')[0]) || 
-        station.name.toLowerCase().split(' ').some(word => ex.includes(word.toLowerCase()))
-      )
+    // Circuit/engine workout: only show HYROX stations actually in the exercises
+    const conditioningExercises = session.conditioning.exercises.map(e => 
+      e.name.toLowerCase()
     );
-  }, [session]);
-
-  // Detect number of run segments
-  const runCount = useMemo(() => {
-    const exercises = session.conditioning.exercises;
-    return exercises.filter(e => 
-      e.name.toLowerCase().includes('run') || 
-      e.name.toLowerCase().includes('800m') ||
-      e.name.toLowerCase().includes('1k') ||
-      e.name.toLowerCase().includes('400m')
-    ).length || 4; // Default to 4 for HYROX format
-  }, [session]);
+    
+    return HYROX_STATIONS.filter(station => {
+      const stationWords = station.name.toLowerCase().split(' ');
+      return conditioningExercises.some(ex => 
+        stationWords.some(word => word.length > 3 && ex.includes(word))
+      );
+    });
+  }, [session, isRaceSim]);
 
   // Calculate derived metrics
   const metrics = useMemo(() => {
@@ -262,7 +290,9 @@ export default function HyroxPerformanceLogger({
             <Button variant="ghost" className="w-full justify-between p-2 h-auto">
               <div className="flex items-center gap-2">
                 <Footprints className="w-4 h-4 text-accent" />
-                <span className="text-xs font-mono">RUNNING SPLITS</span>
+                <span className="text-xs font-mono">
+                  {isRaceSim ? 'RUNNING SPLITS' : 'RUN TIMES PER ROUND'}
+                </span>
                 {metrics.runningSplits.length > 0 && (
                   <Badge variant="secondary" className="text-[10px]">
                     {metrics.runningSplits.length} logged
@@ -274,16 +304,18 @@ export default function HyroxPerformanceLogger({
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-2 space-y-2">
             <p className="text-xs text-muted-foreground mb-2">
-              Enter each run segment time (mm:ss format)
+              {isRaceSim
+                ? 'Enter each 1km run segment time (mm:ss format)'
+                : `Enter your run time for each round${roundCount ? ` (${roundCount} rounds expected)` : ''} (mm:ss format)`}
             </p>
             {runSplitInputs.map((val, idx) => (
               <div key={idx} className="flex items-center gap-2">
-                <Badge variant="outline" className="font-mono text-xs w-12 justify-center">
-                  R{idx + 1}
+                <Badge variant="outline" className="font-mono text-xs w-16 justify-center shrink-0">
+                  {isRaceSim ? `R${idx + 1}` : `Rd ${idx + 1}`}
                 </Badge>
                 <Input
                   type="text"
-                  placeholder="e.g., 4:30"
+                  placeholder="e.g., 2:30"
                   value={val}
                   onChange={(e) => handleRunSplitChange(idx, e.target.value)}
                   className="bg-background/50 font-mono text-sm flex-1"
@@ -307,7 +339,7 @@ export default function HyroxPerformanceLogger({
               onClick={addRunSplit}
             >
               <Plus className="w-3 h-3 mr-1" />
-              ADD RUN SPLIT
+              {isRaceSim ? 'ADD RUN SPLIT' : 'ADD ROUND'}
             </Button>
           </CollapsibleContent>
         </Collapsible>
@@ -319,7 +351,9 @@ export default function HyroxPerformanceLogger({
               <Button variant="ghost" className="w-full justify-between p-2 h-auto">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <span className="text-xs font-mono">STATION TIMES</span>
+                  <span className="text-xs font-mono">
+                    {isRaceSim ? 'STATION TIMES' : 'HYROX STATION TIMES'}
+                  </span>
                   {Object.keys(metrics.stationTimes).length > 0 && (
                     <Badge variant="secondary" className="text-[10px]">
                       {Object.keys(metrics.stationTimes).length} logged
@@ -331,7 +365,9 @@ export default function HyroxPerformanceLogger({
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-2 space-y-2">
               <p className="text-xs text-muted-foreground mb-2">
-                Time to complete each station (mm:ss format)
+                {isRaceSim
+                  ? 'Time to complete each station (mm:ss format)'
+                  : 'Best time for each HYROX station in this session (mm:ss format)'}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {sessionStations.map((station) => (
