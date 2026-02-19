@@ -72,6 +72,17 @@ const playCompleteBeep = () => {
   setTimeout(() => playBeep(1320, 300), 400);
 };
 
+// Countdown: boop boop boop beeeeep (3, 2, 1, 0)
+const playCountdownBeep = (secondsLeft: number) => {
+  if (secondsLeft > 0) {
+    // Short boop for 3, 2, 1
+    playBeep(600, 100);
+  } else {
+    // Long beeeep for 0 (transition)
+    playBeep(900, 500);
+  }
+};
+
 const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -112,6 +123,7 @@ export function TabataTimer({
   const startTimeRef = useRef<number | null>(persistedState?.startTime || null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastPhaseRef = useRef<TabataPhase>(phase);
+  const lastCountdownRef = useRef<number>(-1);
   
   // Calculate current state from elapsed time
   const currentRound = Math.min(Math.floor(elapsedSeconds / ROUND_LENGTH) + 1, TOTAL_ROUNDS);
@@ -155,16 +167,30 @@ export function TabataTimer({
     const newIsWorkPhase = newPositionInRound < WORK_SECONDS;
     const newPhase: TabataPhase = newIsWorkPhase ? 'work' : 'rest';
     
-    // Play transition sounds
+    // Play transition sounds on phase change
     if (soundEnabled && lastPhaseRef.current !== newPhase && phase !== 'idle' && phase !== 'complete') {
       if (newIsWorkPhase) {
         playWorkBeep();
       } else {
         playRestBeep();
       }
+      lastCountdownRef.current = -1; // Reset countdown tracking on phase change
     }
     lastPhaseRef.current = newPhase;
     setPhase(newPhase);
+
+    // Countdown beeps: boop boop boop beeeep at 3, 2, 1, 0 seconds remaining
+    if (soundEnabled && (newPhase === 'work' || newPhase === 'rest')) {
+      const newPositionInRound = elapsed % ROUND_LENGTH;
+      const phaseRemaining = newIsWorkPhase
+        ? WORK_SECONDS - newPositionInRound
+        : ROUND_LENGTH - newPositionInRound;
+
+      if (phaseRemaining <= 3 && phaseRemaining !== lastCountdownRef.current) {
+        lastCountdownRef.current = phaseRemaining;
+        playCountdownBeep(phaseRemaining);
+      }
+    }
     
     // Check for completion
     if (elapsed >= TOTAL_DURATION) {
