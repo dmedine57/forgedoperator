@@ -162,7 +162,7 @@ export function useWorkoutDraft<T extends DraftState>({
   const [showResumeBanner, setShowResumeBanner] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
   
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedRef = useRef<string>('');
 
   // Load draft from storage
