@@ -134,13 +134,16 @@ export function useTrainingData() {
     
     // Calculate training phase based on block sequence
     const phase = getTrainingPhase(trainingBlock.block_sequence || 0, currentWeek);
-    const transitionDeload = isTransitionDeload(phase);
-    
+    const phaseIsTransition = isTransitionDeload(phase);
+
     // Standard deload (week 4 of each block)
     const standardDeload = trainingBlock.deload_enabled && currentWeek === trainingBlock.deload_week;
-    
-    // Transition deloads apply to entire block
-    const isDeloadWeek = standardDeload || transitionDeload;
+
+    // Transition-deload phases (pre/post peak) previously flagged every week of the
+    // 4-week block as a deload, which left users feeling stuck. Only apply the deload
+    // on the actual deload week — the phase still drives variant selection separately.
+    const isDeloadWeek = standardDeload;
+    const transitionDeload = phaseIsTransition && standardDeload;
     
     return {
       isDeloadWeek,
