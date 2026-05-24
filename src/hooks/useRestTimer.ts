@@ -170,7 +170,7 @@ export function useRestTimer({
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   
   const startedAtRef = useRef<number | null>(persistedState?.startedAt || null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const progress = targetDuration > 0 
     ? Math.min(100, ((targetDuration - remainingSeconds) / targetDuration) * 100)

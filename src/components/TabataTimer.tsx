@@ -121,7 +121,7 @@ export function TabataTimer({
   const [soundEnabled, setSoundEnabled] = useState<boolean>(persistedState?.soundEnabled ?? true);
   
   const startTimeRef = useRef<number | null>(persistedState?.startTime || null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPhaseRef = useRef<TabataPhase>(phase);
   const lastCountdownRef = useRef<number>(-1);
   

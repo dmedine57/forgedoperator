@@ -134,7 +134,7 @@ export function useWorkoutTimer({
   // Use refs for values that need to persist across renders without causing re-renders
   const startTimeRef = useRef<number | null>(persistedState?.startTime || null);
   const pausedAtRef = useRef<number>(persistedState?.pausedAt || 0);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastBeepRef = useRef<number>(0);
   
   const timerType = config?.timer_type || null;

@@ -34,8 +34,8 @@ export default function BillingSuccess() {
       return;
     }
 
-    let intervalId: NodeJS.Timeout;
-    let countdownId: NodeJS.Timeout;
+    let intervalId: ReturnType<typeof setTimeout>;
+    let countdownId: ReturnType<typeof setTimeout>;
 
     const startPolling = async () => {
       pollStartRef.current = Date.now();

@@ -70,7 +70,7 @@ export default function HyroxRaceSimulation() {
   const [isRunning, setIsRunning] = useState(false);
   const [totalElapsed, setTotalElapsed] = useState(0);
   const [stationElapsed, setStationElapsed] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const stationStartRef = useRef<number>(0);
   
