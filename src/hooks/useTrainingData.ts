@@ -176,17 +176,44 @@ export function useTrainingData() {
     return { error };
   };
 
-  // Update variant cycle for manual variant selection
+  // Update variant cycle for manual variant selection.
+  // Resets the block to week 1 starting next Monday and re-aligns block_sequence
+  // so the training phase matches the chosen variant (clears any pre/post-peak
+  // deload labeling and gets users out of a stale deload state).
   const updateVariantCycle = async (newVariant: number) => {
     if (!supabase || !user || !trainingBlock) return { error: new Error('Not authenticated or no block') };
 
+    // Variant -> base position in the 10-block phase cycle
+    // 0=base_a, 1=base_b, 2=base_c, 3=peak
+    const variantToBaseSeq: Record<number, number> = { 0: 0, 1: 2, 2: 4, 3: 7 };
+    const baseSeq = variantToBaseSeq[newVariant] ?? 0;
+    const currentSeq = trainingBlock.block_sequence || 0;
+    const currentCycle = Math.floor(currentSeq / 10);
+    // Keep monotonic: stay in current cycle if the aligned seq is ahead, else bump a cycle
+    let newSequence = currentCycle * 10 + baseSeq;
+    if (newSequence <= currentSeq) newSequence += 10;
+
+    const newStart = getNextMonday();
+    const newEnd = calculateEndDate(newStart, trainingBlock.weeks || 4);
+
     const { error } = await supabase
       .from('training_blocks')
-      .update({ variant_cycle: newVariant })
+      .update({
+        variant_cycle: newVariant,
+        block_sequence: newSequence,
+        start_date: newStart,
+        end_date: newEnd,
+      })
       .eq('id', trainingBlock.id);
 
     if (!error) {
-      setTrainingBlock(prev => prev ? { ...prev, variant_cycle: newVariant } : null);
+      setTrainingBlock(prev => prev ? {
+        ...prev,
+        variant_cycle: newVariant,
+        block_sequence: newSequence,
+        start_date: newStart,
+        end_date: newEnd,
+      } : null);
     }
 
     return { error };
