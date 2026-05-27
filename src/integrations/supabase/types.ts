@@ -373,6 +373,51 @@ export type Database = {
         }
         Relationships: []
       }
+      hero_wod_results: {
+        Row: {
+          completed_at: string
+          created_at: string
+          id: string
+          notes: string | null
+          reps: number | null
+          rounds: number | null
+          scaled: string | null
+          score_type: string
+          time_seconds: number | null
+          user_id: string
+          wod_key: string
+          wod_name: string
+        }
+        Insert: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          reps?: number | null
+          rounds?: number | null
+          scaled?: string | null
+          score_type: string
+          time_seconds?: number | null
+          user_id: string
+          wod_key: string
+          wod_name: string
+        }
+        Update: {
+          completed_at?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          reps?: number | null
+          rounds?: number | null
+          scaled?: string | null
+          score_type?: string
+          time_seconds?: number | null
+          user_id?: string
+          wod_key?: string
+          wod_name?: string
+        }
+        Relationships: []
+      }
       hyrox_logs: {
         Row: {
           avg_run_pace: string | null

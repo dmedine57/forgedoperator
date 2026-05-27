@@ -26,6 +26,7 @@ import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
 import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
+import HeroWods from "./pages/HeroWods";
 import AdminFeedback from "./pages/AdminFeedback";
 import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
@@ -118,6 +119,7 @@ function AppRouter() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/personal-records" element={<PersonalRecords />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
+      <Route path="/hero-wods" element={<HeroWods />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/admin/comp-access" element={<AdminCompAccess />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
