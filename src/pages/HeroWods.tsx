@@ -162,8 +162,20 @@ export default function HeroWods() {
               Honor the fallen. Pick a workout, push hard, and log your result.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2">
-            {HERO_WODS.map((wod) => {
+          <CardContent className="space-y-6">
+            {HERO_WOD_CATEGORIES.map((cat) => {
+              const wods = getHeroWodsByCategory(cat);
+              if (wods.length === 0) return null;
+              return (
+                <div key={cat} className="space-y-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Shield className="w-3.5 h-3.5 text-primary" />
+                    <span className="font-mono text-xs text-muted-foreground tracking-wider">
+                      {cat.toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+            {wods.map((wod) => {
               const isExpanded = expanded === wod.key;
               const best = formatBest(wod);
               const all = getResultsForWod(wod.key);
