@@ -32,7 +32,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { ArrowLeft, Shield, Timer, Trophy, ChevronRight, Trash2, Plus } from 'lucide-react';
-import { HERO_WODS, HeroWod, formatTime } from '@/lib/heroWods';
+import { HERO_WODS, HERO_WOD_CATEGORIES, HeroWod, formatTime, getHeroWodsByCategory } from '@/lib/heroWods';
 import { useHeroWodResults } from '@/hooks/useHeroWodResults';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
