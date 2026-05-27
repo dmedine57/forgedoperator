@@ -26,6 +26,7 @@ import AssessmentDay from "./pages/AssessmentDay";
 import Profile from "./pages/Profile";
 import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
+import HeroWods from "./pages/HeroWods";
 import AdminFeedback from "./pages/AdminFeedback";
 import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
