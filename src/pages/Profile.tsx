@@ -673,6 +673,21 @@ export default function Profile() {
         {/* Event Testing Section */}
         <EventTestSection />
 
+        {/* Hero WODs */}
+        <Card className="bg-card/50 border-border/50">
+          <CardContent className="py-4">
+            <Button
+              variant="outline"
+              className="w-full border-primary/50 text-primary hover:bg-primary/10"
+              onClick={() => navigate('/hero-wods')}
+            >
+              <Shield className="w-4 h-4 mr-2" />
+              HERO WODs
+            </Button>
+          </CardContent>
+        </Card>
+
+
         {/* Personal Records & Exercise Library Links */}
         <Card className="bg-card/50 border-border/50">
           <CardContent className="py-4 space-y-3">
