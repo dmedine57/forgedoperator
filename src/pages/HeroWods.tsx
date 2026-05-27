@@ -264,6 +264,10 @@ export default function HeroWods() {
                 </div>
               );
             })}
+                  </div>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       </div>
