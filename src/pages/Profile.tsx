@@ -41,6 +41,7 @@ import {
   Download,
   Trophy,
   Gift,
+  Shield,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
