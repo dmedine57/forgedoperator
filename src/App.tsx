@@ -28,6 +28,7 @@ import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import HeroWods from "./pages/HeroWods";
 import AdminFeedback from "./pages/AdminFeedback";
+import AuthConfirm from "./pages/AuthConfirm";
 import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
