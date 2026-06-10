@@ -11,41 +11,42 @@ import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
 // SEO metadata for each track
+// Titles must stay under ~40 chars so SEOHead's " | Forged Operator" suffix keeps total <60.
 const trackSEO = {
   lift: {
-    title: 'LIFT Track - Structured Strength Training',
+    title: 'Lift Track',
     description: 'Build strength with periodized programming, auto-progression, and deload weeks. Choose from 3-day Full Body, 4-day Upper/Lower, or 5-day splits.'
   },
   run: {
-    title: 'RUN Track - Durability Through Structure',
+    title: 'Run Track',
     description: 'Running plans from 5K to Half Marathon. Purpose-driven sessions with pace guidance, managed intensity, and progressive distance building.'
   },
   cycle: {
-    title: 'CYCLE Track - Endurance With Purpose',
+    title: 'Cycle Track',
     description: 'Structured cycling training for century rides, time trials, and sportives. Build endurance and power with planned progression.'
   },
   crossfit: {
-    title: 'CROSSFIT Track - Managed Intensity',
+    title: 'CrossFit Track',
     description: 'CrossFit with structure. 4-day programming with strength integration, metcon tracking, and fatigue management to prevent burnout.'
   },
   hybrid: {
-    title: 'HYBRID Track - The Battle Rhythm System',
+    title: 'Hybrid Track',
     description: 'Train lifting, running, and cycling together. The Battle Rhythm coordinates modalities so they work together instead of competing.'
   },
   rebuild: {
-    title: 'REBUILD Track - Foundational Movement Recovery',
+    title: 'Rebuild Track',
     description: 'Restore movement confidence after surgery, injury, or extended layoff. Controlled tempo, low intensity, and progressive trust-building.'
   },
   hyrox: {
-    title: 'HYROX Track - Hybrid Racing Preparation',
+    title: 'Hyrox Track',
     description: 'Prepare for HYROX-style racing with structured running, functional stations, and fatigue-tolerant training. Lite and Pro programs available.'
   },
   swim: {
-    title: 'SWIM Track - Progressive Distance Building',
+    title: 'Swim Track',
     description: 'Build continuous swimming distance with structured 8-week programs. Pace tracking, recovery structure, and progressive volume for 1600m confidence.'
   },
   'athletic-foundation': {
-    title: 'Athletic Foundation - Balanced Strength & Conditioning',
+    title: 'Athletic Foundation',
     description: 'Build athletic strength, conditioning, and confidence without burnout. 4-day program prioritizing repeatable effort, joint health, and long-term progress.'
   }
 };
