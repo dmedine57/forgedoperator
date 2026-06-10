@@ -19,7 +19,13 @@ const getEmailTemplate = (
   supabaseUrl: string,
   emailActionType: string
 ) => {
-  const verifyLink = `${supabaseUrl}/auth/v1/verify?token=${tokenHash}&type=${emailActionType}&redirect_to=${redirectTo}`;
+  // Route through the app's own /auth/confirm page instead of Supabase's GET /verify endpoint.
+  // GET /verify gets prefetched by email security scanners (Yahoo, Outlook ATP, etc.) which
+  // consumes the one-time token before the user ever clicks. Bouncing through a client-side
+  // page that calls verifyOtp() requires JS, which scanners don't run, so the token survives.
+  const appBase = (redirectTo || "").replace(/\/+$/, "") || supabaseUrl;
+  const nextPath = emailActionType === "recovery" ? "/login#type=recovery" : "/";
+  const verifyLink = `${appBase}/auth/confirm?token_hash=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(emailActionType)}&next=${encodeURIComponent(nextPath)}`;
   
   const baseStyles = `
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0a0a0a; margin: 0; padding: 40px 20px; }

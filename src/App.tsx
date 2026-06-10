@@ -28,6 +28,7 @@ import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import HeroWods from "./pages/HeroWods";
 import AdminFeedback from "./pages/AdminFeedback";
+import AuthConfirm from "./pages/AuthConfirm";
 import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -42,6 +43,16 @@ function AppRouter() {
   // If we're handling a password recovery link, keep the user on /login
   // even if Supabase has already established a session.
   const isRecoveryFlow = typeof window !== "undefined" && window.location.href.includes("type=recovery");
+
+  // Email confirmation handler must run regardless of auth/session state.
+  const isConfirmFlow = typeof window !== "undefined" && window.location.pathname === "/auth/confirm";
+  if (isConfirmFlow) {
+    return (
+      <Routes>
+        <Route path="/auth/confirm" element={<AuthConfirm />} />
+      </Routes>
+    );
+  }
 
   if (loading) {
     return (
