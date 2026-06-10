@@ -243,6 +243,8 @@ export default function Auth() {
           </div>
         </div>}
 
+      <h1 className="sr-only">Log In or Sign Up — Forged Operator</h1>
+
       {/* Recovery Mode: Set New Password */}
       {isRecoveryMode ? (
         <Card className="w-full max-w-md z-10 bg-card/80 backdrop-blur-sm border-border/50">

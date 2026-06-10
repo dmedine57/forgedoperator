@@ -1,0 +1,21 @@
+# Forged Operator
+
+> Structured training system for lifting, running, cycling, CrossFit, swimming, HYROX, and hybrid athletes — progress without burnout.
+
+Forged Operator is a tactical training platform that delivers periodized programming, auto-progression, deload weeks, and fatigue management across multiple training modalities. The "Battle Rhythm" engine coordinates lifting, running, and cycling so they reinforce each other instead of competing.
+
+## Pages
+
+- [Home](/): Product overview and training philosophy.
+- [Install](/install): Install the Forged Operator PWA on iOS or Android.
+- [Privacy Policy](/privacy): How we collect, use, and protect data.
+- [Terms of Service](/terms): Terms and conditions for using the platform.
+
+## Tracks
+
+- [Lift Track](/tracks/lift): Periodized strength programming with 3/4/5-day splits.
+- [Run Track](/tracks/run): 5K to Half Marathon plans with pace guidance.
+- [Cycle Track](/tracks/cycle): Endurance and power for centuries, time trials, sportives.
+- [CrossFit Track](/tracks/crossfit): 4-day programming with strength + metcon and fatigue management.
+- [Hybrid Track](/tracks/hybrid): Battle Rhythm system combining lifting, running, and cycling.
+- [Rebuild Track](/tracks/rebuild): Foundational movement recovery after surgery or layoff.

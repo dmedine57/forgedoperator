@@ -6,9 +6,29 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://forgedoperator.com/login</loc>
+    <loc>https://forgedoperator.com/auth</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/auth/confirm</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/onboarding</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://forgedoperator.com/tracks/lift</loc>
