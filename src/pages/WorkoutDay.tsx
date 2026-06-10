@@ -980,6 +980,27 @@ export default function WorkoutDay() {
               );
             })}
 
+            {/* Add Exercise from Library */}
+            <Card className="bg-card/30 border-dashed border-border/60">
+              <CardContent className="py-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-primary" />
+                  <p className="text-sm font-mono">ADD EXERCISE FROM LIBRARY</p>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Feeling good? Append an extra task to today's mission.
+                </p>
+                <ExercisePicker
+                  value=""
+                  onChange={(name) => addCustomExercise(name)}
+                  placeholder="Search exercise library..."
+                  modalityFilter="strength"
+                />
+              </CardContent>
+            </Card>
+
+
+
             {/* Completion Section */}
             {allCompleted && (
               <Card className="bg-card/50 border-primary/50">
