@@ -226,22 +226,24 @@ export default function Auth() {
       {isDevToolsEnabled ? <DebugLogoTrigger onTrigger={() => setDebugPanelOpen(true)} className="mb-8 z-10">
           <AppLogo size="xl" />
           <div className="text-left">
-            <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
+            <p className="text-3xl font-mono font-bold tracking-wider text-foreground" aria-hidden="true">
               FORGED OPERATOR
-            </h1>
+            </p>
             <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">TACTICAL TRAINING PLATFORM</p>
           </div>
         </DebugLogoTrigger> : <div className="flex items-center gap-3 mb-8 z-10">
           <AppLogo size="xl" />
           <div>
-            <h1 className="text-3xl font-mono font-bold tracking-wider text-foreground">
+            <p className="text-3xl font-mono font-bold tracking-wider text-foreground" aria-hidden="true">
               FORGED OPERATOR
-            </h1>
+            </p>
             <p className="text-xs font-mono text-muted-foreground tracking-[0.3em]">
               TACTICAL OPERATIONS PLATFORM
             </p>
           </div>
         </div>}
+
+      <h1 className="sr-only">Log In or Sign Up — Forged Operator</h1>
 
       {/* Recovery Mode: Set New Password */}
       {isRecoveryMode ? (
