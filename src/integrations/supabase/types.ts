@@ -373,6 +373,81 @@ export type Database = {
         }
         Relationships: []
       }
+      gsc_inspection_runs: {
+        Row: {
+          coverage_state: string | null
+          crawled_as: string | null
+          created_at: string
+          google_canonical: string | null
+          id: string
+          indexing_state: string | null
+          last_crawl_time: string | null
+          page_fetch_state: string | null
+          ran_at: string
+          raw: Json | null
+          robots_txt_state: string | null
+          url: string
+          user_canonical: string | null
+          verdict: string | null
+        }
+        Insert: {
+          coverage_state?: string | null
+          crawled_as?: string | null
+          created_at?: string
+          google_canonical?: string | null
+          id?: string
+          indexing_state?: string | null
+          last_crawl_time?: string | null
+          page_fetch_state?: string | null
+          ran_at?: string
+          raw?: Json | null
+          robots_txt_state?: string | null
+          url: string
+          user_canonical?: string | null
+          verdict?: string | null
+        }
+        Update: {
+          coverage_state?: string | null
+          crawled_as?: string | null
+          created_at?: string
+          google_canonical?: string | null
+          id?: string
+          indexing_state?: string | null
+          last_crawl_time?: string | null
+          page_fetch_state?: string | null
+          ran_at?: string
+          raw?: Json | null
+          robots_txt_state?: string | null
+          url?: string
+          user_canonical?: string | null
+          verdict?: string | null
+        }
+        Relationships: []
+      }
+      gsc_inspection_summaries: {
+        Row: {
+          change_count: number
+          created_at: string
+          id: string
+          ran_at: string
+          summary: Json
+        }
+        Insert: {
+          change_count?: number
+          created_at?: string
+          id?: string
+          ran_at?: string
+          summary: Json
+        }
+        Update: {
+          change_count?: number
+          created_at?: string
+          id?: string
+          ran_at?: string
+          summary?: Json
+        }
+        Relationships: []
+      }
       hero_wod_results: {
         Row: {
           completed_at: string
