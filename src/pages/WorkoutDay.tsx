@@ -27,6 +27,7 @@ import KilroyFooter from '@/components/KilroyFooter';
 import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { TabataTimer } from '@/components/TabataTimer';
 import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
+import { ExercisePicker } from '@/components/ExercisePicker';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -42,8 +43,10 @@ import {
   Shuffle,
   Plus,
   Trash2,
-  Copy
+  Copy,
+  BookOpen
 } from 'lucide-react';
+
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
