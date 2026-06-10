@@ -614,7 +614,8 @@ export default function WorkoutDay() {
           </div>
           {draftState.sessionStarted && (
             <div className="text-xs font-mono text-primary">
-              {draftState.completedExercises.length}/{workout.items.length}
+              {draftState.completedExercises.length}/{draftState.exercises.length}
+
             </div>
           )}
         </div>
