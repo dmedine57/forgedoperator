@@ -185,67 +185,30 @@ async function updateSubscriptionStatus(
     ? new Date(subscription.current_period_end * 1000).toISOString()
     : null;
 
-  // First check if user already has a subscription_status row
-  const { data: existing } = await supabaseAdmin
+  // Use upsert to avoid race conditions with concurrent check-subscription writes
+  const upsertData: Record<string, unknown> = {
+    user_id: userId,
+    status,
+    plan: planKey,
+    stripe_customer_id: customerId,
+    stripe_subscription_id: subscription.id,
+    trial_ends_at: trialEndsAt,
+    current_period_end: currentPeriodEnd,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (status === "TRIAL" && trialEndsAt) {
+    upsertData.trial_used_at = trialEndsAt;
+  }
+
+  const { error } = await supabaseAdmin
     .from("subscription_status")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
+    .upsert(upsertData, { onConflict: "user_id" });
 
-  if (existing) {
-    // Build update object
-    const updateData: Record<string, unknown> = {
-      status,
-      plan: planKey,
-      stripe_customer_id: customerId,
-      stripe_subscription_id: subscription.id,
-      trial_ends_at: trialEndsAt,
-      current_period_end: currentPeriodEnd,
-      updated_at: new Date().toISOString(),
-    };
-    
-    // Mark trial as used if this is a trialing subscription
-    if (status === "TRIAL" && trialEndsAt) {
-      updateData.trial_used_at = trialEndsAt;
-    }
-    
-    // Update existing row
-    const { error } = await supabaseAdmin
-      .from("subscription_status")
-      .update(updateData)
-      .eq("user_id", userId);
-
-    if (error) {
-      logStep("ERROR updating subscription_status", { error: error.message });
-    } else {
-      logStep("Subscription status updated", { userId, status, planKey });
-    }
+  if (error) {
+    logStep("ERROR upserting subscription_status", { error: error.message });
   } else {
-    // Build insert object
-    const insertData: Record<string, unknown> = {
-      user_id: userId,
-      status,
-      plan: planKey,
-      stripe_customer_id: customerId,
-      stripe_subscription_id: subscription.id,
-      trial_ends_at: trialEndsAt,
-      current_period_end: currentPeriodEnd,
-    };
-    
-    // Mark trial as used if this is a trialing subscription
-    if (status === "TRIAL" && trialEndsAt) {
-      insertData.trial_used_at = trialEndsAt;
-    }
-    
-    // Insert new row
-    const { error } = await supabaseAdmin
-      .from("subscription_status")
-      .insert(insertData);
-
-    if (error) {
-      logStep("ERROR inserting subscription_status", { error: error.message });
-    } else {
-      logStep("Subscription status created", { userId, status, planKey });
-    }
+    logStep("Subscription status upserted", { userId, status, planKey });
   }
 }
+
