@@ -27,6 +27,7 @@ import KilroyFooter from '@/components/KilroyFooter';
 import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { TabataTimer } from '@/components/TabataTimer';
 import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
+import { ExercisePicker } from '@/components/ExercisePicker';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -42,8 +43,10 @@ import {
   Shuffle,
   Plus,
   Trash2,
-  Copy
+  Copy,
+  BookOpen
 } from 'lucide-react';
+
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -273,7 +276,28 @@ export default function WorkoutDay() {
     toast({ title: 'Mission Started', description: 'Complete each task as you go.' });
   }, [setDraftState, toast]);
 
-  const allCompleted = workout?.items.length === draftState.completedExercises.length && draftState.completedExercises.length > 0;
+  const allCompleted = draftState.exercises.length > 0 && draftState.exercises.length === draftState.completedExercises.length;
+
+  // Add an ad-hoc exercise picked from the library mid-session
+  const addCustomExercise = useCallback((exerciseName: string) => {
+    if (!exerciseName) return;
+    const newId = `adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const suggested = getSuggestedWeight(exerciseName);
+    const newExercise: ExerciseDraft = {
+      exerciseId: newId,
+      exerciseName,
+      sets: Array.from({ length: 3 }, (_, i) => ({
+        setIndex: i,
+        weight: suggested > 0 ? suggested.toString() : '',
+        reps: '',
+        rpe: null,
+        isComplete: false,
+      })),
+    };
+    setDraftState(prev => ({ ...prev, exercises: [...prev.exercises, newExercise] }));
+    toast({ title: 'Exercise Added', description: `${exerciseName} added to mission.` });
+  }, [getSuggestedWeight, setDraftState, toast]);
+
 
   const handleCompleteSession = async () => {
     if (!workout) return;
@@ -590,7 +614,8 @@ export default function WorkoutDay() {
           </div>
           {draftState.sessionStarted && (
             <div className="text-xs font-mono text-primary">
-              {draftState.completedExercises.length}/{workout.items.length}
+              {draftState.completedExercises.length}/{draftState.exercises.length}
+
             </div>
           )}
         </div>
@@ -954,6 +979,27 @@ export default function WorkoutDay() {
                 </Card>
               );
             })}
+
+            {/* Add Exercise from Library */}
+            <Card className="bg-card/30 border-dashed border-border/60">
+              <CardContent className="py-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-primary" />
+                  <p className="text-sm font-mono">ADD EXERCISE FROM LIBRARY</p>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Feeling good? Append an extra task to today's mission.
+                </p>
+                <ExercisePicker
+                  value=""
+                  onChange={(name) => addCustomExercise(name)}
+                  placeholder="Search exercise library..."
+                  modalityFilter="strength"
+                />
+              </CardContent>
+            </Card>
+
+
 
             {/* Completion Section */}
             {allCompleted && (
