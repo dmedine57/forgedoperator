@@ -44,6 +44,16 @@ function AppRouter() {
   // even if Supabase has already established a session.
   const isRecoveryFlow = typeof window !== "undefined" && window.location.href.includes("type=recovery");
 
+  // Email confirmation handler must run regardless of auth/session state.
+  const isConfirmFlow = typeof window !== "undefined" && window.location.pathname === "/auth/confirm";
+  if (isConfirmFlow) {
+    return (
+      <Routes>
+        <Route path="/auth/confirm" element={<AuthConfirm />} />
+      </Routes>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
