@@ -8,7 +8,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SITE = "https://forgedoperator.com/";
+const SITE = "sc-domain:forgedoperator.com";
 const SITE_ENC = encodeURIComponent(SITE);
 const SITEMAP_URL = "https://forgedoperator.com/sitemap.xml";
 const TRACK_URLS = [
