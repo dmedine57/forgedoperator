@@ -276,7 +276,28 @@ export default function WorkoutDay() {
     toast({ title: 'Mission Started', description: 'Complete each task as you go.' });
   }, [setDraftState, toast]);
 
-  const allCompleted = workout?.items.length === draftState.completedExercises.length && draftState.completedExercises.length > 0;
+  const allCompleted = draftState.exercises.length > 0 && draftState.exercises.length === draftState.completedExercises.length;
+
+  // Add an ad-hoc exercise picked from the library mid-session
+  const addCustomExercise = useCallback((exerciseName: string) => {
+    if (!exerciseName) return;
+    const newId = `adhoc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const suggested = getSuggestedWeight(exerciseName);
+    const newExercise: ExerciseDraft = {
+      exerciseId: newId,
+      exerciseName,
+      sets: Array.from({ length: 3 }, (_, i) => ({
+        setIndex: i,
+        weight: suggested > 0 ? suggested.toString() : '',
+        reps: '',
+        rpe: null,
+        isComplete: false,
+      })),
+    };
+    setDraftState(prev => ({ ...prev, exercises: [...prev.exercises, newExercise] }));
+    toast({ title: 'Exercise Added', description: `${exerciseName} added to mission.` });
+  }, [getSuggestedWeight, setDraftState, toast]);
+
 
   const handleCompleteSession = async () => {
     if (!workout) return;
