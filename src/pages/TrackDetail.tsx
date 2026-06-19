@@ -876,6 +876,25 @@ export default function TrackDetail() {
         </div>
       </section>
 
+      {/* FAQ — rendered and emitted as FAQPage JSON-LD via SEOHead */}
+      {trackFAQs[trackId as keyof typeof trackFAQs] && (
+        <section className="py-12 md:py-16 px-4 bg-card/30">
+          <div className="max-w-4xl mx-auto space-y-6">
+            <h2 className="text-2xl md:text-3xl font-mono font-bold">Frequently Asked Questions</h2>
+            <div className="space-y-4">
+              {trackFAQs[trackId as keyof typeof trackFAQs].map((faq, i) => (
+                <Card key={i} className="bg-card/50 border-border/50">
+                  <CardContent className="p-5 space-y-2">
+                    <h3 className="font-mono font-bold text-sm">{faq.question}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{faq.answer}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* CTA */}
       <section className="py-16 md:py-24 px-4 bg-primary/5">
         <div className="max-w-4xl mx-auto text-center space-y-6">
