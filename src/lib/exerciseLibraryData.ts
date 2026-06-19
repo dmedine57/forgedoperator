@@ -2,6 +2,8 @@
  * Exercise Library Data
  * Static definitions for all exercises used across lifting and CrossFit programs
  */
+import { PROGRAM_EXERCISES } from './programExercises';
+
 
 export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild' | 'hyrox' | 'swim';
 export type MovementPattern = 'squat' | 'hinge' | 'push' | 'pull' | 'carry' | 'core' | 'monostructural' | 'olympic' | 'gymnastics' | 'accessory' | 'mobility';
