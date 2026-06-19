@@ -110,8 +110,10 @@ export interface SubscriptionRecord {
   status: SubscriptionState;
   plan: SubscriptionPlan | null;
   trial_ends_at: string | null;
-  stripe_customer_id: string | null;
-  stripe_subscription_id: string | null;
+  // stripe_customer_id and stripe_subscription_id are not exposed to the client;
+  // they are only readable by service_role (edge functions). Kept optional for server-side use.
+  stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
   current_period_end: string | null;
   updated_at: string;
   // Comp access fields

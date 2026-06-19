@@ -55,9 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRole(hasAdmin ? 'admin' : (roleData[0].role as AppRole));
     }
 
+    // Note: stripe_customer_id and stripe_subscription_id are intentionally excluded;
+    // they are not granted to authenticated users at the column level.
+    const SUB_COLS = 'user_id,status,plan,updated_at,trial_ends_at,current_period_end,trial_used_at,comp_access,comp_granted_at,comp_granted_by';
+
     const { data: subscriptionData } = await supabase
       .from('subscription_status')
-      .select('*')
+      .select(SUB_COLS)
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -72,13 +76,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from('subscription_status')
             .update({ status: 'INACTIVE', updated_at: new Date().toISOString() })
             .eq('user_id', userId)
-            .select()
+            .select(SUB_COLS)
             .single();
-          setSubscription(updatedSub || { ...subscriptionData, status: 'INACTIVE' });
+          setSubscription((updatedSub as SubscriptionRecord) || { ...(subscriptionData as SubscriptionRecord), status: 'INACTIVE' });
           return;
         }
       }
-      setSubscription(subscriptionData);
+      setSubscription(subscriptionData as SubscriptionRecord);
     } else {
       // Create INACTIVE subscription row for new users (they must go through paywall)
       const { data: newSub, error } = await supabase
@@ -87,11 +91,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           user_id: userId, 
           status: 'INACTIVE',
         })
-        .select()
+        .select(SUB_COLS)
         .single();
 
       if (!error && newSub) {
-        setSubscription(newSub);
+        setSubscription(newSub as SubscriptionRecord);
       }
     }
   };
