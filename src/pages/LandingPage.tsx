@@ -25,10 +25,18 @@ export default function LandingPage() {
     navigate(`/tracks/${track}`);
   };
   return <div className="min-h-screen bg-background text-foreground">
-      <SEOHead 
+      <SEOHead
         title="Train With Structure"
         description="Structured training system for lifting, running, cycling, CrossFit, and hybrid athletes. Progress without burnout with the Battle Rhythm Engine."
         path="/"
+        faqs={[
+          { question: 'What is Forged Operator?', answer: 'Forged Operator is a structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.' },
+          { question: 'Who is Forged Operator for?', answer: 'Athletes who train in more than one modality and want planned progression, deload weeks, and fatigue tracking instead of program-hopping.' },
+          { question: 'How is it different from other workout apps?', answer: 'It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.' },
+          { question: 'Is there a free trial?', answer: 'Yes — a 10-day risk-free trial. You can cancel any time during the trial.' },
+          { question: 'Does it work on iPhone and Android?', answer: 'Yes. Forged Operator is an installable PWA that works on iOS and Android via Add to Home Screen, and runs offline for logging.' },
+          { question: 'Who builds Forged Operator?', answer: 'Forged Operator is built and operated by Kilroy Applications.' },
+        ]}
       />
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
@@ -91,6 +99,16 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Definitional answer block (AEO: lets answer engines extract a clean "what is" snippet) */}
+      <section className="py-12 md:py-16 px-4 border-t border-border/30">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">What is Forged Operator?</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            Forged Operator is a structured, multi-modality training app for athletes who lift, run, cycle, do CrossFit, swim, or train for HYROX — often more than one at a time. It plans your week as a coordinated <span className="text-foreground font-medium">Battle Rhythm</span> of Hard, Controlled, and Recovery days, with auto-progression, planned deloads, and fatigue tracking shared across every modality. Built by Kilroy Applications.
+          </p>
         </div>
       </section>
 
@@ -295,6 +313,32 @@ export default function LandingPage() {
               </Button>
             </CardContent>
           </Card>
+        </div>
+      </section>
+
+      {/* FAQ — rendered; FAQPage JSON-LD is emitted via SEOHead */}
+      <section className="py-16 md:py-24 px-4 bg-card/30">
+        <div className="max-w-3xl mx-auto space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="text-3xl md:text-4xl font-mono font-bold">Frequently Asked Questions</h2>
+          </div>
+          <div className="space-y-4">
+            {[
+              { q: 'What is Forged Operator?', a: 'A structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.' },
+              { q: 'Who is it for?', a: 'Athletes who train in more than one modality and want planned progression, deload weeks, and fatigue tracking instead of program-hopping.' },
+              { q: 'How is it different from other workout apps?', a: 'It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.' },
+              { q: 'Is there a free trial?', a: 'Yes — a 10-day risk-free trial. You can cancel any time during the trial.' },
+              { q: 'Does it work on iPhone and Android?', a: 'Yes. Forged Operator is an installable PWA that works on iOS and Android via Add to Home Screen, and runs offline for logging.' },
+              { q: 'Who builds Forged Operator?', a: 'Forged Operator is built and operated by Kilroy Applications.' },
+            ].map((item, i) => (
+              <Card key={i} className="bg-card/50 border-border/50">
+                <CardContent className="p-5 space-y-2">
+                  <h3 className="font-mono font-bold text-sm">{item.q}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{item.a}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
