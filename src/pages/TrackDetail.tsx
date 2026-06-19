@@ -723,11 +723,12 @@ export default function TrackDetail() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {seo && (
-        <SEOHead 
+        <SEOHead
           title={seo.title}
           description={seo.description}
           path={`/tracks/${trackId}`}
           breadcrumbs={breadcrumbs}
+          faqs={trackFAQs[trackId as keyof typeof trackFAQs]}
         />
       )}
       {/* Navigation */}
