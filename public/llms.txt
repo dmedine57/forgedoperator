@@ -2,20 +2,68 @@
 
 > Structured training system for lifting, running, cycling, CrossFit, swimming, HYROX, and hybrid athletes — progress without burnout.
 
-Forged Operator is a tactical training platform that delivers periodized programming, auto-progression, deload weeks, and fatigue management across multiple training modalities. The "Battle Rhythm" engine coordinates lifting, running, and cycling so they reinforce each other instead of competing.
+Forged Operator is a tactical training platform that delivers periodized programming, auto-progression, deload weeks, and fatigue management across multiple training modalities. The "Battle Rhythm" engine coordinates lifting, running, cycling, swimming, and CrossFit so they reinforce each other instead of competing for recovery.
+
+## What it is
+
+- Web app and installable PWA (iOS + Android via "Add to Home Screen")
+- Designed for athletes who train in more than one modality
+- Replaces program-hopping with a single coordinated weekly plan
+- Built and operated by Kilroy Applications
+
+## Who it's for
+
+- Hybrid athletes balancing lifting + running + cycling
+- Strength athletes who want planned progression and deloads
+- Runners and cyclists training for specific events (5K, 10K, Half, Century, TT, Sportive)
+- CrossFitters who want intensity managed across the week
+- HYROX competitors needing race-specific running + station work
+- Swimmers building from 0 to continuous 1600m
+- People returning from surgery, injury, or long layoff (Rebuild track)
+
+## Core concepts
+
+- **Battle Rhythm**: every day of the week is classified Hard / Controlled / Recovery so training stress is intentional.
+- **Variant rotation (A/B/C/D)**: exercise and workout variants rotate across 4-week blocks to avoid plateaus.
+- **Auto-progression**: loads increase ~5 lb after two consecutive successful sessions; misses pause progression.
+- **Deload weeks**: every 4th week reduces volume and load deterministically.
+- **Fatigue system**: per-modality strain scoring with 1-, 2-, and 3-day warning thresholds; high fatigue auto-downgrades Peak (D) variants.
 
 ## Pages
 
-- [Home](/): Product overview and training philosophy.
-- [Install](/install): Install the Forged Operator PWA on iOS or Android.
-- [Privacy Policy](/privacy): How we collect, use, and protect data.
-- [Terms of Service](/terms): Terms and conditions for using the platform.
+- [Home](https://forgedoperator.com/): Product overview and training philosophy.
+- [Install](https://forgedoperator.com/install): Install the Forged Operator PWA on iOS or Android.
+- [Privacy Policy](https://forgedoperator.com/privacy): How we collect, use, and protect data.
+- [Terms of Service](https://forgedoperator.com/terms): Terms and conditions for using the platform.
 
 ## Tracks
 
-- [Lift Track](/tracks/lift): Periodized strength programming with 3/4/5-day splits.
-- [Run Track](/tracks/run): 5K to Half Marathon plans with pace guidance.
-- [Cycle Track](/tracks/cycle): Endurance and power for centuries, time trials, sportives.
-- [CrossFit Track](/tracks/crossfit): 4-day programming with strength + metcon and fatigue management.
-- [Hybrid Track](/tracks/hybrid): Battle Rhythm system combining lifting, running, and cycling.
-- [Rebuild Track](/tracks/rebuild): Foundational movement recovery after surgery or layoff.
+- [Lift](https://forgedoperator.com/tracks/lift): Periodized strength with 3-day Full Body, 4-day Upper/Lower, or 5-day splits.
+- [Run](https://forgedoperator.com/tracks/run): Tactical 3-Mile, 5K, 10K, and Half Marathon plans with pace guidance.
+- [Cycle](https://forgedoperator.com/tracks/cycle): Base, Century, 40K TT, and 50-mile Sportive plans.
+- [CrossFit](https://forgedoperator.com/tracks/crossfit): 4-day A/B/C/D programming with strength + metcon and fatigue management.
+- [Hybrid](https://forgedoperator.com/tracks/hybrid): Battle Rhythm coordination of lifting, running, and cycling.
+- [Rebuild](https://forgedoperator.com/tracks/rebuild): Foundational movement recovery after surgery, injury, or layoff.
+- [HYROX](https://forgedoperator.com/tracks/hyrox): Race-specific running and functional station work (Lite and Pro).
+- [Swim](https://forgedoperator.com/tracks/swim): 8-week progressive distance builder, 0 to continuous 1600m.
+- [Athletic Foundation](https://forgedoperator.com/tracks/athletic-foundation): 4-day balanced strength + conditioning for repeatable effort.
+
+## Pricing
+
+- 10-day risk-free trial (one-time, per user)
+- Monthly and annual subscriptions via Stripe
+- Founder Access pricing available until July 4 — locks in early pricing for life
+
+## FAQ
+
+**What is Forged Operator?** A structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.
+
+**How is it different from other workout apps?** It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.
+
+**Do I need equipment?** Most tracks assume a standard gym. Rebuild and Athletic Foundation can be run with minimal equipment.
+
+**Is there a free trial?** Yes — a 10-day risk-free trial, no commitment beyond cancellation.
+
+**Does it work offline?** Yes — installed as a PWA it works offline for logging; sync resumes when you reconnect.
+
+**Who built it?** Kilroy Applications.
