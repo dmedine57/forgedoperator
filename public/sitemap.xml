@@ -6,17 +6,67 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://forgedoperator.com/auth</loc>
+    <loc>https://forgedoperator.com/pricing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/compare</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/compare/forged-operator-vs-trainingpeaks</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/compare/forged-operator-vs-hevy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/compare/forged-operator-vs-tactical-barbell</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/glossary</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://forgedoperator.com/auth/confirm</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://forgedoperator.com/glossary/battle-rhythm</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://forgedoperator.com/onboarding</loc>
+    <loc>https://forgedoperator.com/glossary/variant-rotation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/glossary/deload-week</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/glossary/rpe</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/glossary/hybrid-training</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/glossary/fatigue-score</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/auth</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -57,6 +107,21 @@
   </url>
   <url>
     <loc>https://forgedoperator.com/tracks/rebuild</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/tracks/hyrox</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/tracks/swim</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://forgedoperator.com/tracks/athletic-foundation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>

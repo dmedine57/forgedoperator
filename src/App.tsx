@@ -33,6 +33,11 @@ import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import Pricing from "./pages/Pricing";
+import Compare from "./pages/Compare";
+import CompareDetail from "./pages/CompareDetail";
+import Glossary from "./pages/Glossary";
+import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -81,6 +86,11 @@ function AppRouter() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/tracks/:trackId" element={<TrackDetail />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="/compare/:slug" element={<CompareDetail />} />
+        <Route path="/glossary" element={<Glossary />} />
+        <Route path="/glossary/:slug" element={<GlossaryTerm />} />
         <Route path="/login" element={<Auth />} />
         <Route path="/auth" element={<Navigate to="/login" replace />} />
         <Route path="/install" element={<Install />} />

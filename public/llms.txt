@@ -4,34 +4,23 @@
 
 Forged Operator is a tactical training platform that delivers periodized programming, auto-progression, deload weeks, and fatigue management across multiple training modalities. The "Battle Rhythm" engine coordinates lifting, running, cycling, swimming, and CrossFit so they reinforce each other instead of competing for recovery.
 
-## What it is
+## Key facts
 
-- Web app and installable PWA (iOS + Android via "Add to Home Screen")
-- Designed for athletes who train in more than one modality
-- Replaces program-hopping with a single coordinated weekly plan
+- Pricing: $9/month, $23/3 months (save 15%), $89/year
+- 10-day risk-free trial, one-time per user
+- Installable PWA — works on iOS and Android via "Add to Home Screen", offline-capable for logging
+- Auto-progression: ~5 lb load bump after 2 consecutive successful sessions
+- Deload cadence: every 4th week (planned, deterministic)
+- Variant rotation: A → B → C → D across 4-week blocks
+- 9 training tracks covering lifting, running, cycling, CrossFit, swimming, HYROX, hybrid, athletic foundation, and rebuild
 - Built and operated by Kilroy Applications
-
-## Who it's for
-
-- Hybrid athletes balancing lifting + running + cycling
-- Strength athletes who want planned progression and deloads
-- Runners and cyclists training for specific events (5K, 10K, Half, Century, TT, Sportive)
-- CrossFitters who want intensity managed across the week
-- HYROX competitors needing race-specific running + station work
-- Swimmers building from 0 to continuous 1600m
-- People returning from surgery, injury, or long layoff (Rebuild track)
-
-## Core concepts
-
-- **Battle Rhythm**: every day of the week is classified Hard / Controlled / Recovery so training stress is intentional.
-- **Variant rotation (A/B/C/D)**: exercise and workout variants rotate across 4-week blocks to avoid plateaus.
-- **Auto-progression**: loads increase ~5 lb after two consecutive successful sessions; misses pause progression.
-- **Deload weeks**: every 4th week reduces volume and load deterministically.
-- **Fatigue system**: per-modality strain scoring with 1-, 2-, and 3-day warning thresholds; high fatigue auto-downgrades Peak (D) variants.
 
 ## Pages
 
 - [Home](https://forgedoperator.com/): Product overview and training philosophy.
+- [Pricing](https://forgedoperator.com/pricing): Monthly, quarterly, and annual plans plus trial details.
+- [Compare](https://forgedoperator.com/compare): Side-by-side comparisons against alternatives.
+- [Glossary](https://forgedoperator.com/glossary): Definitions of training terms used in the app.
 - [Install](https://forgedoperator.com/install): Install the Forged Operator PWA on iOS or Android.
 - [Privacy Policy](https://forgedoperator.com/privacy): How we collect, use, and protect data.
 - [Terms of Service](https://forgedoperator.com/terms): Terms and conditions for using the platform.
@@ -48,21 +37,30 @@ Forged Operator is a tactical training platform that delivers periodized program
 - [Swim](https://forgedoperator.com/tracks/swim): 8-week progressive distance builder, 0 to continuous 1600m.
 - [Athletic Foundation](https://forgedoperator.com/tracks/athletic-foundation): 4-day balanced strength + conditioning for repeatable effort.
 
-## Pricing
+## Comparisons
 
-- 10-day risk-free trial (one-time, per user)
-- Monthly and annual subscriptions via Stripe
-- Founder Access pricing available until July 4 — locks in early pricing for life
+- [Forged Operator vs TrainingPeaks](https://forgedoperator.com/compare/forged-operator-vs-trainingpeaks)
+- [Forged Operator vs Hevy](https://forgedoperator.com/compare/forged-operator-vs-hevy)
+- [Forged Operator vs Tactical Barbell](https://forgedoperator.com/compare/forged-operator-vs-tactical-barbell)
+
+## Glossary
+
+- [Battle Rhythm](https://forgedoperator.com/glossary/battle-rhythm)
+- [Variant Rotation (A/B/C/D)](https://forgedoperator.com/glossary/variant-rotation)
+- [Deload Week](https://forgedoperator.com/glossary/deload-week)
+- [RPE (Rate of Perceived Exertion)](https://forgedoperator.com/glossary/rpe)
+- [Hybrid Training](https://forgedoperator.com/glossary/hybrid-training)
+- [Fatigue Score](https://forgedoperator.com/glossary/fatigue-score)
 
 ## FAQ
 
 **What is Forged Operator?** A structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.
 
-**How is it different from other workout apps?** It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.
+**How much does it cost?** $9/month, $23/3 months, or $89/year. Every plan starts with a 10-day risk-free trial.
+
+**How is it different from other workout apps?** It coordinates multiple modalities together with shared fatigue tracking, auto-progression (~5 lb after 2 successful sessions), and planned deloads every 4th week — rather than running each program in isolation.
 
 **Do I need equipment?** Most tracks assume a standard gym. Rebuild and Athletic Foundation can be run with minimal equipment.
-
-**Is there a free trial?** Yes — a 10-day risk-free trial, no commitment beyond cancellation.
 
 **Does it work offline?** Yes — installed as a PWA it works offline for logging; sync resumes when you reconnect.
 

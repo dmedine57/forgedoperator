@@ -109,6 +109,22 @@ export default function LandingPage() {
           <p className="text-muted-foreground leading-relaxed">
             Forged Operator is a structured, multi-modality training app for athletes who lift, run, cycle, do CrossFit, swim, or train for HYROX — often more than one at a time. It plans your week as a coordinated <span className="text-foreground font-medium">Battle Rhythm</span> of Hard, Controlled, and Recovery days, with auto-progression, planned deloads, and fatigue tracking shared across every modality. Built by Kilroy Applications.
           </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {[
+              { n: '9', label: 'training tracks' },
+              { n: '4-wk', label: 'block + deload cycle' },
+              { n: '+5 lb', label: 'auto-progression step' },
+              { n: '10-day', label: 'risk-free trial' },
+            ].map((s) => (
+              <div key={s.label} className="p-3 rounded-lg border border-border/40 bg-card/30">
+                <div className="font-mono font-bold text-lg text-primary">{s.n}</div>
+                <div className="text-xs text-muted-foreground">{s.label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground pt-2">
+            See <a href="/pricing" className="text-primary hover:underline">pricing</a>, <a href="/compare" className="text-primary hover:underline">how it compares</a>, or browse the <a href="/glossary" className="text-primary hover:underline">training glossary</a>.
+          </p>
         </div>
       </section>
 
