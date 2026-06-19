@@ -51,6 +51,50 @@ const trackSEO = {
   }
 };
 
+// Per-track FAQs. Rendered on the page AND emitted as FAQPage JSON-LD for AEO.
+const trackFAQs: Record<string, { question: string; answer: string }[]> = {
+  lift: [
+    { question: 'How many days per week is the Lift track?', answer: 'Choose 3-day Full Body, 4-day Upper/Lower, or 5-day muscle-group split. All include a planned deload every 4th week.' },
+    { question: 'How does weight progression work?', answer: 'Loads auto-progress in ~5 lb increments after two consecutive successful sessions. Missed sessions pause progression instead of pushing through fatigue.' },
+    { question: 'Do I need a barbell?', answer: 'A standard gym (barbell, plates, rack, dumbbells) covers all programs. Substitutions are listed in the exercise library when equipment is limited.' },
+    { question: 'What is variant rotation?', answer: 'Exercise variants rotate A → B → C → D across 4-week blocks so your body keeps adapting and you avoid plateaus.' },
+  ],
+  run: [
+    { question: 'What running plans are available?', answer: 'Running Base (3 days), Tactical 3-Mile, 5K (8 weeks), 10K (10 weeks), and Half Marathon Prep (12 weeks).' },
+    { question: 'How are paces set?', answer: 'Pace targets are calculated from a baseline time you enter during onboarding, then refined as you log runs.' },
+    { question: 'Can I combine running with lifting?', answer: 'Yes — use the Hybrid track, which schedules runs on days that complement your lifting intensity.' },
+  ],
+  cycle: [
+    { question: 'What cycling plans are available?', answer: '2-day Base Cycling, 12-week Century Prep, 8-week 40K TT Prep, and 10-week 50-Mile Sportive plans.' },
+    { question: 'Do I need a power meter?', answer: 'No. Sessions are prescribed by RPE and duration; power data is supported but not required.' },
+  ],
+  crossfit: [
+    { question: 'How is this different from a regular CrossFit class?', answer: 'Intensity is managed week-over-week with A/B/C/D variant rotation and fatigue tracking, so you’re not max-effort every day.' },
+    { question: 'Does every session include strength?', answer: 'Yes — every CrossFit session has a dedicated strength block before the metcon.' },
+  ],
+  hybrid: [
+    { question: 'What is the Battle Rhythm?', answer: 'Every day of the week is classified Hard, Controlled, or Recovery. Lifting, running, and cycling are scheduled so hard days don’t stack.' },
+    { question: 'Can I prioritize one modality?', answer: 'Yes — choose a primary focus and the supporting modalities are scheduled around it.' },
+    { question: 'How is overall fatigue tracked?', answer: 'A cumulative strain score combines load from all modalities; 1-, 2-, and 3-day thresholds trigger warnings before you overreach.' },
+  ],
+  rebuild: [
+    { question: 'Who is the Rebuild track for?', answer: 'People returning from surgery, injury, chronic pain, or an extended layoff who need to rebuild movement confidence before loading.' },
+    { question: 'Is it safe with prior injuries?', answer: 'RPE is capped at 5-6, tempo is controlled (3-1-2), and high-risk movements like Olympic lifts and back squats are excluded. Consult your clinician for specifics.' },
+  ],
+  hyrox: [
+    { question: 'What HYROX programs are included?', answer: 'Lite and Pro variants covering running blocks plus the eight functional stations (sled, burpee broad jump, sandbag lunges, etc.).' },
+    { question: 'Do I need HYROX-specific equipment?', answer: 'A standard gym covers most work; sled and wall ball substitutions are provided when equipment is limited.' },
+  ],
+  swim: [
+    { question: 'I can barely swim a lap — is this for me?', answer: 'Yes. The 8-week program builds from short intervals to continuous 1600m with structured recovery between sessions.' },
+    { question: 'How are paces tracked?', answer: 'Log time per distance per set; the app tracks pace trends and progression across the block.' },
+  ],
+  'athletic-foundation': [
+    { question: 'Is this a beginner program?', answer: 'It’s for any athlete who wants consistent strength and conditioning without burnout. Variants scale from Beginner to Performance.' },
+    { question: 'How long is each cycle?', answer: 'Repeatable 5-week cycles, four training days per week, with a mandatory mobility block on Day 4.' },
+  ],
+};
+
 const trackData = {
   lift: {
     icon: Dumbbell,
