@@ -312,8 +312,8 @@ export default function LandingPage() {
           </div>
           <h2 className="text-3xl md:text-4xl font-mono font-bold">12-Week Ranger School Prep</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            A dedicated 12-week program built for candidates preparing for Ranger School.
-            Structured rucking, running, strength work, and field preparation designed to get you ready for selection.
+            A dedicated 12-week program for anyone who wants to achieve Ranger-level fitness.
+            Structured rucking, running, strength work, and field preparation — whether you're headed to selection or just want to train like you are.
           </p>
           <Button size="lg" variant="outline" className="font-mono" onClick={() => window.open('https://rpa-prep.forgedoperator.com/', '_blank')}>
             View the Program
