@@ -33,6 +33,11 @@ import AdminCompAccess from "./pages/AdminCompAccess";
 import Install from "./pages/Install";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import Pricing from "./pages/Pricing";
+import Compare from "./pages/Compare";
+import CompareDetail from "./pages/CompareDetail";
+import Glossary from "./pages/Glossary";
+import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
