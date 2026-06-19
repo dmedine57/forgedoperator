@@ -303,6 +303,25 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Ranger School Prep */}
+      <section className="py-16 md:py-24 px-4 border-y border-border/30">
+        <div className="max-w-4xl mx-auto space-y-6 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono">
+            <Target className="w-3 h-3" />
+            SPECIALTY PROGRAM
+          </div>
+          <h2 className="text-3xl md:text-4xl font-mono font-bold">12-Week Ranger School Prep</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            A dedicated 12-week program built for candidates preparing for Ranger School.
+            Structured rucking, running, strength work, and field preparation designed to get you ready for selection.
+          </p>
+          <Button size="lg" variant="outline" className="font-mono" onClick={() => window.open('https://rpa-prep.forgedoperator.com/', '_blank')}>
+            View the Program
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        </div>
+      </section>
+
       {/* Early Access Section */}
       <section className="py-16 md:py-24 px-4 bg-card/30">
         <div className="max-w-4xl mx-auto space-y-8">
