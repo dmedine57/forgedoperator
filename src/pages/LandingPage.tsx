@@ -316,6 +316,32 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* FAQ — rendered; FAQPage JSON-LD is emitted via SEOHead */}
+      <section className="py-16 md:py-24 px-4 bg-card/30">
+        <div className="max-w-3xl mx-auto space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="text-3xl md:text-4xl font-mono font-bold">Frequently Asked Questions</h2>
+          </div>
+          <div className="space-y-4">
+            {[
+              { q: 'What is Forged Operator?', a: 'A structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.' },
+              { q: 'Who is it for?', a: 'Athletes who train in more than one modality and want planned progression, deload weeks, and fatigue tracking instead of program-hopping.' },
+              { q: 'How is it different from other workout apps?', a: 'It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.' },
+              { q: 'Is there a free trial?', a: 'Yes — a 10-day risk-free trial. You can cancel any time during the trial.' },
+              { q: 'Does it work on iPhone and Android?', a: 'Yes. Forged Operator is an installable PWA that works on iOS and Android via Add to Home Screen, and runs offline for logging.' },
+              { q: 'Who builds Forged Operator?', a: 'Forged Operator is built and operated by Kilroy Applications.' },
+            ].map((item, i) => (
+              <Card key={i} className="bg-card/50 border-border/50">
+                <CardContent className="p-5 space-y-2">
+                  <h3 className="font-mono font-bold text-sm">{item.q}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{item.a}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA Section */}
       <section className="py-16 md:py-24 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-8">
