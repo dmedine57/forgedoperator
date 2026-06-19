@@ -102,6 +102,16 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Definitional answer block (AEO: lets answer engines extract a clean "what is" snippet) */}
+      <section className="py-12 md:py-16 px-4 border-t border-border/30">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <h2 className="text-2xl md:text-3xl font-mono font-bold">What is Forged Operator?</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            Forged Operator is a structured, multi-modality training app for athletes who lift, run, cycle, do CrossFit, swim, or train for HYROX — often more than one at a time. It plans your week as a coordinated <span className="text-foreground font-medium">Battle Rhythm</span> of Hard, Controlled, and Recovery days, with auto-progression, planned deloads, and fatigue tracking shared across every modality. Built by Kilroy Applications.
+          </p>
+        </div>
+      </section>
+
       {/* Pain Section */}
       <section className="py-16 md:py-24 px-4 bg-card/30">
         <div className="max-w-4xl mx-auto text-center space-y-8">
