@@ -3237,3 +3237,15 @@ const AF_EXERCISES: ExerciseLibraryItem[] = [
 ];
 
 EXERCISE_LIBRARY.push(...AF_EXERCISES);
+
+// Supplemental exercises referenced by program templates
+import { PROGRAM_EXERCISES } from './programExercises';
+const _existingKeys = new Set(EXERCISE_LIBRARY.map(e => e.key));
+const _existingNames = new Set(EXERCISE_LIBRARY.map(e => e.name.toLowerCase()));
+for (const ex of PROGRAM_EXERCISES) {
+  if (!_existingKeys.has(ex.key) && !_existingNames.has(ex.name.toLowerCase())) {
+    EXERCISE_LIBRARY.push(ex);
+    _existingKeys.add(ex.key);
+    _existingNames.add(ex.name.toLowerCase());
+  }
+}
