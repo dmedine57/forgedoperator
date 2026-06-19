@@ -25,10 +25,18 @@ export default function LandingPage() {
     navigate(`/tracks/${track}`);
   };
   return <div className="min-h-screen bg-background text-foreground">
-      <SEOHead 
+      <SEOHead
         title="Train With Structure"
         description="Structured training system for lifting, running, cycling, CrossFit, and hybrid athletes. Progress without burnout with the Battle Rhythm Engine."
         path="/"
+        faqs={[
+          { question: 'What is Forged Operator?', answer: 'Forged Operator is a structured, multi-modality training app that plans your week as a coordinated Battle Rhythm of Hard, Controlled, and Recovery days across lifting, running, cycling, CrossFit, swimming, and HYROX.' },
+          { question: 'Who is Forged Operator for?', answer: 'Athletes who train in more than one modality and want planned progression, deload weeks, and fatigue tracking instead of program-hopping.' },
+          { question: 'How is it different from other workout apps?', answer: 'It coordinates multiple modalities together with shared fatigue tracking, auto-progression, and planned deloads — rather than running each program in isolation.' },
+          { question: 'Is there a free trial?', answer: 'Yes — a 10-day risk-free trial. You can cancel any time during the trial.' },
+          { question: 'Does it work on iPhone and Android?', answer: 'Yes. Forged Operator is an installable PWA that works on iOS and Android via Add to Home Screen, and runs offline for logging.' },
+          { question: 'Who builds Forged Operator?', answer: 'Forged Operator is built and operated by Kilroy Applications.' },
+        ]}
       />
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
