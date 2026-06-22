@@ -765,6 +765,33 @@ export type Database = {
         }
         Relationships: []
       }
+      review_request_log: {
+        Row: {
+          created_at: string
+          email: string
+          followup_sent_at: string | null
+          id: string
+          initial_sent_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          followup_sent_at?: string | null
+          id?: string
+          initial_sent_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          followup_sent_at?: string | null
+          id?: string
+          initial_sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           approved: boolean
