@@ -86,8 +86,11 @@ export function VoiceRecruiterWidget() {
     }
   }, [conversation]);
 
+  if (!visible && !isConnected) return null;
+
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+
       {isConnected && (
         <div className="rounded-md border border-primary/30 bg-background/95 px-3 py-2 font-mono text-xs uppercase tracking-wider text-primary shadow-lg backdrop-blur">
           {isSpeaking ? "▶ Recruiter speaking…" : "● Listening…"}
