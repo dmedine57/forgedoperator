@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { preloadCountdownVoice, playCountdownClip } from '@/lib/countdownVoice';
 
 // Rest presets in seconds
 export const REST_PRESETS = [45, 60, 90, 120, 150, 180] as const;
@@ -171,6 +172,7 @@ export function useRestTimer({
   
   const startedAtRef = useRef<number | null>(persistedState?.startedAt || null);
   const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSpokenRef = useRef<number | null>(null);
   
   const progress = targetDuration > 0 
     ? Math.min(100, ((targetDuration - remainingSeconds) / targetDuration) * 100)
@@ -218,11 +220,19 @@ export function useRestTimer({
     const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
     const remaining = Math.max(0, targetDuration - elapsed);
     setRemainingSeconds(remaining);
+
+    // Voice countdown: speak each second transition through 3, 2, 1, then GO at 0.
+    if (soundEnabled && remaining <= 3 && remaining !== lastSpokenRef.current) {
+      lastSpokenRef.current = remaining;
+      if (remaining === 3) playCountdownClip('three');
+      else if (remaining === 2) playCountdownClip('two');
+      else if (remaining === 1) playCountdownClip('one');
+      else if (remaining === 0) playCountdownClip('go');
+    }
     
     if (remaining === 0) {
       setIsComplete(true);
       setIsRunning(false);
-      if (soundEnabled) playRestCompleteBeep();
       onComplete?.();
       
       if (intervalRef.current) {
@@ -238,9 +248,12 @@ export function useRestTimer({
     setIsComplete(false);
     setRemainingSeconds(targetDuration);
     startedAtRef.current = Date.now();
+    lastSpokenRef.current = null;
     setIsRunning(true);
+    // Kick off voice preload — runs in background, harmless if disabled
+    if (soundEnabled) void preloadCountdownVoice();
     intervalRef.current = setInterval(tick, 100);
-  }, [targetDuration, tick]);
+  }, [targetDuration, tick, soundEnabled]);
   
   // Add time
   const addTime = useCallback((seconds: number) => {
