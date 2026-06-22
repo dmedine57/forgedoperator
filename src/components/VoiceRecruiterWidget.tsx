@@ -1,8 +1,18 @@
 import { useConversation } from "@elevenlabs/react";
 import { useCallback, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Mic, PhoneOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+
+const MARKETING_PATHS = ["/", "/pricing", "/compare", "/glossary", "/tracks"];
+
+function isMarketingPath(pathname: string) {
+  return MARKETING_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(p + "/"),
+  );
+}
+
 
 /**
  * Floating voice "recruiter" widget for marketing pages.
