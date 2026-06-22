@@ -183,6 +183,15 @@ const handler = async (req: Request): Promise<Response> => {
         });
 
         console.log(`Review request email sent to ${profile.email}:`, emailResponse);
+
+        // Log the send so the 3-day follow-up job can find it
+        await supabase
+          .from("review_request_log")
+          .upsert(
+            { user_id: profile.id, email: profile.email, initial_sent_at: new Date().toISOString() },
+            { onConflict: "user_id", ignoreDuplicates: true }
+          );
+
         results.push({ email: profile.email, success: true, response: emailResponse });
 
         // Rate limit: wait 600ms between emails
@@ -191,6 +200,7 @@ const handler = async (req: Request): Promise<Response> => {
         console.error(`Failed to send to ${profile.email}:`, err);
         results.push({ email: profile.email, success: false, error: err.message });
       }
+
     }
 
     return new Response(JSON.stringify({
