@@ -79,8 +79,8 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Check for test mode
-    let body: { test_email?: string; test_name?: string } = {};
+    // Check for test mode / backfill mode
+    let body: { test_email?: string; test_name?: string; backfill?: boolean } = {};
     try {
       body = await req.json();
     } catch {
@@ -110,22 +110,54 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Find users who registered exactly 15 days ago (within 24-hour window)
-    const fifteenDaysAgo = new Date();
-    fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
-    const startOfDay = new Date(fifteenDaysAgo);
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(fifteenDaysAgo);
-    endOfDay.setHours(23, 59, 59, 999);
+    // Fetch active subscribers (active/trialing or comp access)
+    const { data: subs, error: subsError } = await supabase
+      .from("subscription_status")
+      .select("user_id, status, comp_access")
+      .or("status.in.(active,trialing),comp_access.eq.true");
 
-    console.log(`Looking for users registered between ${startOfDay.toISOString()} and ${endOfDay.toISOString()}`);
+    if (subsError) {
+      console.error("Error fetching subscribers:", subsError);
+      return new Response(JSON.stringify({ error: subsError.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
 
-    const { data: profiles, error } = await supabase
+    const subscriberIds = (subs || []).map(s => s.user_id);
+    if (subscriberIds.length === 0) {
+      return new Response(JSON.stringify({ success: true, totalUsers: 0, results: [] }), {
+        status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    let profilesQuery = supabase
       .from("profiles")
       .select("id, email, full_name, created_at")
-      .gte("created_at", startOfDay.toISOString())
-      .lte("created_at", endOfDay.toISOString())
+      .in("id", subscriberIds)
       .not("email", "is", null);
+
+    if (body.backfill) {
+      // Backfill: all subscribers signed up more than 15 days ago
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 15);
+      console.log(`Backfill: subscribers created before ${cutoff.toISOString()}`);
+      profilesQuery = profilesQuery.lte("created_at", cutoff.toISOString());
+    } else {
+      // Daily run: subscribers who registered exactly 15 days ago (24h window)
+      const fifteenDaysAgo = new Date();
+      fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
+      const startOfDay = new Date(fifteenDaysAgo);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(fifteenDaysAgo);
+      endOfDay.setHours(23, 59, 59, 999);
+      console.log(`Daily: subscribers registered between ${startOfDay.toISOString()} and ${endOfDay.toISOString()}`);
+      profilesQuery = profilesQuery
+        .gte("created_at", startOfDay.toISOString())
+        .lte("created_at", endOfDay.toISOString());
+    }
+
+    const { data: profiles, error } = await profilesQuery;
 
     if (error) {
       console.error("Error fetching profiles:", error);
@@ -135,7 +167,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    console.log(`Found ${profiles?.length || 0} users to send review requests to`);
+    console.log(`Found ${profiles?.length || 0} subscribers to send review requests to`);
 
     const results = [];
 
