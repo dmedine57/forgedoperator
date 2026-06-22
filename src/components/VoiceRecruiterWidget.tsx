@@ -1,4 +1,4 @@
-import { useConversation } from "@elevenlabs/react";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Mic, PhoneOff, Loader2 } from "lucide-react";
