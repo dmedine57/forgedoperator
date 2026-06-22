@@ -122,3 +122,22 @@
     clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   }
 }
+
+@layer utilities {
+  @keyframes recruiter-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes recruiter-halo {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55), 0 0 24px 4px hsl(var(--primary) / 0.35); }
+    50% { box-shadow: 0 0 0 10px hsl(var(--primary) / 0), 0 0 36px 8px hsl(var(--primary) / 0.55); }
+  }
+  .recruiter-shimmer {
+    background-image: linear-gradient(110deg, #ffffff 0%, #ffffff 35%, hsl(var(--primary) / 0.35) 50%, #ffffff 65%, #ffffff 100%);
+    background-size: 200% 100%;
+    animation: recruiter-shimmer 2.8s linear infinite;
+  }
+  .recruiter-halo {
+    animation: recruiter-halo 2.2s ease-in-out infinite;
+  }
+}
