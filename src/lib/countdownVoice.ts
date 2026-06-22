@@ -38,17 +38,16 @@ async function fetchClip(text: string): Promise<string> {
 export function preloadCountdownVoice(): Promise<void> {
   if (preloadPromise) return preloadPromise;
   preloadPromise = (async () => {
+    // Sequential fetch to stay under ElevenLabs' 3-concurrent-request limit.
     const keys = Object.keys(CLIP_TEXT) as ClipKey[];
-    await Promise.all(
-      keys.map(async (k) => {
-        if (cache[k]) return;
-        try {
-          cache[k] = await fetchClip(CLIP_TEXT[k]);
-        } catch (err) {
-          console.error('Countdown preload failed:', k, err);
-        }
-      }),
-    );
+    for (const k of keys) {
+      if (cache[k]) continue;
+      try {
+        cache[k] = await fetchClip(CLIP_TEXT[k]);
+      } catch (err) {
+        console.error('Countdown preload failed:', k, err);
+      }
+    }
   })();
   return preloadPromise;
 }
