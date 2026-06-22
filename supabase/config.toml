@@ -35,3 +35,7 @@ verify_jwt = false
 
 [functions.gsc-resubmit-and-inspect]
 verify_jwt = false
+
+[functions.send-review-followup]
+verify_jwt = false
+
