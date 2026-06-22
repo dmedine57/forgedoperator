@@ -62,14 +62,28 @@ export function MissionBriefingPlayer({ title, items, isDeloadWeek }: MissionBri
     setLoading(true);
     try {
       const text = buildBriefingScript(title, items, isDeloadWeek);
-      const { data, error } = await supabase.functions.invoke('mission-briefing-tts', {
-        body: { text },
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+
+      const projectUrl = (import.meta as any).env.VITE_SUPABASE_URL as string;
+      const anonKey = (import.meta as any).env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+
+      const res = await fetch(`${projectUrl}/functions/v1/mission-briefing-tts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: anonKey,
+          Authorization: `Bearer ${accessToken ?? anonKey}`,
+        },
+        body: JSON.stringify({ text }),
       });
 
-      if (error) throw error;
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`TTS failed: ${res.status} ${errText}`);
+      }
 
-      // supabase-js returns a Blob for binary responses
-      const blob = data instanceof Blob ? data : new Blob([data as BlobPart], { type: 'audio/mpeg' });
+      const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       urlRef.current = url;
 
