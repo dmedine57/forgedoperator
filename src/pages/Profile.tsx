@@ -42,6 +42,7 @@ import {
   Trophy,
   Gift,
   Shield,
+  Star,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
@@ -744,6 +745,30 @@ export default function Profile() {
 
         {/* Feedback Form */}
         <FeedbackForm />
+
+        {/* Leave a Review */}
+        <Card className="bg-card/50 border-border/50">
+          <CardContent className="py-4 space-y-3">
+            <div className="space-y-1">
+              <h3 className="font-mono font-bold text-sm flex items-center gap-2">
+                <Star className="w-4 h-4 fill-primary text-primary" />
+                LEAVE A REVIEW
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Enjoying Forged Operator? Share a public review on Facebook.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              className="w-full font-mono"
+              onClick={() => window.open('https://www.facebook.com/ForgedOperator/reviews', '_blank', 'noopener,noreferrer')}
+            >
+              <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
+              LEAVE A REVIEW
+              <ExternalLink className="w-3 h-3 ml-2" />
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* Sign Out */}
         <Card className="bg-card/50 border-border/50">

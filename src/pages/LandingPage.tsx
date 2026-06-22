@@ -390,6 +390,34 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Leave a Review */}
+      <section className="py-12 md:py-16 px-4">
+        <div className="max-w-3xl mx-auto">
+          <Card className="bg-card/50 border-border/50">
+            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+              <div className="space-y-1">
+                <h3 className="text-xl md:text-2xl font-mono font-bold flex items-center gap-2 justify-center md:justify-start">
+                  <Star className="w-5 h-5 fill-primary text-primary" />
+                  Like Forged Operator?
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Leave a review on Facebook and help other operators find us.
+                </p>
+              </div>
+              <Button
+                size="lg"
+                variant="outline"
+                className="font-mono shrink-0"
+                onClick={() => window.open('https://www.facebook.com/ForgedOperator/reviews', '_blank', 'noopener,noreferrer')}
+              >
+                <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
+                Leave a Review
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
       {/* Final CTA Section */}
       <section className="py-16 md:py-24 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-8">
