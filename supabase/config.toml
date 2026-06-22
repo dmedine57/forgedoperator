@@ -42,4 +42,8 @@ verify_jwt = false
 [functions.notify-new-review]
 verify_jwt = false
 
+[functions.mission-briefing-tts]
+verify_jwt = false
+
+
 
