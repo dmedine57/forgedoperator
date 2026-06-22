@@ -23,9 +23,21 @@ const getReviewRequestEmailHtml = (userName: string | null) => `
       You've been using Forged Operator for a couple of weeks now. We hope it's been helping you stay on track with your training goals.
     </p>
     
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 32px; color: #e5e5e5;">
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 24px; color: #e5e5e5;">
       If you're finding value in the app, we'd really appreciate it if you could take a moment to leave us a review. Your feedback helps other athletes discover Forged Operator and helps us continue improving.
     </p>
+
+    <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+      <p style="font-size: 15px; line-height: 1.5; color: #e5e5e5; margin-bottom: 16px; font-weight: 600;">
+        Here's how to leave your review:
+      </p>
+      <ol style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin: 0; padding-left: 20px;">
+        <li style="margin-bottom: 10px;">Click the <strong style="color: #e5e5e5;">Leave a Review</strong> button below.</li>
+        <li style="margin-bottom: 10px;">Log in to your Forged Operator account.</li>
+        <li style="margin-bottom: 10px;">Go to your <strong style="color: #e5e5e5;">Profile</strong> section and scroll to the bottom.</li>
+        <li>Tap <strong style="color: #e5e5e5;">Leave a Review</strong> and share your experience.</li>
+      </ol>
+    </div>
     
     <div style="text-align: center; margin-bottom: 32px;">
       <a href="https://forgedoperator.com/review" style="display: inline-block; background-color: #f59e0b; color: #1a1a1a; padding: 14px 32px; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 6px;">
@@ -34,7 +46,7 @@ const getReviewRequestEmailHtml = (userName: string | null) => `
     </div>
     
     <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 20px;">
-      Or <a href="https://forgedoperator.com/review" style="color: #f59e0b; text-decoration: underline;">click here</a> to share your experience.
+      Or <a href="https://forgedoperator.com/review" style="color: #f59e0b; text-decoration: underline;">click here</a> to go straight to the review page.
     </p>
     
     <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
