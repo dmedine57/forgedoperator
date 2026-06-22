@@ -111,26 +111,27 @@ function VoiceRecruiterWidgetInner() {
         disabled={isConnecting}
         aria-label={isConnected ? "End voice chat" : "Talk to recruiter"}
         className={cn(
-          "group relative flex h-14 w-14 items-center justify-center rounded-full border-2 shadow-xl transition-all",
-          "border-primary bg-background hover:scale-105",
+          "group relative flex items-center gap-3 rounded-full border-2 border-primary pl-4 pr-5 py-3 shadow-2xl transition-all hover:scale-105",
+          !isConnected && !isConnecting && "recruiter-shimmer recruiter-halo text-foreground",
+          isConnecting && "bg-background text-foreground",
           isConnected && "border-destructive bg-destructive text-destructive-foreground",
           isSpeaking && "animate-pulse",
         )}
       >
-        {isConnecting ? (
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        ) : isConnected ? (
-          <PhoneOff className="h-6 w-6" />
-        ) : (
-          <Mic className="h-6 w-6 text-primary" />
-        )}
-
-        {!isConnected && !isConnecting && (
-          <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-md border border-primary/30 bg-background/95 px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-primary shadow-lg group-hover:block">
-            Talk to recruiter
-          </span>
-        )}
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          {isConnecting ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : isConnected ? (
+            <PhoneOff className="h-5 w-5" />
+          ) : (
+            <Mic className="h-5 w-5" />
+          )}
+        </span>
+        <span className="font-mono text-sm font-bold uppercase tracking-wider">
+          {isConnected ? "End call" : isConnecting ? "Connecting…" : "Talk to recruiter"}
+        </span>
       </button>
+
     </div>
   );
 }
