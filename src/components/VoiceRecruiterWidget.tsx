@@ -19,7 +19,11 @@ function isMarketingPath(pathname: string) {
  * Users tap the mic to talk to an ElevenLabs Conversational AI agent.
  */
 export function VoiceRecruiterWidget() {
+  const location = useLocation();
   const [isConnecting, setIsConnecting] = useState(false);
+
+  const visible = isMarketingPath(location.pathname);
+
 
   const conversation = useConversation({
     onConnect: () => console.log("[recruiter] connected"),
