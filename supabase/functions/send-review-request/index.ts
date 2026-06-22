@@ -28,13 +28,13 @@ const getReviewRequestEmailHtml = (userName: string | null) => `
     </p>
     
     <div style="text-align: center; margin-bottom: 32px;">
-      <a href="https://www.facebook.com/profile.php?id=61585836942443&sk=reviews" style="display: inline-block; background-color: #f59e0b; color: #1a1a1a; padding: 14px 32px; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 6px;">
+      <a href="https://forgedoperator.com/review" style="display: inline-block; background-color: #f59e0b; color: #1a1a1a; padding: 14px 32px; font-size: 16px; font-weight: 600; text-decoration: none; border-radius: 6px;">
         Leave a Review
       </a>
     </div>
     
     <p style="font-size: 15px; line-height: 1.6; color: #a3a3a3; margin-bottom: 20px;">
-      Or <a href="https://www.facebook.com/profile.php?id=61585836942443&sk=reviews" style="color: #f59e0b; text-decoration: underline;">click here</a> to share your experience.
+      Or <a href="https://forgedoperator.com/review" style="color: #f59e0b; text-decoration: underline;">click here</a> to share your experience.
     </p>
     
     <div style="background-color: #262626; border-radius: 8px; padding: 24px; margin-bottom: 24px;">

@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield, Star } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
+import ReviewsSection from '@/components/ReviewsSection';
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -390,33 +391,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Leave a Review */}
-      <section className="py-12 md:py-16 px-4">
-        <div className="max-w-3xl mx-auto">
-          <Card className="bg-card/50 border-border/50">
-            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-              <div className="space-y-1">
-                <h3 className="text-xl md:text-2xl font-mono font-bold flex items-center gap-2 justify-center md:justify-start">
-                  <Star className="w-5 h-5 fill-primary text-primary" />
-                  Like Forged Operator?
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Leave a review on Facebook and help other operators find us.
-                </p>
-              </div>
-              <Button
-                size="lg"
-                variant="outline"
-                className="font-mono shrink-0"
-                onClick={() => window.open('https://www.facebook.com/ForgedOperator/reviews', '_blank', 'noopener,noreferrer')}
-              >
-                <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
-                Leave a Review
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+      {/* Reviews */}
+      <ReviewsSection />
 
       {/* Final CTA Section */}
       <section className="py-16 md:py-24 px-4">
@@ -449,15 +425,13 @@ export default function LandingPage() {
             <span className="font-mono font-bold text-sm">forgedoperator.com</span>
           </div>
           
-          <a
-            href="https://www.facebook.com/ForgedOperator/reviews"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={() => navigate('/review')}
             className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-primary transition-colors"
           >
             <Star className="w-3 h-3 fill-primary text-primary" />
             Leave us a review
-          </a>
+          </button>
           
           <p className="text-xs text-muted-foreground font-mono">
             Built for disciplined training. Not random workouts.

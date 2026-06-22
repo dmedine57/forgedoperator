@@ -39,6 +39,7 @@ import CompareDetail from "./pages/CompareDetail";
 import Glossary from "./pages/Glossary";
 import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
+import Review from "./pages/Review";
 
 const queryClient = new QueryClient();
 
@@ -96,6 +97,7 @@ function AppRouter() {
         <Route path="/install" element={<Install />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/review" element={<Review />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
@@ -151,6 +153,7 @@ function AppRouter() {
       <Route path="/auth" element={<Navigate to="/" replace />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/review" element={<Review />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
