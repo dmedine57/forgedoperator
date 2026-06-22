@@ -28,6 +28,7 @@ import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { TabataTimer } from '@/components/TabataTimer';
 import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 import { ExercisePicker } from '@/components/ExercisePicker';
+import MissionBriefingPlayer from '@/components/MissionBriefingPlayer';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -671,13 +672,27 @@ export default function WorkoutDay() {
           <div className="space-y-4">
             <Card className="bg-card/50 border-border/50">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-mono text-lg">
-                  <Dumbbell className="w-5 h-5 text-primary" />
-                  MISSION BRIEFING
-                </CardTitle>
-                <CardDescription>
-                  {workout.items.length} tasks
-                </CardDescription>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 font-mono text-lg">
+                      <Dumbbell className="w-5 h-5 text-primary" />
+                      MISSION BRIEFING
+                    </CardTitle>
+                    <CardDescription>
+                      {workout.items.length} tasks
+                    </CardDescription>
+                  </div>
+                  <MissionBriefingPlayer
+                    title={workout.title || 'Training'}
+                    items={workout.items.map((i) => ({
+                      name: i.name,
+                      sets: i.sets,
+                      reps: i.reps,
+                      intensity: i.intensity,
+                    }))}
+                    isDeloadWeek={deloadInfo.isDeloadWeek}
+                  />
+                </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 {workout.items.map((item, index) => {
