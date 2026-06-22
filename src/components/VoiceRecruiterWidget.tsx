@@ -127,7 +127,7 @@ function VoiceRecruiterWidgetInner() {
             <Mic className="h-5 w-5" />
           )}
         </span>
-        <span className="font-mono text-sm font-bold uppercase tracking-wider">
+        <span className="font-mono text-sm font-bold uppercase tracking-wider text-black">
           {isConnected ? "End call" : isConnecting ? "Connecting…" : "Talk to recruiter"}
         </span>
       </button>
