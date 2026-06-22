@@ -755,17 +755,16 @@ export default function Profile() {
                 LEAVE A REVIEW
               </h3>
               <p className="text-xs text-muted-foreground">
-                Enjoying Forged Operator? Share a public review on Facebook.
+                Enjoying Forged Operator? Post a review that shows up on the homepage.
               </p>
             </div>
             <Button
               variant="outline"
               className="w-full font-mono"
-              onClick={() => window.open('https://www.facebook.com/ForgedOperator/reviews', '_blank', 'noopener,noreferrer')}
+              onClick={() => navigate('/review')}
             >
               <Star className="w-4 h-4 mr-2 fill-primary text-primary" />
               LEAVE A REVIEW
-              <ExternalLink className="w-3 h-3 ml-2" />
             </Button>
           </CardContent>
         </Card>
