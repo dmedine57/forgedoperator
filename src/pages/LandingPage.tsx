@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield } from 'lucide-react';
+import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield, Star } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
@@ -420,6 +420,16 @@ export default function LandingPage() {
             <AppLogo size="sm" />
             <span className="font-mono font-bold text-sm">forgedoperator.com</span>
           </div>
+          
+          <a
+            href="https://www.facebook.com/ForgedOperator/reviews"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Star className="w-3 h-3 fill-primary text-primary" />
+            Leave us a review
+          </a>
           
           <p className="text-xs text-muted-foreground font-mono">
             Built for disciplined training. Not random workouts.
