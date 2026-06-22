@@ -83,15 +83,28 @@ export default function LandingPage() {
             </div>
             
             {/* App Preview */}
-            <div className="relative flex justify-center">
-              <div className="relative">
+            <div className="relative flex justify-center" style={{ perspective: '1400px' }}>
+              <div className="relative animate-phone-float" style={{ transformStyle: 'preserve-3d' }}>
                 {/* Phone frame */}
-                <div className="relative rounded-[2.5rem] border-4 border-border/50 bg-card/50 p-2 shadow-2xl backdrop-blur-sm">
+                <div
+                  className="relative rounded-[2.5rem] border-4 border-border/50 bg-card/50 p-2 backdrop-blur-sm animate-phone-tilt"
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    boxShadow: '0 40px 80px -20px rgba(0,0,0,0.6), 0 0 60px hsl(var(--primary) / 0.15)',
+                  }}
+                >
                   <div className="overflow-hidden rounded-[2rem]">
                     <img src={appScreenshot} alt="Forged Operator app showing weekly training view with missions" className="w-full max-w-[280px] md:max-w-[320px] h-auto" />
                   </div>
-                  {/* Notch */}
-                  
+                  {/* Screen glare sweep */}
+                  <div
+                    className="pointer-events-none absolute inset-2 rounded-[2rem] overflow-hidden"
+                  >
+                    <div
+                      className="absolute inset-0 animate-phone-glare"
+                      style={{ background: 'linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%)' }}
+                    />
+                  </div>
                 </div>
                 {/* Decorative elements */}
                 <div className="absolute -bottom-4 -right-4 w-24 h-24 border-r-2 border-b-2 border-primary/20" />

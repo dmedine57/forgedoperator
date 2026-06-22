@@ -104,6 +104,18 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.5" },
         },
+        "phone-float": {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-12px)" },
+        },
+        "phone-tilt": {
+          "0%, 100%": { transform: "rotateY(-14deg) rotateX(6deg) rotateZ(-2deg)" },
+          "50%": { transform: "rotateY(14deg) rotateX(-4deg) rotateZ(2deg)" },
+        },
+        "phone-glare": {
+          "0%": { transform: "translateX(-120%)" },
+          "100%": { transform: "translateX(120%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -111,6 +123,9 @@ export default {
         "fade-in": "fade-in 0.3s ease-out",
         "slide-in-right": "slide-in-right 0.3s ease-out",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "phone-float": "phone-float 6s ease-in-out infinite",
+        "phone-tilt": "phone-tilt 9s ease-in-out infinite",
+        "phone-glare": "phone-glare 5s ease-in-out infinite",
       },
     },
   },
