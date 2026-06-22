@@ -1,4 +1,4 @@
-import { useConversation } from "@elevenlabs/react";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { useCallback, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Mic, PhoneOff, Loader2 } from "lucide-react";
@@ -19,6 +19,14 @@ function isMarketingPath(pathname: string) {
  * Users tap the mic to talk to an ElevenLabs Conversational AI agent.
  */
 export function VoiceRecruiterWidget() {
+  return (
+    <ConversationProvider>
+      <VoiceRecruiterWidgetInner />
+    </ConversationProvider>
+  );
+}
+
+function VoiceRecruiterWidgetInner() {
   const location = useLocation();
   const [isConnecting, setIsConnecting] = useState(false);
 
