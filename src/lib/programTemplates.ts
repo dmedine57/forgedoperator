@@ -393,6 +393,7 @@ const AF_P2_DAY3_EXERCISES: ExerciseDefinition[] = [
   { name: 'Frog Pump', sets: 3, reps: '15', intensity: 'bodyweight', rest_seconds: 30, notes: 'Soles together, knees out, fast squeeze at top.' },
   { name: 'Fire Hydrant', sets: 3, reps: '15 each', intensity: 'bodyweight', rest_seconds: 30, notes: 'On all fours, lift knee out to the side.' },
   { name: 'Glute Kick Back', sets: 3, reps: '15 each', intensity: 'bodyweight', rest_seconds: 30, notes: 'On all fours, drive heel toward ceiling, squeeze glute.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15 each', intensity: 'controlled', rest_seconds: 30, notes: 'Ankle cuff on low pulley. Kick straight out to the side to hit glute medius. Band side kicks ok if no cable.' },
   ...COOLDOWN,
 ];
 
