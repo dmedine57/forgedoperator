@@ -836,12 +836,15 @@ export default function WorkoutDay() {
                               )}
                               {(() => {
                                 const libItem = findLibraryItemByName(exercise.exerciseName);
-                                if (!libItem) return null;
+                                const params = new URLSearchParams();
+                                if (libItem) params.set('focus', libItem.key);
+                                params.set('name', exercise.exerciseName);
+                                params.set('returnTo', location.pathname + location.search);
                                 return (
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => navigate(`/exercise-library?focus=${encodeURIComponent(libItem.key)}&returnTo=${encodeURIComponent(location.pathname + location.search)}`)}
+                                    onClick={() => navigate(`/exercise-library?${params.toString()}`)}
                                     className="h-6 px-2 text-[10px] font-mono text-primary hover:text-primary"
                                     title="How to perform this exercise"
                                   >
@@ -850,6 +853,7 @@ export default function WorkoutDay() {
                                   </Button>
                                 );
                               })()}
+
                             </div>
                             <div className="flex flex-wrap gap-3 mt-1">
                               <div className="flex items-center gap-1 text-sm">

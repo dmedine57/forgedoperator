@@ -5,6 +5,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { AlertCircle } from 'lucide-react';
+
 import { ExerciseDetailDialog } from '@/components/ExerciseDetailDialog';
 import {
   ArrowLeft,
@@ -58,18 +61,26 @@ export default function ExerciseLibrary() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusKey = searchParams.get('focus');
+  const focusName = searchParams.get('name');
   const returnTo = searchParams.get('returnTo');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedModality, setSelectedModality] = useState<FilterModality>('all');
   const [selectedPattern, setSelectedPattern] = useState<FilterPattern>('all');
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryItem | null>(null);
+  const [notFoundOpen, setNotFoundOpen] = useState(false);
 
-  // Auto-open dialog when navigated with ?focus=<key>
+  // Auto-open dialog when navigated with ?focus=<key>, or show fallback if not found
   useEffect(() => {
-    if (!focusKey) return;
-    const match = EXERCISE_LIBRARY.find(e => e.key === focusKey);
-    if (match) setSelectedExercise(match);
-  }, [focusKey]);
+    if (!focusKey && !focusName) return;
+    const match = focusKey ? EXERCISE_LIBRARY.find(e => e.key === focusKey) : undefined;
+    if (match) {
+      setSelectedExercise(match);
+    } else {
+      setNotFoundOpen(true);
+      if (focusName) setSearchQuery(focusName);
+    }
+  }, [focusKey, focusName]);
+
 
   const handleBack = () => {
     if (returnTo) navigate(returnTo);
@@ -265,6 +276,39 @@ export default function ExerciseLibrary() {
         exercise={selectedExercise}
         onClose={() => setSelectedExercise(null)}
       />
+
+      <Dialog open={notFoundOpen} onOpenChange={setNotFoundOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-2">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <DialogTitle className="font-mono text-center">How To Not Found</DialogTitle>
+            <DialogDescription className="text-center font-mono text-xs">
+              {focusName ? (
+                <>We don't have a walkthrough for <span className="text-foreground">"{focusName}"</span> yet. Try searching the library below or head back to your mission.</>
+              ) : (
+                <>We couldn't find a walkthrough for this exercise. Try searching the library or head back to your mission.</>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button onClick={() => setNotFoundOpen(false)} className="w-full font-mono">
+              Search Library
+            </Button>
+            {returnTo && (
+              <Button
+                variant="outline"
+                onClick={() => { setNotFoundOpen(false); navigate(returnTo); }}
+                className="w-full font-mono"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Workout
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
