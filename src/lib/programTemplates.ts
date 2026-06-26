@@ -405,10 +405,11 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
     { title: 'Arms', exercises: ARMS_EXERCISES },
   ],
   af_4: [
-    { title: 'Lower Body + Core', exercises: AF_LOWER_CORE_EXERCISES },
-    { title: 'Upper Body Balance', exercises: AF_UPPER_BALANCE_EXERCISES },
-    { title: 'Conditioning + Skill', exercises: AF_CONDITIONING_SKILL_EXERCISES },
-    { title: 'Full Body + Mobility', exercises: AF_FULL_BODY_MOBILITY_EXERCISES },
+    { title: 'Lower Body (Glute & Quad)', exercises: AF_LOWER_GLUTE_QUAD_EXERCISES },
+    { title: 'Upper Body (Shoulders & Back)', exercises: AF_UPPER_SHOULDER_BACK_EXERCISES },
+    { title: 'Active Recovery', exercises: AF_ACTIVE_RECOVERY_EXERCISES },
+    { title: 'Lower Body (Glute & Hamstring)', exercises: AF_LOWER_GLUTE_HAM_EXERCISES },
+    { title: 'Upper Body + Conditioning', exercises: AF_UPPER_CONDITIONING_EXERCISES },
   ],
 };
 
