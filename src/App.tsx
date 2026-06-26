@@ -40,7 +40,7 @@ import Glossary from "./pages/Glossary";
 import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
 import Review from "./pages/Review";
-import { VoiceRecruiterWidget } from "./components/VoiceRecruiterWidget";
+
 
 
 const queryClient = new QueryClient();
@@ -103,7 +103,6 @@ function AppRouter() {
           <Route path="/review" element={<Review />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <VoiceRecruiterWidget />
       </>
     );
 
