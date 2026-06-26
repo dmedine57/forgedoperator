@@ -276,6 +276,43 @@ export default function ExerciseLibrary() {
         exercise={selectedExercise}
         onClose={() => setSelectedExercise(null)}
       />
+
+      <Dialog open={notFoundOpen} onOpenChange={setNotFoundOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-2">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <DialogTitle className="font-mono text-center">How To Not Found</DialogTitle>
+            <DialogDescription className="text-center font-mono text-xs">
+              {focusName ? (
+                <>We don't have a walkthrough for <span className="text-foreground">"{focusName}"</span> yet. Try searching the library below or head back to your mission.</>
+              ) : (
+                <>We couldn't find a walkthrough for this exercise. Try searching the library or head back to your mission.</>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button onClick={() => setNotFoundOpen(false)} className="w-full font-mono">
+              Search Library
+            </Button>
+            {returnTo && (
+              <Button
+                variant="outline"
+                onClick={() => { setNotFoundOpen(false); navigate(returnTo); }}
+                className="w-full font-mono"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Workout
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
     </div>
   );
 }
