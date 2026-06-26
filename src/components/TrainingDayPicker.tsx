@@ -20,18 +20,22 @@ interface TrainingDayPickerProps {
   onDaysChange: (days: number[]) => void;
   templateKey: TemplateKey;
   disabled?: boolean;
+  workoutLabelsOverride?: string[];
 }
 
 export default function TrainingDayPicker({ 
   selectedDays, 
   onDaysChange, 
   templateKey,
-  disabled 
+  disabled,
+  workoutLabelsOverride,
 }: TrainingDayPickerProps) {
   const [localDays, setLocalDays] = useState<number[]>(selectedDays);
   
   const requiredDays = getRequiredDays(templateKey);
-  const workoutLabels = getWorkoutLabels(templateKey);
+  const workoutLabels = workoutLabelsOverride && workoutLabelsOverride.length
+    ? workoutLabelsOverride
+    : getWorkoutLabels(templateKey);
 
   useEffect(() => {
     setLocalDays(selectedDays);
