@@ -6,6 +6,20 @@ import type { ExerciseLibraryItem } from './exerciseLibraryData';
 
 export const PROGRAM_EXERCISES: ExerciseLibraryItem[] = [
   {
+    key: "hip_abduction_machine",
+    name: "Hip Abduction Machine",
+    modality: "lift",
+    movementPattern: "accessory",
+    equipment: ["hip abduction machine"],
+    primaryMuscles: ["glute medius", "glutes"],
+    secondaryMuscles: ["glute minimus", "tensor fasciae latae", "core"],
+    description: "A seated machine isolation for the lateral glutes (glute medius and minimus). Sit upright with the outside of your knees against the pads, then drive your knees apart against resistance. Builds hip stability, lateral glute shape, and bulletproofs the knees and lower back.",
+    coachingCues: ["Sit tall with your back flat against the pad", "Lean torso slightly forward (~10°) to bias the upper/outer glutes", "Push the pads apart with your knees, not your feet", "Pause 1 second at the fully abducted position and squeeze", "Control the negative — resist the stack on the way back in", "Keep feet relaxed; don't grip with the toes"],
+    commonMistakes: ["Using momentum or bouncing out of the bottom", "Rounding the lower back or sliding the hips forward", "Loading too heavy and cutting range of motion short", "Leaning back, which shifts work off the glute medius", "Letting the knees cave back in quickly between reps"],
+    substitutions: ["Cable Leg Side Kick", "Banded Lateral Walk", "Side-Lying Leg Raise", "Standing Banded Side Kick"],
+  },
+
+  {
     key: "cable_leg_side_kick",
     name: "Cable Leg Side Kick",
     modality: "lift",
