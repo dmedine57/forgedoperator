@@ -73,8 +73,8 @@ export default function Onboarding() {
     switch (liftingTemplatePref) {
       case 'fb_3': return 3;
       case 'mg_5': return 5;
+      case 'af_4': return 5;
       case 'ul_4':
-      case 'af_4':
       case 'recommend':
       default:
         return 4;
