@@ -10,6 +10,7 @@ import { useWorkoutDraft, generateDraftKey, StrengthDraftState, SetData, Exercis
 import { useAuth } from '@/hooks/useAuth';
 import { MissionDebrief } from '@/lib/supabase';
 import { getVariantLabel } from '@/lib/programTemplates';
+import { findLibraryItemByName } from '@/lib/exerciseLibraryData';
 import { getEffectiveVariantCycle } from '@/lib/exerciseSlots';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
