@@ -91,7 +91,8 @@ const trackFAQs: Record<string, { question: string; answer: string }[]> = {
   ],
   'athletic-foundation': [
     { question: 'Who is this program for?', answer: 'Anyone — but the programming is biased toward glutes, hamstrings, and shoulders to build a strong, athletic female physique. Loads scale from Beginner to Performance.' },
-    { question: 'What does the week look like?', answer: '5 days: Day 1 lower (glute/quad), Day 2 upper (shoulders/back), Day 3 active recovery, Day 4 lower (glute/hamstring), Day 5 upper + HIIT conditioning.' },
+    { question: 'What does the week look like?', answer: '5 training days with a built-in active recovery day. Phase 1: Day 1 lower glute/quad, Day 2 upper shoulders/back, Day 3 active recovery, Day 4 lower glute/hamstring, Day 5 upper + HIIT. Phase 2 (Bikini Ready): Pull, Legs, Core+Glute circuit, Push, Glutes+Hams.' },
+    { question: 'How do the phases rotate?', answer: 'Every 4-week block alternates. Block 1 = Phase 1 Beachin, Block 2 = Phase 2 Bikini Ready, then back to Phase 1. Week 4 of every block is a planned deload. Warmups, activations, and cooldowns stay consistent across phases.' },
   ],
 };
 
