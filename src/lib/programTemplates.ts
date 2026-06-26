@@ -42,10 +42,10 @@ export const PROGRAM_TEMPLATES: Record<TemplateKey, ProgramTemplate> = {
   af_4: {
     key: 'af_4',
     title: 'Athletic Foundation',
-    shortTitle: '4-Day Athletic',
-    days: 4,
-    description: 'Build strength, conditioning, and confidence without burnout',
-    workoutTitles: ['Lower Body + Core', 'Upper Body Balance', 'Conditioning + Skill', 'Full Body + Mobility'],
+    shortTitle: '5-Day Athletic',
+    days: 5,
+    description: 'Glute, hamstring, and shoulder-focused 5-day split built for a strong, athletic female physique. Includes a scheduled active recovery day.',
+    workoutTitles: ['Lower Body (Glute & Quad)', 'Upper Body (Shoulders & Back)', 'Active Recovery', 'Lower Body (Glute & Hamstring)', 'Upper Body + Conditioning'],
   },
 };
 
@@ -66,7 +66,7 @@ export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
   ul_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
   fb_3: [1, 3, 5],     // Mon, Wed, Fri
   mg_5: [1, 2, 3, 5, 6], // Mon, Tue, Wed, Fri, Sat
-  af_4: [1, 2, 4, 5], // Mon, Tue, Thu, Fri
+  af_4: [1, 2, 3, 4, 5], // Mon-Fri, with Wed as active recovery
 };
 
 // ============================================================
@@ -276,52 +276,66 @@ const ARMS_EXERCISES: ExerciseDefinition[] = [
 ];
 
 // ============================================================
-// ATHLETIC FOUNDATION 4-DAY TEMPLATE (af_4)
+// ATHLETIC FOUNDATION 5-DAY TEMPLATE (af_4) — Glute / Shoulder / Back focus
 // ============================================================
 
-const ACTIVATION_LOWER_ATHLETIC = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Glute bridges + bodyweight split squat holds (3s).', item_type: 'warmup' as const };
-const ACTIVATION_UPPER_BALANCE = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular push-ups + cat-cow.', item_type: 'warmup' as const };
-const ACTIVATION_ATHLETIC_CONDITIONING = { name: 'Activation', sets: 2, reps: '10 each', intensity: 'light', rest_seconds: 30, notes: 'Jumping jacks + hip circles + arm swings.', item_type: 'warmup' as const };
+const ACTIVATION_GLUTE_QUAD = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Banded glute bridges + bodyweight squats + monster walks.', item_type: 'warmup' as const };
+const ACTIVATION_SHOULDER_BACK = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular wall slides + cat-cow.', item_type: 'warmup' as const };
+const ACTIVATION_GLUTE_HAM = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Banded good mornings + single-leg glute bridges + hip airplanes.', item_type: 'warmup' as const };
+const ACTIVATION_UPPER_HIIT = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular push-ups + jumping jacks.', item_type: 'warmup' as const };
 
-const AF_LOWER_CORE_EXERCISES: ExerciseDefinition[] = [
+// Day 1 — Lower Body (Glute & Quad Focus)
+const AF_LOWER_GLUTE_QUAD_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_LOWER,
-  ACTIVATION_LOWER_ATHLETIC,
-  { name: 'Bulgarian Split Squat', sets: 4, reps: '6-10/side', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'Dumbbells or goblet. Controlled tempo.', slot_key: 'split_squat' },
-  { name: 'Romanian Deadlift', sets: 4, reps: '8-10', intensity: 'RPE 6-7', rest_seconds: 150, notes: '3 sec eccentric. DB or barbell.', slot_key: 'hinge_primary' },
-  { name: 'Step-Ups', sets: 3, reps: '8-10/side', intensity: 'moderate', rest_seconds: 120, notes: 'Box at knee height or lower.', slot_key: 'step_up' },
-  { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Dead Bug 10/side + Side Plank 20-40s/side + Pallof Press 10-12.', slot_key: 'af_core_circuit' },
+  ACTIVATION_GLUTE_QUAD,
+  { name: 'Barbell Back Squat', sets: 4, reps: '8', intensity: 'RPE 7', rest_seconds: 120, notes: 'Stay tall, knees track over toes. Goblet squat ok.' },
+  { name: 'Barbell Hip Thrust', sets: 4, reps: '10', intensity: 'RPE 7-8', rest_seconds: 90, notes: 'Drive through heels, squeeze hard at the top.' },
+  { name: 'Leg Press', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'High and wide foot placement to bias glutes.' },
+  { name: 'Walking Dumbbell Lunges', sets: 3, reps: '12/leg', intensity: 'moderate', rest_seconds: 90, notes: 'Long stride. Keep torso upright.' },
+  { name: 'Stairmaster Intervals', sets: 1, reps: '15 min', intensity: 'RPE 6-7', rest_seconds: 0, notes: 'Finisher: alternate 1 min fast / 1 min slow for 15 minutes.' },
   ...COOLDOWN,
 ];
 
-const AF_UPPER_BALANCE_EXERCISES: ExerciseDefinition[] = [
+// Day 2 — Upper Body (Shoulders & Back Accent)
+const AF_UPPER_SHOULDER_BACK_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_UPPER,
-  ACTIVATION_UPPER_BALANCE,
-  { name: 'Neutral-Grip DB Press', sets: 4, reps: '8-10', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'Superset with row. Push-ups ok.', slot_key: 'neutral_press' },
-  { name: 'Row (cable or DB)', sets: 4, reps: '8-12', intensity: 'RPE 6-7', rest_seconds: 120, notes: 'One-arm DB or chest-supported row.', slot_key: 'row_secondary' },
-  { name: 'Pull-ups / Lat Pulldown', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: 'Assisted pull-up ok.', slot_key: 'vertical_pull' },
-  { name: 'Landmine Press', sets: 3, reps: '8-10/side', intensity: 'moderate', rest_seconds: 120, notes: 'Half-kneeling DB press ok.', slot_key: 'landmine_press' },
-  { name: 'Farmer Carry', sets: 3, reps: '30-45 sec', intensity: 'moderate', rest_seconds: 90, notes: 'Optional but recommended.', slot_key: 'farmer_carry' },
+  ACTIVATION_SHOULDER_BACK,
+  { name: 'Dumbbell Shoulder Press', sets: 4, reps: '8', intensity: 'RPE 7', rest_seconds: 90, notes: 'Press straight overhead, ribs down.' },
+  { name: 'Lat Pulldown', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Control the negative. Drive elbows down, not back.' },
+  { name: 'Seated Cable Row', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'Pull to lower ribs, squeeze shoulder blades.' },
+  { name: 'Dumbbell Lateral Raise', sets: 4, reps: '15', intensity: 'controlled', rest_seconds: 60, notes: 'Drop set on the last set: heavy → lighter, no rest.' },
+  { name: 'Push-Ups to Failure', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 90, notes: 'Knee push-ups or incline push-ups ok. Stop with form.' },
   ...COOLDOWN,
 ];
 
-const AF_CONDITIONING_SKILL_EXERCISES: ExerciseDefinition[] = [
-  ...WARMUP_BASE_FULL_BODY,
-  ACTIVATION_ATHLETIC_CONDITIONING,
-  { name: 'Conditioning Intervals', sets: 10, reps: '30s work / 60s easy', intensity: 'RPE 6-7', rest_seconds: 0, notes: 'Choose: Bike / Run / Row / Ski / Sled. 8-12 rounds. Do not exceed RPE 8.' },
-  { name: 'Med Ball Slams', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Full body power. Athletic skill circuit.' },
-  { name: 'Step-Ups', sets: 3, reps: '10/side', intensity: 'moderate', rest_seconds: 60, notes: 'Box step-ups as part of skill circuit.', slot_key: 'step_up' },
-  { name: 'Jump Rope or Marching Carry', sets: 3, reps: '30-45 sec', intensity: 'moderate', rest_seconds: 60, notes: 'Marching carry with DBs/KBs ok.' },
+// Day 3 — Active Recovery
+const AF_ACTIVE_RECOVERY_EXERCISES: ExerciseDefinition[] = [
+  { name: 'Easy Walk', sets: 1, reps: '20-30 min', intensity: 'easy', rest_seconds: 0, notes: 'Outdoor walk or light incline treadmill. Nasal breathing.', item_type: 'warmup' },
+  { name: 'Yoga or Mobility Flow', sets: 1, reps: '15-20 min', intensity: 'relaxed', rest_seconds: 0, notes: 'Vinyasa, yin, or guided mobility. Focus on hips, hamstrings, shoulders.' },
+  { name: 'Foam Rolling', sets: 1, reps: '8-10 min', intensity: 'relaxed', rest_seconds: 0, notes: 'Quads, glutes, lats, thoracic spine. Slow passes.' },
+  { name: 'Breathwork', sets: 1, reps: '5 min', intensity: 'relaxed', rest_seconds: 0, notes: 'Box breathing or 4-7-8 to downshift the nervous system.', item_type: 'cooldown' },
+];
+
+// Day 4 — Lower Body (Glute & Hamstring Focus)
+const AF_LOWER_GLUTE_HAM_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_GLUTE_HAM,
+  { name: 'Romanian Deadlift', sets: 4, reps: '10', intensity: 'RPE 7', rest_seconds: 120, notes: 'Hip hinge — push hips back, soft knees, bar close to legs.' },
+  { name: 'Bulgarian Split Squat', sets: 3, reps: '8/leg', intensity: 'RPE 7', rest_seconds: 90, notes: 'Front foot loaded, vertical shin. DBs at sides.' },
+  { name: 'Lying Leg Curl', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 75, notes: 'Full ROM, controlled negative.' },
+  { name: 'Cable Glute Kickback', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze the glute at lockout. No lower-back arch.' },
+  { name: 'Hanging Knee Raise', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 60, notes: 'Finisher: 3 sets to failure. Lying knee raises ok.' },
   ...COOLDOWN,
 ];
 
-const AF_FULL_BODY_MOBILITY_EXERCISES: ExerciseDefinition[] = [
+// Day 5 — Upper Body + Conditioning
+const AF_UPPER_CONDITIONING_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_FULL_BODY,
-  ACTIVATION_FULL_BODY,
-  { name: 'Deadlift (or Trap Bar)', sets: 4, reps: '6-8', intensity: 'RPE 5-6', rest_seconds: 120, notes: 'Light-moderate load. Focus on form.', slot_key: 'hinge_heavy' },
-  { name: 'Incline Push-Ups or DB Press', sets: 3, reps: '10', intensity: 'RPE 5-6', rest_seconds: 90, notes: 'DB press ok.', slot_key: 'incline_press' },
-  { name: 'Kettlebell Swing', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'Hip hinge focus. KB or DB ok.', slot_key: 'kb_swing' },
-  { name: 'Farmer Carry', sets: 3, reps: '30 sec', intensity: 'moderate', rest_seconds: 60, notes: 'Stand tall, brace core.', slot_key: 'farmer_carry' },
-  { name: 'Mobility Block', sets: 1, reps: '8-12 min', intensity: 'relaxed', rest_seconds: 0, notes: 'Hip flexor stretch, 90/90 hips, T-spine rotation, box/nasal breathing. Must be logged to complete session.', item_type: 'cooldown' },
+  ACTIVATION_UPPER_HIIT,
+  { name: 'Incline Dumbbell Press', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 90, notes: 'Bench at 30-45°. Press up and slightly in.' },
+  { name: 'Pull-Ups (Assisted or Bodyweight)', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 90, notes: 'Band-assisted or lat pulldown ok.' },
+  { name: 'Face Pulls', sets: 3, reps: '15', intensity: 'controlled', rest_seconds: 60, notes: 'Great for posture. Pull rope to forehead, elbows high.' },
+  { name: 'HIIT Circuit', sets: 4, reps: '30s on / 30s off x 4 stations', intensity: 'RPE 8', rest_seconds: 60, notes: 'Kettlebell Swings → Burpees → DB Thrusters → Plank Shoulder Taps. 4 rounds total.' },
   ...COOLDOWN,
 ];
 
@@ -391,10 +405,11 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
     { title: 'Arms', exercises: ARMS_EXERCISES },
   ],
   af_4: [
-    { title: 'Lower Body + Core', exercises: AF_LOWER_CORE_EXERCISES },
-    { title: 'Upper Body Balance', exercises: AF_UPPER_BALANCE_EXERCISES },
-    { title: 'Conditioning + Skill', exercises: AF_CONDITIONING_SKILL_EXERCISES },
-    { title: 'Full Body + Mobility', exercises: AF_FULL_BODY_MOBILITY_EXERCISES },
+    { title: 'Lower Body (Glute & Quad)', exercises: AF_LOWER_GLUTE_QUAD_EXERCISES },
+    { title: 'Upper Body (Shoulders & Back)', exercises: AF_UPPER_SHOULDER_BACK_EXERCISES },
+    { title: 'Active Recovery', exercises: AF_ACTIVE_RECOVERY_EXERCISES },
+    { title: 'Lower Body (Glute & Hamstring)', exercises: AF_LOWER_GLUTE_HAM_EXERCISES },
+    { title: 'Upper Body + Conditioning', exercises: AF_UPPER_CONDITIONING_EXERCISES },
   ],
 };
 

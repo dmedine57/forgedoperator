@@ -244,7 +244,7 @@ export default function LandingPage() {
             key: 'athletic-foundation',
             icon: Shield,
             title: 'ATHLETIC FOUNDATION',
-            description: 'Build strength, conditioning, and confidence without burnout. 4-day balanced program.'
+            description: 'Glute-, hamstring-, and shoulder-focused 5-day split for a strong, athletic female physique.'
           }, {
             key: 'hybrid',
             icon: Layers,

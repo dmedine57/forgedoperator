@@ -47,7 +47,7 @@ const trackSEO = {
   },
   'athletic-foundation': {
     title: 'Athletic Foundation',
-    description: 'Build athletic strength, conditioning, and confidence without burnout. 4-day program prioritizing repeatable effort, joint health, and long-term progress.'
+    description: 'A 5-day glute, hamstring, and shoulder-focused split built for a strong, athletic female physique. Hip thrusts, RDLs, lateral raises, and a HIIT finisher — with a scheduled active recovery day.'
   }
 };
 
@@ -90,8 +90,8 @@ const trackFAQs: Record<string, { question: string; answer: string }[]> = {
     { question: 'How are paces tracked?', answer: 'Log time per distance per set; the app tracks pace trends and progression across the block.' },
   ],
   'athletic-foundation': [
-    { question: 'Is this a beginner program?', answer: 'It’s for any athlete who wants consistent strength and conditioning without burnout. Variants scale from Beginner to Performance.' },
-    { question: 'How long is each cycle?', answer: 'Repeatable 5-week cycles, four training days per week, with a mandatory mobility block on Day 4.' },
+    { question: 'Who is this program for?', answer: 'Anyone — but the programming is biased toward glutes, hamstrings, and shoulders to build a strong, athletic female physique. Loads scale from Beginner to Performance.' },
+    { question: 'What does the week look like?', answer: '5 days: Day 1 lower (glute/quad), Day 2 upper (shoulders/back), Day 3 active recovery, Day 4 lower (glute/hamstring), Day 5 upper + HIIT conditioning.' },
   ],
 };
 
@@ -618,62 +618,63 @@ const trackData = {
   'athletic-foundation': {
     icon: Shield,
     title: 'ATHLETIC FOUNDATION',
-    subtitle: 'Build Strength, Conditioning & Confidence',
-    heroDescription: 'A 4-day program designed to build athletic strength, conditioning, and durability without chasing unnecessary hypertrophy or max lifts. Prioritizes repeatable effort, joint health, and long-term progress.',
+    subtitle: 'Glute-, Hamstring- & Shoulder-Focused Strength',
+    heroDescription: 'A 5-day split tailored toward the female physique — heavy on hip thrusts, RDLs, Bulgarians, cable kickbacks, lateral raises, and a HIIT finisher. Built to add shape and strength without burnout, with a scheduled active recovery day each week.',
     whyItWorks: {
       title: 'Why This Track Works',
       points: [
         {
           icon: Shield,
-          title: 'No Burnout by Design',
-          description: 'Every week balances lower body, upper body, conditioning, and full-body mobility. No back-to-back high-load days. Recovery is built in.'
+          title: 'Glute & Hamstring Bias',
+          description: 'Two lower-body days — one quad-led, one hamstring-led — with hip thrusts, RDLs, Bulgarian split squats, and cable kickbacks driving the work.'
         },
         {
           icon: Activity,
-          title: 'Athletic Conditioning',
-          description: 'Day 3 builds aerobic capacity with intervals and athletic skill circuits. RPE stays at 6-7—you build a base without redlining.'
+          title: 'Shoulder & Back Shape',
+          description: 'DB presses, lateral raises (with drop sets), lat pulldowns, seated rows, and face pulls build the cap-and-V silhouette and bulletproof posture.'
         },
         {
           icon: Repeat,
-          title: 'A/B/C/D Variant System',
-          description: 'Automatic variant scaling based on recovery and consistency. The program meets you where you are and adjusts as you progress.'
+          title: 'Scheduled Active Recovery',
+          description: 'Day 3 is a real recovery day — walking, yoga, mobility, and breathwork — so the heavy lower days back up cleanly.'
         },
         {
           icon: TrendingUp,
-          title: 'Calm Progression',
-          description: 'Weeks 1-2 are conservative. Weeks 3-4 add sets or reps. Week 5 emphasizes execution. No PR chasing, no max effort.'
+          title: 'HIIT Finisher',
+          description: 'Day 5 closes with a 4-round HIIT circuit (KB swings, burpees, DB thrusters, plank taps) for conditioning without sacrificing recovery.'
         }
       ]
     },
     templates: [
       {
-        name: 'Athletic Foundation (4 days)',
-        days: 4,
-        description: 'A complete program for building athletic strength, conditioning, and confidence. Repeatable 5-week cycles.',
+        name: 'Athletic Foundation (5 days)',
+        days: 5,
+        description: 'A glute-, hamstring-, and shoulder-focused 5-day split with a built-in active recovery day. Repeatable 4-week blocks.',
         structure: [
-          'Day 1: Lower Body + Core',
-          'Day 2: Upper Body Balance',
-          'Day 3: Conditioning + Athletic Skill',
-          'Day 4: Full Body + Mobility'
+          'Day 1: Lower Body — Glute & Quad Focus',
+          'Day 2: Upper Body — Shoulders & Back Accent',
+          'Day 3: Active Recovery (mobility, walk, yoga)',
+          'Day 4: Lower Body — Glute & Hamstring Focus',
+          'Day 5: Upper Body + HIIT Conditioning'
         ]
       }
     ],
     weekLooksLike: [
-      { day: 'Mon', type: 'Lower + Core', intensity: 'Hard' },
-      { day: 'Tue', type: 'Upper Balance', intensity: 'Controlled' },
-      { day: 'Wed', type: 'Rest', intensity: 'Off' },
-      { day: 'Thu', type: 'Conditioning', intensity: 'Controlled' },
-      { day: 'Fri', type: 'Rest', intensity: 'Off' },
-      { day: 'Sat', type: 'Full Body + Mobility', intensity: 'Recovery' },
+      { day: 'Mon', type: 'Lower — Glute/Quad', intensity: 'Hard' },
+      { day: 'Tue', type: 'Upper — Shoulders/Back', intensity: 'Controlled' },
+      { day: 'Wed', type: 'Active Recovery', intensity: 'Recovery' },
+      { day: 'Thu', type: 'Lower — Glute/Ham', intensity: 'Hard' },
+      { day: 'Fri', type: 'Upper + HIIT', intensity: 'Controlled' },
+      { day: 'Sat', type: 'Rest', intensity: 'Off' },
       { day: 'Sun', type: 'Rest', intensity: 'Off' }
     ],
     features: [
-      'No max lifts or PR chasing',
-      'Conditioning capped at RPE 6-7',
-      'Mandatory mobility block on Day 4',
+      'Glute & hamstring biased programming',
+      'Shoulder & back accent for posture and shape',
+      'Scheduled active recovery on Day 3',
+      'HIIT conditioning finisher on Day 5',
       'Variant auto-scaling (Beginner → Performance)',
-      'Joint-health-first exercise selection',
-      '5-week repeatable cycles'
+      'Repeatable 4-week training blocks'
     ]
   }
 };
