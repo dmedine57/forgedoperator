@@ -6,6 +6,19 @@ import type { ExerciseLibraryItem } from './exerciseLibraryData';
 
 export const PROGRAM_EXERCISES: ExerciseLibraryItem[] = [
   {
+    key: "cable_leg_side_kick",
+    name: "Cable Leg Side Kick",
+    modality: "lift",
+    movementPattern: "accessory",
+    equipment: ["cable machine", "ankle cuff"],
+    primaryMuscles: ["glute medius", "glutes"],
+    secondaryMuscles: ["core", "hip stabilizers"],
+    description: "An isolation movement targeting the glute medius (side glute). Attach an ankle cuff to a low cable pulley, stand tall facing the machine, and kick the working leg straight out to the side against the cable's resistance. Builds hip stability, lateral shape, and supports knee/lower-back health.",
+    coachingCues: ["Stand tall — no leaning into or away from the machine", "Lead with the heel, toe slightly forward", "Keep the working leg straight but not locked", "Pause briefly at the top of each rep", "Control the return — don't let the stack slam"],
+    commonMistakes: ["Swinging the leg with momentum", "Leaning sideways to lift more weight", "Using too much weight and losing range of motion", "Rotating the hip so it becomes a kickback"],
+    substitutions: ["Hip Abduction Machine", "Standing Banded Side Kick", "Side-Lying Leg Raise"],
+  },
+  {
     key: "800m_repeats",
     name: "800m Repeats",
     modality: "lift",
