@@ -3250,3 +3250,22 @@ for (const ex of PROGRAM_EXERCISES) {
     _existingNames.add(ex.name.toLowerCase());
   }
 }
+
+// Find a library item by exercise name (case-insensitive, fuzzy fallback).
+export function findLibraryItemByName(name: string): ExerciseLibraryItem | null {
+  if (!name) return null;
+  const norm = name.trim().toLowerCase();
+  // 1) Exact match
+  let found = EXERCISE_LIBRARY.find(e => e.name.toLowerCase() === norm);
+  if (found) return found;
+  // 2) Strip parenthetical qualifiers e.g. "Hammer Curl (DB or Rope)"
+  const stripped = norm.replace(/\s*\(.*?\)\s*/g, '').trim();
+  found = EXERCISE_LIBRARY.find(e => e.name.toLowerCase().replace(/\s*\(.*?\)\s*/g, '').trim() === stripped);
+  if (found) return found;
+  // 3) Contains either direction
+  found = EXERCISE_LIBRARY.find(e => {
+    const en = e.name.toLowerCase();
+    return en.includes(stripped) || stripped.includes(en);
+  });
+  return found ?? null;
+}
