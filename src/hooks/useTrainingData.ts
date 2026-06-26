@@ -18,7 +18,8 @@ import {
   WORKOUT_TEMPLATES, 
   DEFAULT_TRAINING_DAYS,
   getWorkoutLabels,
-  resolveExerciseVariants
+  resolveExerciseVariants,
+  getWorkoutTemplatesForBlock
 } from '@/lib/programTemplates';
 
 export interface WorkoutWithItems extends Workout {
