@@ -493,6 +493,31 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
   ],
 };
 
+// Beachin Phase 2 — Bikini Ready 5-day split (used on block_sequence 2, 4, 6, ...)
+export const AF_BIKINI_TEMPLATES: WorkoutTemplate[] = [
+  { title: 'Bikini Pull (Back / Shoulders / Biceps)', exercises: AF_BIKINI_DAY1_EXERCISES },
+  { title: 'Bikini Legs', exercises: AF_BIKINI_DAY2_EXERCISES },
+  { title: 'Core & Glute Circuit', exercises: AF_BIKINI_DAY3_EXERCISES },
+  { title: 'Bikini Push (Chest / Delts / Triceps)', exercises: AF_BIKINI_DAY4_EXERCISES },
+  { title: 'Bikini Glutes & Hamstrings', exercises: AF_BIKINI_DAY5_EXERCISES },
+];
+
+/**
+ * Returns the workout templates for a given block.
+ * Beachin (af_4) alternates between Phase 1 (Beachin) on odd blocks
+ * and Phase 2 (Bikini Ready) on even blocks (2, 4, 6, ...).
+ * All other tracks ignore blockSequence.
+ */
+export function getWorkoutTemplatesForBlock(
+  templateKey: TemplateKey,
+  blockSequence: number = 1
+): WorkoutTemplate[] {
+  if (templateKey === 'af_4' && blockSequence >= 2 && blockSequence % 2 === 0) {
+    return AF_BIKINI_TEMPLATES;
+  }
+  return WORKOUT_TEMPLATES[templateKey];
+}
+
 // Rebuild workout template (separate export)
 export const REBUILD_WORKOUT_TEMPLATE = REBUILD_WORKOUTS.map(w => ({
   title: w.title,
