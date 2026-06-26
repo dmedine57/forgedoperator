@@ -420,6 +420,7 @@ const AF_P2_DAY5_EXERCISES: ExerciseDefinition[] = [
   { name: 'Barbell Reverse Lunge', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Step back, drop straight down, drive through front heel.' },
   { name: 'Goblet Squat', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 75, notes: 'DB or KB at chest. Elbows inside knees at the bottom.' },
   { name: 'Standing Calf Raise', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Pause and squeeze at the top.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Ankle cuff on low pulley. Kick out to the side — glute medius finisher for hip shape and stability.' },
   ...COOLDOWN,
 ];
 
