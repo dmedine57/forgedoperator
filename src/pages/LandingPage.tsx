@@ -244,7 +244,7 @@ export default function LandingPage() {
             key: 'athletic-foundation',
             icon: Shield,
             title: 'BEACHIN',
-            description: 'Glute-, hamstring-, and shoulder-focused 5-day split for a strong, athletic female physique.'
+            description: 'Glute-, hamstring-, and shoulder-focused 5-day program. Alternates Phase 1 with Phase 2 Bikini Ready every 4-week block.'
           }, {
             key: 'hybrid',
             icon: Layers,
