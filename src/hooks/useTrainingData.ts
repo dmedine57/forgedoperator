@@ -275,14 +275,16 @@ export function useTrainingData() {
     try {
       const template = PROGRAM_TEMPLATES[templateKey];
 
-      // Beachin (af_4) alternates phases per user. Count prior af_4 blocks to pick phase.
+      // Beachin (af_4) alternates phases per user. Count COMPLETED prior af_4 blocks to pick phase.
+      // 1st block → Phase 1, 2nd → Phase 2, 3rd → Phase 1, etc.
       let afPhase: 1 | 2 = 1;
       if (templateKey === 'af_4') {
         const { count: priorAfCount } = await supabase
           .from('training_blocks')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', user.id)
-          .eq('template_key', 'af_4');
+          .eq('template_key', 'af_4')
+          .eq('status', 'completed');
         afPhase = ((priorAfCount || 0) % 2 === 0) ? 1 : 2;
       }
 
