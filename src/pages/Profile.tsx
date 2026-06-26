@@ -72,7 +72,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, role, subscription, signOut, refreshProfile, updatePassword } = useAuth();
-  const { trainingBlock, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
+  const { trainingBlock, workouts, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
   const { 
     runPlanEnabled, 
     runDays, 
@@ -499,6 +499,11 @@ export default function Profile() {
             selectedDays={currentTrainingDays}
             onDaysChange={handleDaysChange}
             templateKey={currentTemplateKey}
+            workoutLabelsOverride={
+              workouts && workouts.length
+                ? [...workouts].sort((a, b) => (a.day_index ?? 0) - (b.day_index ?? 0)).map((w) => w.title)
+                : undefined
+            }
           />
         )}
 
