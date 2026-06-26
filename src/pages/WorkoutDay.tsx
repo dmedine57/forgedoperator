@@ -10,6 +10,7 @@ import { useWorkoutDraft, generateDraftKey, StrengthDraftState, SetData, Exercis
 import { useAuth } from '@/hooks/useAuth';
 import { MissionDebrief } from '@/lib/supabase';
 import { getVariantLabel } from '@/lib/programTemplates';
+import { findLibraryItemByName } from '@/lib/exerciseLibraryData';
 import { getEffectiveVariantCycle } from '@/lib/exerciseSlots';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -823,7 +824,7 @@ export default function WorkoutDay() {
                         {/* Exercise Header */}
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs text-muted-foreground font-mono">#{exIndex + 1}</span>
                               <p className={`font-mono font-medium ${isCompleted ? 'line-through text-muted-foreground' : ''} ${isWarmupOrCooldown ? 'text-muted-foreground' : ''}`}>
                                 {exercise.exerciseName}
@@ -833,6 +834,22 @@ export default function WorkoutDay() {
                                   {workoutItem?.item_type}
                                 </span>
                               )}
+                              {(() => {
+                                const libItem = findLibraryItemByName(exercise.exerciseName);
+                                if (!libItem) return null;
+                                return (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => navigate(`/exercise-library?focus=${encodeURIComponent(libItem.key)}&returnTo=${encodeURIComponent(location.pathname + location.search)}`)}
+                                    className="h-6 px-2 text-[10px] font-mono text-primary hover:text-primary"
+                                    title="How to perform this exercise"
+                                  >
+                                    <BookOpen className="w-3 h-3 mr-1" />
+                                    How To
+                                  </Button>
+                                );
+                              })()}
                             </div>
                             <div className="flex flex-wrap gap-3 mt-1">
                               <div className="flex items-center gap-1 text-sm">

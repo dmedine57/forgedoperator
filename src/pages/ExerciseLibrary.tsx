@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -56,10 +56,25 @@ const PATTERN_LABELS: Record<MovementPattern, string> = {
 
 export default function ExerciseLibrary() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focusKey = searchParams.get('focus');
+  const returnTo = searchParams.get('returnTo');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedModality, setSelectedModality] = useState<FilterModality>('all');
   const [selectedPattern, setSelectedPattern] = useState<FilterPattern>('all');
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryItem | null>(null);
+
+  // Auto-open dialog when navigated with ?focus=<key>
+  useEffect(() => {
+    if (!focusKey) return;
+    const match = EXERCISE_LIBRARY.find(e => e.key === focusKey);
+    if (match) setSelectedExercise(match);
+  }, [focusKey]);
+
+  const handleBack = () => {
+    if (returnTo) navigate(returnTo);
+    else navigate(-1);
+  };
 
   // Get available patterns based on filtered exercises
   const availablePatterns = useMemo(() => {
@@ -116,7 +131,7 @@ export default function ExerciseLibrary() {
       {/* Header */}
       <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={handleBack} aria-label={returnTo ? 'Back to workout' : 'Back'}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex-1">
