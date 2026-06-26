@@ -344,20 +344,19 @@ const AF_UPPER_CONDITIONING_EXERCISES: ExerciseDefinition[] = [
 ];
 
 // ============================================================
-// BEACHIN — PHASE 2: BIKINI READY (Block 2, weeks 5-8 after deload)
-// Based on Muscle & Strength "Bikini Ready 8 Week Workout"
-// Adapted to the same 5-day Mon-Fri slot pattern as Phase 1.
+// BEACHIN — PHASE 2 (Block 2, weeks 5-8 after deload)
+// 5-day split. Same Mon-Fri slot pattern as Phase 1.
 // ============================================================
 
-const ACTIVATION_BIKINI_PULL = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular pulls + cat-cow.', item_type: 'warmup' as const };
-const ACTIVATION_BIKINI_LEGS = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Banded glute bridges + bodyweight squats + monster walks.', item_type: 'warmup' as const };
-const ACTIVATION_BIKINI_PUSH = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Scapular push-ups + band chest flys + band dislocates.', item_type: 'warmup' as const };
-const ACTIVATION_BIKINI_GLUTE = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Frog pumps + banded clamshells + hip airplanes.', item_type: 'warmup' as const };
+const ACTIVATION_P2_PULL = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Band pull-aparts + scapular pulls + cat-cow.', item_type: 'warmup' as const };
+const ACTIVATION_P2_LEGS = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Banded glute bridges + bodyweight squats + monster walks.', item_type: 'warmup' as const };
+const ACTIVATION_P2_PUSH = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Scapular push-ups + band chest flys + band dislocates.', item_type: 'warmup' as const };
+const ACTIVATION_P2_GLUTE = { name: 'Activation', sets: 2, reps: '12 each', intensity: 'light', rest_seconds: 30, notes: 'Frog pumps + banded clamshells + hip airplanes.', item_type: 'warmup' as const };
 
-// Day 1 — Bikini Workout 1 (Back / Shoulders / Biceps)
-const AF_BIKINI_DAY1_EXERCISES: ExerciseDefinition[] = [
+// Day 1 — Back / Shoulders / Biceps
+const AF_P2_DAY1_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_UPPER,
-  ACTIVATION_BIKINI_PULL,
+  ACTIVATION_P2_PULL,
   { name: 'T Bar Row', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Chest supported or landmine. Squeeze shoulder blades at the top.' },
   { name: 'Seated Cable Row', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Pull to lower ribs, tall chest.' },
   { name: 'Lat Pulldown', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Drive elbows down, control the negative.' },
@@ -367,20 +366,21 @@ const AF_BIKINI_DAY1_EXERCISES: ExerciseDefinition[] = [
   ...COOLDOWN,
 ];
 
-// Day 2 — Bikini Workout 2 (Legs)
-const AF_BIKINI_DAY2_EXERCISES: ExerciseDefinition[] = [
+// Day 2 — Legs
+const AF_P2_DAY2_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_LOWER,
-  ACTIVATION_BIKINI_LEGS,
+  ACTIVATION_P2_LEGS,
   { name: 'Barbell Back Squat', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 120, notes: 'Goblet squat ok if no barbell.' },
   { name: 'Leg Press', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'High and wide foot placement to bias glutes/hams.' },
+  { name: 'Glute Bridge', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Bodyweight or loaded. Pause and squeeze at the top.' },
   { name: 'Romanian Deadlift', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 120, notes: 'Hip hinge — push hips back, soft knees.' },
   { name: 'Lying Leg Curl', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 75, notes: 'Full ROM, controlled negative.' },
   { name: 'Standing Calf Raise', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Pause and squeeze at the top.' },
   ...COOLDOWN,
 ];
 
-// Day 3 — Off Day Core & Glute Circuit (replaces active recovery slot)
-const AF_BIKINI_DAY3_EXERCISES: ExerciseDefinition[] = [
+// Day 3 — Core & Glute Circuit
+const AF_P2_DAY3_EXERCISES: ExerciseDefinition[] = [
   { name: 'General Warm-up', sets: 1, reps: '5 min', intensity: 'easy', rest_seconds: 0, notes: 'Walk or light bike to raise heart rate.', item_type: 'warmup' as const },
   { name: 'Plank', sets: 3, reps: '1 min', intensity: 'bodyweight', rest_seconds: 45, notes: 'Squeeze glutes, ribs down, no hip sag.' },
   { name: 'Oblique Crunch', sets: 3, reps: '15 each', intensity: 'bodyweight', rest_seconds: 30, notes: 'Slow and controlled, focus on the squeeze.' },
@@ -394,10 +394,10 @@ const AF_BIKINI_DAY3_EXERCISES: ExerciseDefinition[] = [
   ...COOLDOWN,
 ];
 
-// Day 4 — Bikini Workout 3 (Chest / Delts / Triceps)
-const AF_BIKINI_DAY4_EXERCISES: ExerciseDefinition[] = [
+// Day 4 — Chest / Delts / Triceps
+const AF_P2_DAY4_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_UPPER,
-  ACTIVATION_BIKINI_PUSH,
+  ACTIVATION_P2_PUSH,
   { name: 'Dumbbell Bench Press', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 90, notes: 'Control the descent, press up and slightly in.' },
   { name: 'Machine Chest Press', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Full ROM, squeeze at the top.' },
   { name: 'Dumbbell Lateral Raise', sets: 3, reps: '10', intensity: 'controlled', rest_seconds: 60, notes: 'Lead with elbows, slight forward lean.' },
@@ -407,17 +407,19 @@ const AF_BIKINI_DAY4_EXERCISES: ExerciseDefinition[] = [
   ...COOLDOWN,
 ];
 
-// Day 5 — Bikini Workout 4 (Glutes / Hamstrings)
-const AF_BIKINI_DAY5_EXERCISES: ExerciseDefinition[] = [
+// Day 5 — Glutes / Hamstrings
+const AF_P2_DAY5_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_LOWER,
-  ACTIVATION_BIKINI_GLUTE,
+  ACTIVATION_P2_GLUTE,
   { name: 'Sumo Deadlift', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 120, notes: 'Wide stance, toes out, drive knees out as you pull.' },
   { name: 'Barbell Hip Thrust', sets: 3, reps: '10', intensity: 'RPE 7-8', rest_seconds: 90, notes: 'Drive through heels, squeeze hard at the top.' },
+  { name: 'Glute Bridge', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Bodyweight or loaded. Pause and squeeze at the top.' },
   { name: 'Barbell Reverse Lunge', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Step back, drop straight down, drive through front heel.' },
   { name: 'Goblet Squat', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 75, notes: 'DB or KB at chest. Elbows inside knees at the bottom.' },
   { name: 'Standing Calf Raise', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Pause and squeeze at the top.' },
   ...COOLDOWN,
 ];
+
 
 
 
