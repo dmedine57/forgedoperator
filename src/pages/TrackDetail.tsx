@@ -47,7 +47,7 @@ const trackSEO = {
   },
   'athletic-foundation': {
     title: 'Beachin',
-    description: 'A 5-day glute, hamstring, and shoulder-focused split built for a strong, athletic female physique. Hip thrusts, glute bridges, hip abduction, RDLs, lateral raises, and a HIIT finisher — with a scheduled active recovery day.'
+    description: 'A 5-day glute-, hamstring-, and shoulder-focused program for a strong, athletic female physique. Alternates 4-week phases: Phase 1 (glute/quad + shoulder/back split with HIIT finisher) and Phase 2 Bikini Ready (Pull, Legs, Core+Glute circuit, Push, Glutes+Hams). Built-in active recovery and deload week.'
   }
 };
 
