@@ -292,6 +292,7 @@ const AF_LOWER_GLUTE_QUAD_EXERCISES: ExerciseDefinition[] = [
   { name: 'Barbell Hip Thrust', sets: 4, reps: '10', intensity: 'RPE 7-8', rest_seconds: 90, notes: 'Drive through heels, squeeze hard at the top.' },
   { name: 'Glute Bridge', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Bodyweight or loaded with a plate/DB across hips. Pause and squeeze at the top.' },
   { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean slightly forward to bias upper glutes. Controlled tempo.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Cuff on ankle, low pulley. Kick leg straight out to the side to hit glute medius. Stand tall, no torso lean.' },
   { name: 'Leg Press', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'High and wide foot placement to bias glutes.' },
   { name: 'Walking Dumbbell Lunges', sets: 3, reps: '12/leg', intensity: 'moderate', rest_seconds: 90, notes: 'Long stride. Keep torso upright.' },
   { name: 'Stairmaster Intervals', sets: 1, reps: '15 min', intensity: 'RPE 6-7', rest_seconds: 0, notes: 'Finisher: alternate 1 min fast / 1 min slow for 15 minutes.' },
@@ -328,6 +329,7 @@ const AF_LOWER_GLUTE_HAM_EXERCISES: ExerciseDefinition[] = [
   { name: 'Single-Leg Glute Bridge', sets: 3, reps: '12/leg', intensity: 'bodyweight', rest_seconds: 60, notes: 'Drive through the heel, ribs down, square hips. Pause at the top.' },
   { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean torso forward to hit upper/outer glutes. Slow eccentric.' },
   { name: 'Cable Glute Kickback', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze the glute at lockout. No lower-back arch.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Cuff on ankle, low pulley. Kick straight out to the side — targets glute medius for hip stability and shape.' },
   { name: 'Hanging Knee Raise', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 60, notes: 'Finisher: 3 sets to failure. Lying knee raises ok.' },
   ...COOLDOWN,
 ];
@@ -391,6 +393,7 @@ const AF_P2_DAY3_EXERCISES: ExerciseDefinition[] = [
   { name: 'Frog Pump', sets: 3, reps: '15', intensity: 'bodyweight', rest_seconds: 30, notes: 'Soles together, knees out, fast squeeze at top.' },
   { name: 'Fire Hydrant', sets: 3, reps: '15 each', intensity: 'bodyweight', rest_seconds: 30, notes: 'On all fours, lift knee out to the side.' },
   { name: 'Glute Kick Back', sets: 3, reps: '15 each', intensity: 'bodyweight', rest_seconds: 30, notes: 'On all fours, drive heel toward ceiling, squeeze glute.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15 each', intensity: 'controlled', rest_seconds: 30, notes: 'Ankle cuff on low pulley. Kick straight out to the side to hit glute medius. Band side kicks ok if no cable.' },
   ...COOLDOWN,
 ];
 
@@ -417,6 +420,7 @@ const AF_P2_DAY5_EXERCISES: ExerciseDefinition[] = [
   { name: 'Barbell Reverse Lunge', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Step back, drop straight down, drive through front heel.' },
   { name: 'Goblet Squat', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 75, notes: 'DB or KB at chest. Elbows inside knees at the bottom.' },
   { name: 'Standing Calf Raise', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 60, notes: 'Pause and squeeze at the top.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Ankle cuff on low pulley. Kick out to the side — glute medius finisher for hip shape and stability.' },
   ...COOLDOWN,
 ];
 
