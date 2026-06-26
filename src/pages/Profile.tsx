@@ -499,6 +499,11 @@ export default function Profile() {
             selectedDays={currentTrainingDays}
             onDaysChange={handleDaysChange}
             templateKey={currentTemplateKey}
+            workoutLabelsOverride={
+              workouts && workouts.length
+                ? [...workouts].sort((a, b) => (a.day_index ?? 0) - (b.day_index ?? 0)).map((w) => w.title)
+                : undefined
+            }
           />
         )}
 
