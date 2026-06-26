@@ -38,7 +38,7 @@ export default function AFCompletionDialog({ open, onClose, onRepeat, onNavigate
             >
               <Repeat className="w-4 h-4 text-primary shrink-0" />
               <div className="text-left">
-                <p className="font-bold">Repeat Athletic Foundation</p>
+                <p className="font-bold">Repeat Beachin</p>
                 <p className="text-muted-foreground font-normal">Continue building with a fresh 5-week cycle</p>
               </div>
             </Button>
