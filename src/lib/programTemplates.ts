@@ -495,30 +495,32 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
   ],
 };
 
-// Beachin Phase 2 — Bikini Ready 5-day split (used on block_sequence 2, 4, 6, ...)
-export const AF_BIKINI_TEMPLATES: WorkoutTemplate[] = [
-  { title: 'Bikini Pull (Back / Shoulders / Biceps)', exercises: AF_BIKINI_DAY1_EXERCISES },
-  { title: 'Bikini Legs', exercises: AF_BIKINI_DAY2_EXERCISES },
-  { title: 'Core & Glute Circuit', exercises: AF_BIKINI_DAY3_EXERCISES },
-  { title: 'Bikini Push (Chest / Delts / Triceps)', exercises: AF_BIKINI_DAY4_EXERCISES },
-  { title: 'Bikini Glutes & Hamstrings', exercises: AF_BIKINI_DAY5_EXERCISES },
+// Beachin Phase 2 — 5-day split (used on the user's 2nd, 4th, 6th... af_4 block)
+export const AF_PHASE2_TEMPLATES: WorkoutTemplate[] = [
+  { title: 'Pull Day (Back / Shoulders / Biceps)', exercises: AF_P2_DAY1_EXERCISES },
+  { title: 'Leg Day', exercises: AF_P2_DAY2_EXERCISES },
+  { title: 'Core & Glute Circuit', exercises: AF_P2_DAY3_EXERCISES },
+  { title: 'Push Day (Chest / Delts / Triceps)', exercises: AF_P2_DAY4_EXERCISES },
+  { title: 'Glutes & Hamstrings', exercises: AF_P2_DAY5_EXERCISES },
 ];
 
 /**
  * Returns the workout templates for a given block.
- * Beachin (af_4) alternates between Phase 1 (Beachin) on odd blocks
- * and Phase 2 (Bikini Ready) on even blocks (2, 4, 6, ...).
- * All other tracks ignore blockSequence.
+ * Beachin (af_4) alternates between Phase 1 (Glute/Shoulder split) on the user's
+ * 1st, 3rd, 5th... af_4 block and Phase 2 on 2nd, 4th, 6th...
+ * `afPhase` is computed by the caller (1 or 2). Defaults to 1.
+ * All other tracks ignore afPhase.
  */
 export function getWorkoutTemplatesForBlock(
   templateKey: TemplateKey,
-  blockSequence: number = 1
+  afPhase: 1 | 2 = 1
 ): WorkoutTemplate[] {
-  if (templateKey === 'af_4' && blockSequence >= 2 && blockSequence % 2 === 0) {
-    return AF_BIKINI_TEMPLATES;
+  if (templateKey === 'af_4' && afPhase === 2) {
+    return AF_PHASE2_TEMPLATES;
   }
   return WORKOUT_TEMPLATES[templateKey];
 }
+
 
 // Rebuild workout template (separate export)
 export const REBUILD_WORKOUT_TEMPLATE = REBUILD_WORKOUTS.map(w => ({
