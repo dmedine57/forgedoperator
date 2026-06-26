@@ -325,6 +325,8 @@ const AF_LOWER_GLUTE_HAM_EXERCISES: ExerciseDefinition[] = [
   { name: 'Romanian Deadlift', sets: 4, reps: '10', intensity: 'RPE 7', rest_seconds: 120, notes: 'Hip hinge — push hips back, soft knees, bar close to legs.' },
   { name: 'Bulgarian Split Squat', sets: 3, reps: '8/leg', intensity: 'RPE 7', rest_seconds: 90, notes: 'Front foot loaded, vertical shin. DBs at sides.' },
   { name: 'Lying Leg Curl', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 75, notes: 'Full ROM, controlled negative.' },
+  { name: 'Single-Leg Glute Bridge', sets: 3, reps: '12/leg', intensity: 'bodyweight', rest_seconds: 60, notes: 'Drive through the heel, ribs down, square hips. Pause at the top.' },
+  { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean torso forward to hit upper/outer glutes. Slow eccentric.' },
   { name: 'Cable Glute Kickback', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze the glute at lockout. No lower-back arch.' },
   { name: 'Hanging Knee Raise', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 60, notes: 'Finisher: 3 sets to failure. Lying knee raises ok.' },
   ...COOLDOWN,
