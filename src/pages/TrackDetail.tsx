@@ -47,7 +47,7 @@ const trackSEO = {
   },
   'athletic-foundation': {
     title: 'Athletic Foundation',
-    description: 'Build athletic strength, conditioning, and confidence without burnout. 4-day program prioritizing repeatable effort, joint health, and long-term progress.'
+    description: 'A 5-day glute, hamstring, and shoulder-focused split built for a strong, athletic female physique. Hip thrusts, RDLs, lateral raises, and a HIIT finisher — with a scheduled active recovery day.'
   }
 };
 
@@ -90,8 +90,8 @@ const trackFAQs: Record<string, { question: string; answer: string }[]> = {
     { question: 'How are paces tracked?', answer: 'Log time per distance per set; the app tracks pace trends and progression across the block.' },
   ],
   'athletic-foundation': [
-    { question: 'Is this a beginner program?', answer: 'It’s for any athlete who wants consistent strength and conditioning without burnout. Variants scale from Beginner to Performance.' },
-    { question: 'How long is each cycle?', answer: 'Repeatable 5-week cycles, four training days per week, with a mandatory mobility block on Day 4.' },
+    { question: 'Who is this program for?', answer: 'Anyone — but the programming is biased toward glutes, hamstrings, and shoulders to build a strong, athletic female physique. Loads scale from Beginner to Performance.' },
+    { question: 'What does the week look like?', answer: '5 days: Day 1 lower (glute/quad), Day 2 upper (shoulders/back), Day 3 active recovery, Day 4 lower (glute/hamstring), Day 5 upper + HIIT conditioning.' },
   ],
 };
 
