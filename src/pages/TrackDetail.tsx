@@ -46,8 +46,8 @@ const trackSEO = {
     description: 'Build continuous swimming distance with structured 8-week programs. Pace tracking, recovery structure, and progressive volume for 1600m confidence.'
   },
   'athletic-foundation': {
-    title: 'Athletic Foundation',
-    description: 'A 5-day glute, hamstring, and shoulder-focused split built for a strong, athletic female physique. Hip thrusts, RDLs, lateral raises, and a HIIT finisher — with a scheduled active recovery day.'
+    title: 'Beachin',
+    description: 'A 5-day glute, hamstring, and shoulder-focused split built for a strong, athletic female physique. Hip thrusts, glute bridges, hip abduction, RDLs, lateral raises, and a HIIT finisher — with a scheduled active recovery day.'
   }
 };
 
