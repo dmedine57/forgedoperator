@@ -6,6 +6,7 @@ import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, Cli
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import ReviewsSection from '@/components/ReviewsSection';
+import { VoiceRecruiterWidget } from '@/components/VoiceRecruiterWidget';
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -442,5 +443,6 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
+      <VoiceRecruiterWidget />
     </div>;
 }
