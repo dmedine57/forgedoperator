@@ -18,7 +18,7 @@ export default function AFCompletionDialog({ open, onClose, onRepeat, onNavigate
             <Shield className="w-7 h-7 text-primary" />
           </div>
           <DialogTitle className="font-mono text-lg">
-            Athletic Foundation Complete
+            Beachin Complete
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
             You've built strength, conditioning, and confidence without burning yourself out.
