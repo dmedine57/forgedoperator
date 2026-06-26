@@ -647,7 +647,7 @@ const trackData = {
     },
     templates: [
       {
-        name: 'Athletic Foundation (5 days)',
+        name: 'Beachin (5 days)',
         days: 5,
         description: 'A glute-, hamstring-, and shoulder-focused 5-day split with a built-in active recovery day. Repeatable 4-week blocks.',
         structure: [
