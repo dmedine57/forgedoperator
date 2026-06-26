@@ -243,7 +243,7 @@ export default function LandingPage() {
           }, {
             key: 'athletic-foundation',
             icon: Shield,
-            title: 'ATHLETIC FOUNDATION',
+            title: 'BEACHIN',
             description: 'Glute-, hamstring-, and shoulder-focused 5-day split for a strong, athletic female physique.'
           }, {
             key: 'hybrid',
