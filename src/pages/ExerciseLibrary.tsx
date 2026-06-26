@@ -56,10 +56,25 @@ const PATTERN_LABELS: Record<MovementPattern, string> = {
 
 export default function ExerciseLibrary() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focusKey = searchParams.get('focus');
+  const returnTo = searchParams.get('returnTo');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedModality, setSelectedModality] = useState<FilterModality>('all');
   const [selectedPattern, setSelectedPattern] = useState<FilterPattern>('all');
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryItem | null>(null);
+
+  // Auto-open dialog when navigated with ?focus=<key>
+  useEffect(() => {
+    if (!focusKey) return;
+    const match = EXERCISE_LIBRARY.find(e => e.key === focusKey);
+    if (match) setSelectedExercise(match);
+  }, [focusKey]);
+
+  const handleBack = () => {
+    if (returnTo) navigate(returnTo);
+    else navigate(-1);
+  };
 
   // Get available patterns based on filtered exercises
   const availablePatterns = useMemo(() => {
