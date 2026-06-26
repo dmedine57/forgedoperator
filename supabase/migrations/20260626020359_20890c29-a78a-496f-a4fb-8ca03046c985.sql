@@ -1,0 +1,1 @@
+DELETE FROM public.workouts WHERE block_id IN (SELECT id FROM public.training_blocks WHERE user_id='99fc8540-3d31-4c0e-b199-1cf09ca2c07e' AND template_key='af_4'); DELETE FROM public.training_blocks WHERE user_id='99fc8540-3d31-4c0e-b199-1cf09ca2c07e' AND template_key='af_4';
