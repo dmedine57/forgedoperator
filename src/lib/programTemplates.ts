@@ -41,10 +41,10 @@ export const PROGRAM_TEMPLATES: Record<TemplateKey, ProgramTemplate> = {
   },
   af_4: {
     key: 'af_4',
-    title: 'Athletic Foundation',
-    shortTitle: '5-Day Athletic',
-    days: 5,
+    title: 'Beachin',
+    shortTitle: '5-Day Beachin',
     description: 'Glute, hamstring, and shoulder-focused 5-day split built for a strong, athletic female physique. Includes a scheduled active recovery day.',
+    days: 5,
     workoutTitles: ['Lower Body (Glute & Quad)', 'Upper Body (Shoulders & Back)', 'Active Recovery', 'Lower Body (Glute & Hamstring)', 'Upper Body + Conditioning'],
   },
 };
