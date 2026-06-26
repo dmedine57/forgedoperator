@@ -274,7 +274,7 @@ export function useTrainingData() {
 
     try {
       const template = PROGRAM_TEMPLATES[templateKey];
-      const workoutTemplates = WORKOUT_TEMPLATES[templateKey];
+      const workoutTemplates = getWorkoutTemplatesForBlock(templateKey, blockSequence);
       const days = trainingDays || DEFAULT_TRAINING_DAYS[templateKey];
       
       // Use provided start date or get next Monday
