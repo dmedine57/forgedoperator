@@ -648,9 +648,9 @@ const trackData = {
     },
     templates: [
       {
-        name: 'Beachin (5 days)',
+        name: 'Phase 1 — Beachin (5 days, weeks 1–4)',
         days: 5,
-        description: 'A glute-, hamstring-, and shoulder-focused 5-day split with a built-in active recovery day. Repeatable 4-week blocks.',
+        description: 'Glute-, hamstring-, and shoulder-focused 5-day split with a built-in active recovery day. Week 4 is a deload.',
         structure: [
           'Day 1: Lower Body — Glute & Quad Focus',
           'Day 2: Upper Body — Shoulders & Back Accent',
@@ -658,24 +658,36 @@ const trackData = {
           'Day 4: Lower Body — Glute & Hamstring Focus',
           'Day 5: Upper Body + HIIT Conditioning'
         ]
+      },
+      {
+        name: 'Phase 2 — Bikini Ready (5 days, weeks 5–8)',
+        days: 5,
+        description: 'Push/pull/legs-style rotation with a midweek core + glute circuit. Same warmups, activations, and cooldowns as Phase 1. Week 4 is a deload.',
+        structure: [
+          'Day 1: Pull (Back & Biceps)',
+          'Day 2: Legs (Quad & Glute Strength)',
+          'Day 3: Core + Glute Circuit',
+          'Day 4: Push (Chest, Shoulders, Triceps)',
+          'Day 5: Glutes & Hamstrings'
+        ]
       }
     ],
     weekLooksLike: [
-      { day: 'Mon', type: 'Lower — Glute/Quad', intensity: 'Hard' },
-      { day: 'Tue', type: 'Upper — Shoulders/Back', intensity: 'Controlled' },
-      { day: 'Wed', type: 'Active Recovery', intensity: 'Recovery' },
-      { day: 'Thu', type: 'Lower — Glute/Ham', intensity: 'Hard' },
-      { day: 'Fri', type: 'Upper + HIIT', intensity: 'Controlled' },
+      { day: 'Mon', type: 'Lower / Pull', intensity: 'Hard' },
+      { day: 'Tue', type: 'Upper / Legs', intensity: 'Controlled' },
+      { day: 'Wed', type: 'Active Recovery / Core Circuit', intensity: 'Recovery' },
+      { day: 'Thu', type: 'Lower / Push', intensity: 'Hard' },
+      { day: 'Fri', type: 'Upper + HIIT / Glutes+Hams', intensity: 'Controlled' },
       { day: 'Sat', type: 'Rest', intensity: 'Off' },
       { day: 'Sun', type: 'Rest', intensity: 'Off' }
     ],
     features: [
       'Glute & hamstring biased programming',
       'Shoulder & back accent for posture and shape',
-      'Scheduled active recovery on Day 3',
-      'HIIT conditioning finisher on Day 5',
-      'Variant auto-scaling (Beginner → Performance)',
-      'Repeatable 4-week training blocks'
+      'Alternating Phase 1 / Phase 2 every 4-week block',
+      'Phase 2 Bikini Ready adds push/pull/legs variety',
+      'Scheduled active recovery + week 4 deload',
+      'Variant auto-scaling (Beginner → Performance)'
     ]
   }
 };
