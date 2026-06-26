@@ -274,12 +274,25 @@ export function useTrainingData() {
 
     try {
       const template = PROGRAM_TEMPLATES[templateKey];
-      const workoutTemplates = getWorkoutTemplatesForBlock(templateKey, blockSequence);
+
+      // Beachin (af_4) alternates phases per user. Count prior af_4 blocks to pick phase.
+      let afPhase: 1 | 2 = 1;
+      if (templateKey === 'af_4') {
+        const { count: priorAfCount } = await supabase
+          .from('training_blocks')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .eq('template_key', 'af_4');
+        afPhase = ((priorAfCount || 0) % 2 === 0) ? 1 : 2;
+      }
+
+      const workoutTemplates = getWorkoutTemplatesForBlock(templateKey, afPhase);
       const days = trainingDays || DEFAULT_TRAINING_DAYS[templateKey];
-      
+
       // Use provided start date or get next Monday
       const blockStartDate = startDate || getNextMonday();
       const endDate = calculateEndDate(blockStartDate, 4);
+
 
       // Create training block with variant tracking
       const { data: block, error: blockError } = await supabase
