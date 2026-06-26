@@ -72,7 +72,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, profile, role, subscription, signOut, refreshProfile, updatePassword } = useAuth();
-  const { trainingBlock, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
+  const { trainingBlock, workouts, switchProgram, updateTrainingDays, updateVariantCycle, getVariantCycle, getDeloadInfo, refetch: refetchTrainingData } = useTrainingData();
   const { 
     runPlanEnabled, 
     runDays, 
