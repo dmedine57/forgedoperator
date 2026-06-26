@@ -61,18 +61,26 @@ export default function ExerciseLibrary() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusKey = searchParams.get('focus');
+  const focusName = searchParams.get('name');
   const returnTo = searchParams.get('returnTo');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedModality, setSelectedModality] = useState<FilterModality>('all');
   const [selectedPattern, setSelectedPattern] = useState<FilterPattern>('all');
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryItem | null>(null);
+  const [notFoundOpen, setNotFoundOpen] = useState(false);
 
-  // Auto-open dialog when navigated with ?focus=<key>
+  // Auto-open dialog when navigated with ?focus=<key>, or show fallback if not found
   useEffect(() => {
-    if (!focusKey) return;
-    const match = EXERCISE_LIBRARY.find(e => e.key === focusKey);
-    if (match) setSelectedExercise(match);
-  }, [focusKey]);
+    if (!focusKey && !focusName) return;
+    const match = focusKey ? EXERCISE_LIBRARY.find(e => e.key === focusKey) : undefined;
+    if (match) {
+      setSelectedExercise(match);
+    } else {
+      setNotFoundOpen(true);
+      if (focusName) setSearchQuery(focusName);
+    }
+  }, [focusKey, focusName]);
+
 
   const handleBack = () => {
     if (returnTo) navigate(returnTo);
