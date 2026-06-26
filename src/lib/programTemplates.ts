@@ -290,6 +290,8 @@ const AF_LOWER_GLUTE_QUAD_EXERCISES: ExerciseDefinition[] = [
   ACTIVATION_GLUTE_QUAD,
   { name: 'Barbell Back Squat', sets: 4, reps: '8', intensity: 'RPE 7', rest_seconds: 120, notes: 'Stay tall, knees track over toes. Goblet squat ok.' },
   { name: 'Barbell Hip Thrust', sets: 4, reps: '10', intensity: 'RPE 7-8', rest_seconds: 90, notes: 'Drive through heels, squeeze hard at the top.' },
+  { name: 'Glute Bridge', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Bodyweight or loaded with a plate/DB across hips. Pause and squeeze at the top.' },
+  { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean slightly forward to bias upper glutes. Controlled tempo.' },
   { name: 'Leg Press', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'High and wide foot placement to bias glutes.' },
   { name: 'Walking Dumbbell Lunges', sets: 3, reps: '12/leg', intensity: 'moderate', rest_seconds: 90, notes: 'Long stride. Keep torso upright.' },
   { name: 'Stairmaster Intervals', sets: 1, reps: '15 min', intensity: 'RPE 6-7', rest_seconds: 0, notes: 'Finisher: alternate 1 min fast / 1 min slow for 15 minutes.' },
