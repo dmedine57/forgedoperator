@@ -329,6 +329,7 @@ const AF_LOWER_GLUTE_HAM_EXERCISES: ExerciseDefinition[] = [
   { name: 'Single-Leg Glute Bridge', sets: 3, reps: '12/leg', intensity: 'bodyweight', rest_seconds: 60, notes: 'Drive through the heel, ribs down, square hips. Pause at the top.' },
   { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean torso forward to hit upper/outer glutes. Slow eccentric.' },
   { name: 'Cable Glute Kickback', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze the glute at lockout. No lower-back arch.' },
+  { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Cuff on ankle, low pulley. Kick straight out to the side — targets glute medius for hip stability and shape.' },
   { name: 'Hanging Knee Raise', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 60, notes: 'Finisher: 3 sets to failure. Lying knee raises ok.' },
   ...COOLDOWN,
 ];
