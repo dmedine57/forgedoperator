@@ -28,6 +28,7 @@ import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import HeroWods from "./pages/HeroWods";
 import MacroTracker from "./pages/MacroTracker";
+import MacroTrackerLanding from "./pages/MacroTrackerLanding";
 import AdminFeedback from "./pages/AdminFeedback";
 import AuthConfirm from "./pages/AuthConfirm";
 import AdminCompAccess from "./pages/AdminCompAccess";
