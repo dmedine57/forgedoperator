@@ -1,21 +1,31 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+/**
+ * Set CAP_LIVE_RELOAD=1 before running `npx cap sync` to point the native
+ * shell at the Lovable preview (development only).
+ * Production / Play Store builds MUST ship the bundled `dist` output, so the
+ * `server` block is omitted unless that flag is set.
+ */
+const useLiveReload = process.env.CAP_LIVE_RELOAD === '1';
+
 const config: CapacitorConfig = {
-  appId: 'app.lovable.a58a483a80ac4c3caff62b3ae87ae73b',
-  appName: 'forgedoperator',
+  appId: 'com.forgedoperator.app',
+  appName: 'Forged Operator',
   webDir: 'dist',
-  server: {
-    // Hot-reload from Lovable preview during development
-    // Comment out or remove this block for production builds
-    url: 'https://a58a483a-80ac-4c3c-aff6-2b3ae87ae73b.lovableproject.com?forceHideBadge=true',
-    cleartext: true
-  },
+  ...(useLiveReload
+    ? {
+        server: {
+          url: 'https://a58a483a-80ac-4c3c-aff6-2b3ae87ae73b.lovableproject.com?forceHideBadge=true',
+          cleartext: true,
+        },
+      }
+    : {}),
   ios: {
-    contentInset: 'automatic'
+    contentInset: 'automatic',
   },
   android: {
-    allowMixedContent: true
-  }
+    allowMixedContent: false,
+  },
 };
 
 export default config;
