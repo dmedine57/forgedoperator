@@ -1,0 +1,171 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
+
+export interface MacroProfile {
+  user_id: string;
+  age: number | null;
+  sex: string | null;
+  height_in: number | null;
+  weight_lb: number | null;
+  goal_weight_lb: number | null;
+  primary_goal: string | null;
+  weekly_training: string | null;
+  calorie_target: number | null;
+  protein_target: number | null;
+  carb_pref: string | null;
+  fat_pref: string | null;
+  dietary_restrictions: string | null;
+  medical_notes: string | null;
+}
+
+export interface MacroMeal {
+  id: string;
+  log_date: string;
+  meal_type: string;
+  meal_name: string;
+  description: string | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fiber_g: number;
+  net_carbs_g: number;
+  fat_g: number;
+  is_estimate: boolean;
+  is_planned: boolean;
+  created_at: string;
+}
+
+export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
+
+export function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** Tracks whether the user has the $7/mo Macro Tracker add-on. */
+export function useMacroAddon() {
+  const { user } = useAuth();
+  const [active, setActive] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async (syncStripe = false) => {
+    if (!user) {
+      setActive(false);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      if (syncStripe) {
+        const { data } = await supabase.functions.invoke('macro-addon-status');
+        setActive(!!data?.active);
+      } else {
+        const { data } = await supabase
+          .from('macro_addon_status' as never)
+          .select('status')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        const status = (data as { status?: string } | null)?.status;
+        if (status === 'ACTIVE') {
+          setActive(true);
+        } else {
+          const { data: synced } = await supabase.functions.invoke('macro-addon-status');
+          setActive(!!synced?.active);
+        }
+      }
+    } catch (e) {
+      console.error('Macro addon status error', e);
+      setActive(false);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const startCheckout = useCallback(async () => {
+    const { data, error } = await supabase.functions.invoke('macro-checkout');
+    if (error) throw error;
+    if (!data?.url) throw new Error('No checkout URL received');
+    window.location.href = data.url;
+  }, []);
+
+  return { active, loading, refresh, startCheckout };
+}
+
+/** Nutrition profile + daily meal log. */
+export function useMacroTracker(logDate: string) {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<MacroProfile | null>(null);
+  const [meals, setMeals] = useState<MacroMeal[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    const [{ data: p }, { data: m }] = await Promise.all([
+      supabase.from('macro_profiles' as never).select('*').eq('user_id', user.id).maybeSingle(),
+      supabase
+        .from('macro_meals' as never)
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('log_date', logDate)
+        .order('created_at', { ascending: true }),
+    ]);
+    setProfile((p as MacroProfile | null) ?? null);
+    setMeals(((m as unknown as MacroMeal[]) ?? []));
+    setLoading(false);
+  }, [user, logDate]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const saveProfile = useCallback(
+    async (values: Partial<MacroProfile>) => {
+      if (!user) return;
+      const { error } = await supabase
+        .from('macro_profiles' as never)
+        .upsert({ user_id: user.id, ...values } as never, { onConflict: 'user_id' });
+      if (error) throw error;
+      await load();
+    },
+    [user, load]
+  );
+
+  const deleteMeal = useCallback(
+    async (id: string) => {
+      const { error } = await supabase.from('macro_meals' as never).delete().eq('id', id);
+      if (error) throw error;
+      setMeals((prev) => prev.filter((meal) => meal.id !== id));
+    },
+    []
+  );
+
+  const markEaten = useCallback(async (id: string) => {
+    const { error } = await supabase
+      .from('macro_meals' as never)
+      .update({ is_planned: false } as never)
+      .eq('id', id);
+    if (error) throw error;
+    setMeals((prev) => prev.map((meal) => (meal.id === id ? { ...meal, is_planned: false } : meal)));
+  }, []);
+
+  const totals = meals
+    .filter((m) => !m.is_planned)
+    .reduce(
+      (acc, m) => ({
+        calories: acc.calories + Number(m.calories || 0),
+        protein_g: acc.protein_g + Number(m.protein_g || 0),
+        carbs_g: acc.carbs_g + Number(m.carbs_g || 0),
+        fiber_g: acc.fiber_g + Number(m.fiber_g || 0),
+        net_carbs_g: acc.net_carbs_g + Number(m.net_carbs_g || 0),
+        fat_g: acc.fat_g + Number(m.fat_g || 0),
+      }),
+      { calories: 0, protein_g: 0, carbs_g: 0, fiber_g: 0, net_carbs_g: 0, fat_g: 0 }
+    );
+
+  return { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten };
+}
