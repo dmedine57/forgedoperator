@@ -574,6 +574,147 @@ export type Database = {
         }
         Relationships: []
       }
+      macro_addon_status: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      macro_meals: {
+        Row: {
+          calories: number
+          carbs_g: number
+          created_at: string
+          description: string | null
+          fat_g: number
+          fiber_g: number
+          id: string
+          is_estimate: boolean
+          is_planned: boolean
+          log_date: string
+          meal_name: string
+          meal_type: string
+          net_carbs_g: number
+          photo_path: string | null
+          protein_g: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          description?: string | null
+          fat_g?: number
+          fiber_g?: number
+          id?: string
+          is_estimate?: boolean
+          is_planned?: boolean
+          log_date?: string
+          meal_name: string
+          meal_type?: string
+          net_carbs_g?: number
+          photo_path?: string | null
+          protein_g?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          description?: string | null
+          fat_g?: number
+          fiber_g?: number
+          id?: string
+          is_estimate?: boolean
+          is_planned?: boolean
+          log_date?: string
+          meal_name?: string
+          meal_type?: string
+          net_carbs_g?: number
+          photo_path?: string | null
+          protein_g?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      macro_profiles: {
+        Row: {
+          age: number | null
+          calorie_target: number | null
+          carb_pref: string | null
+          created_at: string
+          dietary_restrictions: string | null
+          fat_pref: string | null
+          goal_weight_lb: number | null
+          height_in: number | null
+          medical_notes: string | null
+          primary_goal: string | null
+          protein_target: number | null
+          sex: string | null
+          updated_at: string
+          user_id: string
+          weekly_training: string | null
+          weight_lb: number | null
+        }
+        Insert: {
+          age?: number | null
+          calorie_target?: number | null
+          carb_pref?: string | null
+          created_at?: string
+          dietary_restrictions?: string | null
+          fat_pref?: string | null
+          goal_weight_lb?: number | null
+          height_in?: number | null
+          medical_notes?: string | null
+          primary_goal?: string | null
+          protein_target?: number | null
+          sex?: string | null
+          updated_at?: string
+          user_id: string
+          weekly_training?: string | null
+          weight_lb?: number | null
+        }
+        Update: {
+          age?: number | null
+          calorie_target?: number | null
+          carb_pref?: string | null
+          created_at?: string
+          dietary_restrictions?: string | null
+          fat_pref?: string | null
+          goal_weight_lb?: number | null
+          height_in?: number | null
+          medical_notes?: string | null
+          primary_goal?: string | null
+          protein_target?: number | null
+          sex?: string | null
+          updated_at?: string
+          user_id?: string
+          weekly_training?: string | null
+          weight_lb?: number | null
+        }
+        Relationships: []
+      }
       mission_debriefs: {
         Row: {
           avg_rpe: number | null
