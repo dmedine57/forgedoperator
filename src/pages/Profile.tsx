@@ -679,6 +679,26 @@ export default function Profile() {
         {/* Event Testing Section */}
         <EventTestSection />
 
+        {/* Macro Tracker (add-on) */}
+        <Card className="bg-card/50 border-primary/40">
+          <CardContent className="py-4 space-y-3">
+            <div className="space-y-1">
+              <h3 className="font-mono font-bold text-sm">FORGED OPERATOR MACRO TRACKER</h3>
+              <p className="text-xs text-muted-foreground">
+                Snap a photo or type your meal — Forged Fuel returns calories, protein, carbs,
+                fiber, net carbs and fat, plus guidance for the rest of your day. $7/mo add-on.
+              </p>
+            </div>
+            <Button
+              className="w-full font-mono"
+              onClick={() => navigate('/macro-tracker')}
+            >
+              <Utensils className="w-4 h-4 mr-2" />
+              OPEN MACRO TRACKER
+            </Button>
+          </CardContent>
+        </Card>
+
         {/* Hero WODs */}
         <Card className="bg-card/50 border-border/50">
           <CardContent className="py-4">
@@ -692,6 +712,7 @@ export default function Profile() {
             </Button>
           </CardContent>
         </Card>
+
 
 
         {/* Personal Records & Exercise Library Links */}
