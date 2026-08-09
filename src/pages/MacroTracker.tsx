@@ -1,0 +1,493 @@
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import ReactMarkdown from 'react-markdown';
+import { supabase } from '@/integrations/supabase/client';
+import { useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES } from '@/hooks/useMacroTracker';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import {
+  ArrowLeft, Camera, Send, Loader2, Trash2, Utensils, Flame, Check, Settings, Zap,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+type ChatMsg = { role: 'user' | 'assistant'; content: string };
+
+export default function MacroTracker() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
+  const [logDate] = useState(todayKey());
+  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten } =
+    useMacroTracker(logDate);
+
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (searchParams.get('checkout') === 'success') {
+      toast.success('Macro Tracker unlocked. Syncing access…');
+      refresh(true);
+    } else if (searchParams.get('checkout') === 'canceled') {
+      toast.info('Checkout canceled.');
+    }
+  }, [searchParams, refresh]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, sending]);
+
+  // Nutrition profile form state
+  const [form, setForm] = useState({
+    age: '', sex: 'male', height_in: '', weight_lb: '', goal_weight_lb: '',
+    primary_goal: 'fat_loss', weekly_training: '', calorie_target: '', protein_target: '',
+    dietary_restrictions: '', medical_notes: '',
+  });
+
+  useEffect(() => {
+    if (!profile) return;
+    setForm({
+      age: profile.age?.toString() ?? '',
+      sex: profile.sex ?? 'male',
+      height_in: profile.height_in?.toString() ?? '',
+      weight_lb: profile.weight_lb?.toString() ?? '',
+      goal_weight_lb: profile.goal_weight_lb?.toString() ?? '',
+      primary_goal: profile.primary_goal ?? 'fat_loss',
+      weekly_training: profile.weekly_training ?? '',
+      calorie_target: profile.calorie_target?.toString() ?? '',
+      protein_target: profile.protein_target?.toString() ?? '',
+      dietary_restrictions: profile.dietary_restrictions ?? '',
+      medical_notes: profile.medical_notes ?? '',
+    });
+  }, [profile]);
+
+  const handleUnlock = async () => {
+    setCheckingOut(true);
+    try {
+      await startCheckout();
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not start checkout. Please try again.');
+      setCheckingOut(false);
+    }
+  };
+
+  const sendToCoach = async (text: string, imageDataUrl?: string) => {
+    if (sending) return;
+    setSending(true);
+    const history = messages.slice(-12);
+    setMessages((prev) => [...prev, { role: 'user', content: text || '[photo]' }]);
+    setInput('');
+    try {
+      const { data, error } = await supabase.functions.invoke('macro-coach', {
+        body: { message: text, imageDataUrl, history },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply || '' }]);
+      if (data.meals?.length) await load();
+    } catch (e) {
+      console.error('Macro coach error', e);
+      toast.error(e instanceof Error ? e.message : 'Forged Fuel could not respond.');
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: 'Something went wrong reaching Forged Fuel. Try again.' },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error('Photo must be under 8MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      sendToCoach(input.trim() || 'Analyze this food photo and log it.', reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      await saveProfile({
+        age: form.age ? Number(form.age) : null,
+        sex: form.sex,
+        height_in: form.height_in ? Number(form.height_in) : null,
+        weight_lb: form.weight_lb ? Number(form.weight_lb) : null,
+        goal_weight_lb: form.goal_weight_lb ? Number(form.goal_weight_lb) : null,
+        primary_goal: form.primary_goal,
+        weekly_training: form.weekly_training || null,
+        calorie_target: form.calorie_target ? Number(form.calorie_target) : null,
+        protein_target: form.protein_target ? Number(form.protein_target) : null,
+        dietary_restrictions: form.dietary_restrictions || null,
+        medical_notes: form.medical_notes || null,
+      });
+      toast.success('Nutrition profile saved.');
+      setShowSetup(false);
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not save profile.');
+    }
+  };
+
+  if (addonLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse text-primary font-mono">LOADING...</div>
+      </div>
+    );
+  }
+
+  // ---- Upsell state ----
+  if (!active) {
+    return (
+      <div className="min-h-screen bg-background p-4">
+        <Helmet>
+          <title>Forged Operator Macro Tracker | Forged Fuel</title>
+          <meta
+            name="description"
+            content="AI macro tracking for Forged Operator: snap a photo or type your meal and get calories, protein, carbs, fiber, net carbs and fat with coaching."
+          />
+        </Helmet>
+        <Button variant="ghost" className="font-mono mb-4" onClick={() => navigate('/profile')}>
+          <ArrowLeft className="w-4 h-4 mr-2" /> BACK
+        </Button>
+        <div className="max-w-lg mx-auto space-y-4">
+          <Card className="border-primary/40 bg-card/70">
+            <CardHeader>
+              <CardTitle className="font-mono text-xl">FORGED OPERATOR MACRO TRACKER</CardTitle>
+              <CardDescription className="font-mono text-xs">
+                POWERED BY FORGED FUEL · $7/MONTH ADD-ON
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ul className="space-y-2 text-sm text-muted-foreground font-mono">
+                {[
+                  'Snap a photo of your food or nutrition label',
+                  'Or type the meal — instant calories and macros',
+                  'Total carbs, fiber and net carbs tracked separately',
+                  'Running daily totals vs your calorie and protein targets',
+                  'Meal guidance for the rest of your training day',
+                ].map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Button className="w-full font-mono" onClick={handleUnlock} disabled={checkingOut}>
+                {checkingOut ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> LOADING...</>
+                ) : (
+                  <><Zap className="w-4 h-4 mr-2" /> UNLOCK FOR $7/MO</>
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full font-mono text-xs text-muted-foreground"
+                onClick={() => refresh(true)}
+              >
+                Already subscribed? Refresh access
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  const calRemaining = profile?.calorie_target ? profile.calorie_target - totals.calories : null;
+  const proRemaining = profile?.protein_target ? profile.protein_target - totals.protein_g : null;
+  const r = (n: number) => Math.round(n);
+
+  return (
+    <div className="min-h-screen bg-background p-4 pb-24">
+      <Helmet>
+        <title>Macro Tracker | Forged Operator</title>
+        <meta name="description" content="Log meals by photo or text and track macros with Forged Fuel." />
+      </Helmet>
+
+      <div className="max-w-2xl mx-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" className="font-mono" onClick={() => navigate('/profile')}>
+            <ArrowLeft className="w-4 h-4 mr-2" /> BACK
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="Nutrition settings" onClick={() => setShowSetup((s) => !s)}>
+            <Settings className="w-4 h-4" />
+          </Button>
+        </div>
+
+        <div>
+          <h1 className="font-mono text-xl font-bold tracking-wider">MACRO TRACKER</h1>
+          <p className="text-xs font-mono text-muted-foreground tracking-[0.2em]">FORGED FUEL · {logDate}</p>
+        </div>
+
+        {/* Setup / targets */}
+        {(showSetup || !profile) && (
+          <Card className="bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="font-mono text-sm">NUTRITION PROFILE</CardTitle>
+              <CardDescription className="text-xs">
+                Forged Fuel uses this so it never has to re-ask.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Age</Label>
+                  <Input value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} inputMode="numeric" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Sex</Label>
+                  <Select value={form.sex} onValueChange={(v) => setForm({ ...form, sex: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Height (in)</Label>
+                  <Input value={form.height_in} onChange={(e) => setForm({ ...form, height_in: e.target.value })} inputMode="numeric" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Weight (lb)</Label>
+                  <Input value={form.weight_lb} onChange={(e) => setForm({ ...form, weight_lb: e.target.value })} inputMode="numeric" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Goal weight (lb)</Label>
+                  <Input value={form.goal_weight_lb} onChange={(e) => setForm({ ...form, goal_weight_lb: e.target.value })} inputMode="numeric" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Primary goal</Label>
+                  <Select value={form.primary_goal} onValueChange={(v) => setForm({ ...form, primary_goal: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fat_loss">Fat loss</SelectItem>
+                      <SelectItem value="maintenance">Maintenance</SelectItem>
+                      <SelectItem value="muscle_gain">Muscle gain</SelectItem>
+                      <SelectItem value="performance">Performance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Calorie target</Label>
+                  <Input value={form.calorie_target} onChange={(e) => setForm({ ...form, calorie_target: e.target.value })} inputMode="numeric" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Protein target (g)</Label>
+                  <Input value={form.protein_target} onChange={(e) => setForm({ ...form, protein_target: e.target.value })} inputMode="numeric" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="font-mono text-xs">Typical weekly training</Label>
+                <Input
+                  value={form.weekly_training}
+                  onChange={(e) => setForm({ ...form, weekly_training: e.target.value })}
+                  placeholder="4 lifts, 3 runs, 1 ruck"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="font-mono text-xs">Dietary restrictions</Label>
+                <Input
+                  value={form.dietary_restrictions}
+                  onChange={(e) => setForm({ ...form, dietary_restrictions: e.target.value })}
+                  placeholder="None"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="font-mono text-xs">Medical considerations</Label>
+                <Input
+                  value={form.medical_notes}
+                  onChange={(e) => setForm({ ...form, medical_notes: e.target.value })}
+                  placeholder="None"
+                />
+              </div>
+              <Button className="w-full font-mono" onClick={handleSaveProfile}>SAVE PROFILE</Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Daily totals */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-mono text-sm flex items-center gap-2">
+              <Flame className="w-4 h-4 text-primary" /> TODAY'S TOTALS
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-3 font-mono text-center">
+              {[
+                ['CAL', r(totals.calories)],
+                ['PROTEIN', `${r(totals.protein_g)}g`],
+                ['FAT', `${r(totals.fat_g)}g`],
+                ['CARBS', `${r(totals.carbs_g)}g`],
+                ['FIBER', `${r(totals.fiber_g)}g`],
+                ['NET CARBS', `${r(totals.net_carbs_g)}g`],
+              ].map(([label, val]) => (
+                <div key={label as string} className="bg-background/50 rounded p-2">
+                  <div className="text-[10px] text-muted-foreground">{label}</div>
+                  <div className="text-base font-bold">{val}</div>
+                </div>
+              ))}
+            </div>
+            {(calRemaining !== null || proRemaining !== null) && (
+              <div className="mt-3 flex gap-3 font-mono text-xs text-muted-foreground">
+                {calRemaining !== null && <span>{r(calRemaining)} cal remaining</span>}
+                {proRemaining !== null && <span>{r(proRemaining)}g protein remaining</span>}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Meal log */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-mono text-sm flex items-center gap-2">
+              <Utensils className="w-4 h-4 text-primary" /> MEAL LOG
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {loading && <p className="font-mono text-xs text-muted-foreground">Loading…</p>}
+            {!loading && meals.length === 0 && (
+              <p className="font-mono text-xs text-muted-foreground">
+                Nothing logged yet. Snap a photo or describe a meal below.
+              </p>
+            )}
+            {MEAL_TYPES.map((type) => {
+              const group = meals.filter((m) => m.meal_type === type);
+              if (group.length === 0) return null;
+              return (
+                <div key={type} className="space-y-2">
+                  <div className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
+                    {type}
+                  </div>
+                  {group.map((m) => (
+                    <div key={m.id} className="bg-background/50 rounded p-3 flex items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-mono text-sm truncate">
+                          {m.meal_name}
+                          {m.is_planned && <span className="ml-2 text-[10px] text-yellow-500">PLANNED</span>}
+                          {m.is_estimate && <span className="ml-2 text-[10px] text-muted-foreground">EST</span>}
+                        </div>
+                        <div className="font-mono text-xs text-muted-foreground">
+                          {r(m.calories)} cal · {r(m.protein_g)}P · {r(m.carbs_g)}C ({r(m.fiber_g)}F / {r(m.net_carbs_g)}net) · {r(m.fat_g)}Fat
+                        </div>
+                      </div>
+                      {m.is_planned && (
+                        <Button variant="ghost" size="icon" aria-label="Mark eaten" onClick={() => markEaten(m.id)}>
+                          <Check className="w-4 h-4 text-primary" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete ${m.meal_name}`}
+                        onClick={() => deleteMeal(m.id)}
+                      >
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+
+        {/* Forged Fuel chat */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-mono text-sm">FORGED FUEL</CardTitle>
+            <CardDescription className="text-xs">
+              Photo or text. Ask for guidance on the rest of the day any time.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-3 max-h-[45vh] overflow-y-auto">
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`rounded p-3 text-sm ${
+                    m.role === 'user'
+                      ? 'bg-primary/10 border border-primary/30 ml-6'
+                      : 'bg-background/50 mr-6'
+                  }`}
+                >
+                  <div className="prose prose-sm prose-invert max-w-none font-mono">
+                    <ReactMarkdown>{m.content}</ReactMarkdown>
+                  </div>
+                </div>
+              ))}
+              {sending && (
+                <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                  <Loader2 className="w-3 h-3 animate-spin" /> Analyzing…
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="8oz grilled chicken, 1 cup jasmine rice, 1 tbsp olive oil"
+              className="font-mono text-sm"
+              rows={3}
+            />
+            <div className="flex gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handlePhoto}
+              />
+              <Button
+                variant="outline"
+                className="font-mono"
+                onClick={() => fileRef.current?.click()}
+                disabled={sending}
+              >
+                <Camera className="w-4 h-4 mr-2" /> PHOTO
+              </Button>
+              <Button
+                className="flex-1 font-mono"
+                onClick={() => input.trim() && sendToCoach(input.trim())}
+                disabled={sending || !input.trim()}
+              >
+                <Send className="w-4 h-4 mr-2" /> SEND
+              </Button>
+            </div>
+            <Button
+              variant="ghost"
+              className="w-full font-mono text-xs text-muted-foreground"
+              disabled={sending}
+              onClick={() => sendToCoach('Give me guidance for the rest of my meals today.')}
+            >
+              Plan the rest of my day
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

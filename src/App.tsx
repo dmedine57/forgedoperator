@@ -27,6 +27,7 @@ import Profile from "./pages/Profile";
 import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import HeroWods from "./pages/HeroWods";
+import MacroTracker from "./pages/MacroTracker";
 import AdminFeedback from "./pages/AdminFeedback";
 import AuthConfirm from "./pages/AuthConfirm";
 import AdminCompAccess from "./pages/AdminCompAccess";
@@ -148,6 +149,7 @@ function AppRouter() {
       <Route path="/personal-records" element={<PersonalRecords />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/hero-wods" element={<HeroWods />} />
+      <Route path="/macro-tracker" element={<MacroTracker />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/admin/comp-access" element={<AdminCompAccess />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
