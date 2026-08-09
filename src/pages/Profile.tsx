@@ -43,6 +43,7 @@ import {
   Gift,
   Shield,
   Star,
+  Utensils,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import ProgramPicker from '@/components/ProgramPicker';
