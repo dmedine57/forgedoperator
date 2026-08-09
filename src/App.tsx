@@ -149,6 +149,7 @@ function AppRouter() {
       <Route path="/personal-records" element={<PersonalRecords />} />
       <Route path="/exercise-library" element={<ExerciseLibrary />} />
       <Route path="/hero-wods" element={<HeroWods />} />
+      <Route path="/macro-tracker" element={<MacroTracker />} />న
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/admin/comp-access" element={<AdminCompAccess />} />
       <Route path="/billing/success" element={<BillingSuccess />} />
