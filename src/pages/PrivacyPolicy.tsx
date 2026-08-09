@@ -122,7 +122,28 @@ export default function PrivacyPolicy() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">7. Data Retention</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">7. Deleting Your Account and Data</h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              You can permanently delete your Forged Operator account and all associated data at any time directly from within the app:
+            </p>
+            <ol className="list-decimal list-inside text-muted-foreground space-y-1 mb-4">
+              <li>Open the app and sign in to your account.</li>
+              <li>Tap <strong className="text-foreground">Profile</strong> in the bottom navigation.</li>
+              <li>Scroll to the bottom of the Profile screen.</li>
+              <li>Tap <strong className="text-foreground">Delete My Account</strong> under the delete-account card.</li>
+              <li>Read the warning, then type <strong className="text-foreground">DELETE</strong> in the confirmation field.</li>
+              <li>Tap <strong className="text-foreground">Delete Forever</strong> to confirm.</li>
+            </ol>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              Once confirmed, we immediately cancel any active subscription in Stripe, erase your profile, workout logs, cardio and Hyrox sessions, macro data, personal records, reviews, and feedback, and then remove your Supabase Auth login. This process is permanent and cannot be undone.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              If you cannot access the app or need assistance, contact us at <strong className="text-foreground">support@forgedoperator.com</strong> and we will process your deletion request within 30 days.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">8. Data Retention</h2>
             <p className="text-muted-foreground leading-relaxed">
               We retain your personal information for as long as your account is active or as needed to provide you with the Service. You may request deletion of your account and associated data at any time by contacting us.
             </p>
