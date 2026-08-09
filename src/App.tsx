@@ -103,6 +103,7 @@ function AppRouter() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/review" element={<Review />} />
+          <Route path="/macro-tracker" element={<MacroTrackerLanding />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </>
