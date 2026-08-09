@@ -58,6 +58,8 @@ import StrengthPlanSettings from '@/components/StrengthPlanSettings';
 import FeedbackForm from '@/components/FeedbackForm';
 import { EventTestSection } from '@/components/EventTestSection';
 import KilroyFooter from '@/components/KilroyFooter';
+import DeleteAccountCard from '@/components/DeleteAccountCard';
+
 import { TemplateKey, DEFAULT_TRAINING_DAYS, PROGRAM_TEMPLATES } from '@/lib/programTemplates';
 import {
   AlertDialog,
