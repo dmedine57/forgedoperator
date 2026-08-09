@@ -4,7 +4,7 @@ import SEOHead from "@/components/SEOHead";
 import KilroyFooter from "@/components/KilroyFooter";
 
 export default function PrivacyPolicy() {
-  const lastUpdated = "January 19, 2025";
+  const lastUpdated = "August 9, 2026";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
