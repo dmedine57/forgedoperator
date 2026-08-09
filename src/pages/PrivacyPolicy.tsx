@@ -4,7 +4,7 @@ import SEOHead from "@/components/SEOHead";
 import KilroyFooter from "@/components/KilroyFooter";
 
 export default function PrivacyPolicy() {
-  const lastUpdated = "January 19, 2025";
+  const lastUpdated = "August 9, 2026";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -122,28 +122,49 @@ export default function PrivacyPolicy() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">7. Data Retention</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">7. Deleting Your Account and Data</h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              You can permanently delete your Forged Operator account and all associated data at any time directly from within the app:
+            </p>
+            <ol className="list-decimal list-inside text-muted-foreground space-y-1 mb-4">
+              <li>Open the app and sign in to your account.</li>
+              <li>Tap <strong className="text-foreground">Profile</strong> in the bottom navigation.</li>
+              <li>Scroll to the bottom of the Profile screen.</li>
+              <li>Tap <strong className="text-foreground">Delete My Account</strong> under the delete-account card.</li>
+              <li>Read the warning, then type <strong className="text-foreground">DELETE</strong> in the confirmation field.</li>
+              <li>Tap <strong className="text-foreground">Delete Forever</strong> to confirm.</li>
+            </ol>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              Once confirmed, we immediately cancel any active subscription in Stripe, erase your profile, workout logs, cardio and Hyrox sessions, macro data, personal records, reviews, and feedback, and then remove your Supabase Auth login. This process is permanent and cannot be undone.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              If you cannot access the app or need assistance, contact us at <strong className="text-foreground">support@forgedoperator.com</strong> and we will process your deletion request within 30 days.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">8. Data Retention</h2>
             <p className="text-muted-foreground leading-relaxed">
               We retain your personal information for as long as your account is active or as needed to provide you with the Service. You may request deletion of your account and associated data at any time by contacting us.
             </p>
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">8. Children's Privacy</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">9. Children's Privacy</h2>
             <p className="text-muted-foreground leading-relaxed">
               The Service is not intended for users under 13 years of age. We do not knowingly collect personal information from children under 13. If we learn we have collected such information, we will delete it promptly.
             </p>
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">9. Changes to This Policy</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">10. Changes to This Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last Updated" date.
             </p>
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">10. Contact Us</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">11. Contact Us</h2>
             <p className="text-muted-foreground leading-relaxed">
               If you have questions about this Privacy Policy or our data practices, please contact us at:
             </p>
