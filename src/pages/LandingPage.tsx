@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield, Star } from 'lucide-react';
+import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, ClipboardList, TrendingUp, ChevronRight, Check, ArrowRight, Trophy, Waves, Shield, Star, Utensils } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import ReviewsSection from '@/components/ReviewsSection';
@@ -334,6 +334,73 @@ export default function LandingPage() {
             View the Program
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
+        </div>
+      </section>
+
+      {/* Macro Tracker Promo */}
+      <section className="py-16 md:py-24 px-4">
+        <div className="max-w-6xl mx-auto">
+          <Card className="bg-card/50 border-primary/30 overflow-hidden">
+            <CardContent className="p-8 md:p-12">
+              <div className="grid md:grid-cols-2 gap-10 items-center">
+                <div className="space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono">
+                    <Utensils className="w-3 h-3" />
+                    ADD-ON
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-mono font-bold leading-tight">
+                    Train Hard.
+                    <br />
+                    <span className="text-primary">Eat With Purpose.</span>
+                  </h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Add the Forged Operator Macro Tracker powered by Forged Fuel. Snap a photo of your meal, type it out, or ask for guidance — your nutrition finally keeps up with your training.
+                  </p>
+                  <ul className="space-y-2 text-sm text-muted-foreground font-mono">
+                    {[
+                      'Photo and text meal logging',
+                      'Calories, protein, carbs, fiber, net carbs, fat',
+                      'Running daily totals vs your targets',
+                      'AI coaching from Forged Fuel'
+                    ].map((f) => (
+                      <li key={f} className="flex gap-2">
+                        <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <Button size="lg" className="font-mono text-base" onClick={() => navigate('/macro-tracker')}>
+                      Learn More
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                    <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => navigate('/login?tab=signup')}>
+                      Add Macro Tracker
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground font-mono">$7/month add-on · Cancel any time</p>
+                </div>
+                <div className="relative flex justify-center">
+                  <div className="w-full max-w-sm aspect-square rounded-2xl bg-primary/5 border border-primary/20 flex items-center justify-center">
+                    <div className="text-center space-y-4 p-6">
+                      <div className="w-20 h-20 mx-auto rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <Utensils className="w-10 h-10 text-primary" />
+                      </div>
+                      <div className="font-mono text-sm text-muted-foreground">
+                        FORGED FUEL
+                      </div>
+                      <div className="space-y-2 text-left text-sm text-muted-foreground">
+                        <div className="bg-card/70 rounded p-2">Grilled chicken, rice, broccoli</div>
+                        <div className="bg-primary/10 rounded p-2 text-foreground">
+                          520 cal · 42P · 58C · 8F
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 

@@ -28,6 +28,7 @@ import PersonalRecords from "./pages/PersonalRecords";
 import ExerciseLibrary from "./pages/ExerciseLibrary";
 import HeroWods from "./pages/HeroWods";
 import MacroTracker from "./pages/MacroTracker";
+import MacroTrackerLanding from "./pages/MacroTrackerLanding";
 import AdminFeedback from "./pages/AdminFeedback";
 import AuthConfirm from "./pages/AuthConfirm";
 import AdminCompAccess from "./pages/AdminCompAccess";
@@ -102,6 +103,7 @@ function AppRouter() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/review" element={<Review />} />
+          <Route path="/macro-tracker" element={<MacroTrackerLanding />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </>
