@@ -150,21 +150,21 @@ export default function PrivacyPolicy() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">8. Children's Privacy</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">9. Children's Privacy</h2>
             <p className="text-muted-foreground leading-relaxed">
               The Service is not intended for users under 13 years of age. We do not knowingly collect personal information from children under 13. If we learn we have collected such information, we will delete it promptly.
             </p>
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">9. Changes to This Policy</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">10. Changes to This Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last Updated" date.
             </p>
           </section>
 
           <section className="mb-8">
-            <h2 className="text-lg font-mono font-bold text-foreground mb-4">10. Contact Us</h2>
+            <h2 className="text-lg font-mono font-bold text-foreground mb-4">11. Contact Us</h2>
             <p className="text-muted-foreground leading-relaxed">
               If you have questions about this Privacy Policy or our data practices, please contact us at:
             </p>
