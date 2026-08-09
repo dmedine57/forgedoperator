@@ -48,6 +48,16 @@ verify_jwt = false
 [functions.elevenlabs-conversation-token]
 verify_jwt = false
 
+[functions.macro-checkout]
+verify_jwt = false
+
+[functions.macro-addon-status]
+verify_jwt = false
+
+[functions.macro-coach]
+verify_jwt = false
+
+
 
 
 
