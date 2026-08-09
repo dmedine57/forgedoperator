@@ -809,7 +809,11 @@ export default function Profile() {
             </Button>
           </CardContent>
         </Card>
+
+        {/* Delete Account */}
+        <DeleteAccountCard />
       </main>
+
 
       {/* Save Button - Floating when changes detected */}
       {hasChanges && (
