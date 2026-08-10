@@ -672,6 +672,7 @@ export type Database = {
           primary_goal: string | null
           protein_target: number | null
           sex: string | null
+          timezone: string | null
           updated_at: string
           user_id: string
           weekly_training: string | null
@@ -690,6 +691,7 @@ export type Database = {
           primary_goal?: string | null
           protein_target?: number | null
           sex?: string | null
+          timezone?: string | null
           updated_at?: string
           user_id: string
           weekly_training?: string | null
@@ -708,6 +710,7 @@ export type Database = {
           primary_goal?: string | null
           protein_target?: number | null
           sex?: string | null
+          timezone?: string | null
           updated_at?: string
           user_id?: string
           weekly_training?: string | null

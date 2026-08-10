@@ -1,0 +1,1 @@
+ALTER TABLE public.macro_profiles ADD COLUMN IF NOT EXISTS timezone text;
