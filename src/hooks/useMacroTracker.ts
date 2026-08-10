@@ -38,8 +38,12 @@ export interface MacroMeal {
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
 
+/** Local calendar date (YYYY-MM-DD). Must NOT use toISOString(), which is UTC
+ *  and rolls the day over in the evening for US timezones. */
 export function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** Tracks whether the user has the $7/mo Macro Tracker add-on. */
