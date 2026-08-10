@@ -40,13 +40,51 @@ export interface MacroMeal {
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
 
-/** Local calendar date (YYYY-MM-DD). Must NOT use toISOString(), which is UTC
- *  and rolls the day over in the evening for US timezones. */
-export function todayKey() {
+/** Calendar date (YYYY-MM-DD) in the given IANA time zone, defaulting to the
+ *  device zone. Must NOT use toISOString(), which is UTC and rolls the day over
+ *  in the evening for US timezones. */
+export function todayKey(timeZone?: string | null) {
   const d = new Date();
+  if (timeZone) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(d);
+    } catch {
+      /* invalid zone — fall back to device local */
+    }
+  }
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+export function deviceTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago';
+  } catch {
+    return 'America/Chicago';
+  }
+}
+
+/** Common US + a few global zones for the Macro Tracker selector. */
+export const TIME_ZONES: { value: string; label: string }[] = [
+  { value: 'America/New_York', label: 'Eastern (New York)' },
+  { value: 'America/Chicago', label: 'Central (Chicago)' },
+  { value: 'America/Denver', label: 'Mountain (Denver)' },
+  { value: 'America/Phoenix', label: 'Arizona (Phoenix)' },
+  { value: 'America/Los_Angeles', label: 'Pacific (Los Angeles)' },
+  { value: 'America/Anchorage', label: 'Alaska (Anchorage)' },
+  { value: 'Pacific/Honolulu', label: 'Hawaii (Honolulu)' },
+  { value: 'America/Puerto_Rico', label: 'Atlantic (Puerto Rico)' },
+  { value: 'Europe/London', label: 'UK (London)' },
+  { value: 'Europe/Berlin', label: 'Central Europe (Berlin)' },
+  { value: 'Asia/Tokyo', label: 'Japan (Tokyo)' },
+  { value: 'Australia/Sydney', label: 'Australia (Sydney)' },
+];
+
 
 /** Tracks whether the user has the $7/mo Macro Tracker add-on. */
 export function useMacroAddon() {
