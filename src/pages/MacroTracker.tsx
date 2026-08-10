@@ -72,8 +72,12 @@ export default function MacroTracker() {
       protein_target: profile.protein_target?.toString() ?? '',
       dietary_restrictions: profile.dietary_restrictions ?? '',
       medical_notes: profile.medical_notes ?? '',
+      timezone: profile.timezone || deviceTimeZone(),
     });
+    // Keep the day's log aligned with the user's chosen zone.
+    setLogDate(todayKey(profile.timezone || deviceTimeZone()));
   }, [profile]);
+
 
   const handleUnlock = async () => {
     setCheckingOut(true);
