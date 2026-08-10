@@ -17,6 +17,8 @@ export interface MacroProfile {
   fat_pref: string | null;
   dietary_restrictions: string | null;
   medical_notes: string | null;
+  timezone: string | null;
+
 }
 
 export interface MacroMeal {
