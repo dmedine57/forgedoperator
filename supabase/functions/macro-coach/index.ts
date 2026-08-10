@@ -157,7 +157,12 @@ serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    const today = new Date().toISOString().slice(0, 10);
+    // Use the client's local calendar date when supplied; UTC would roll the
+    // day over in the evening for US timezones and "lose" the day's log.
+    const rawDate = typeof body.logDate === "string" ? body.logDate : "";
+    const today = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? rawDate
+      : new Date().toISOString().slice(0, 10);
     const { data: meals } = await supabaseClient
       .from("macro_meals")
       .select("meal_type, meal_name, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_planned")
