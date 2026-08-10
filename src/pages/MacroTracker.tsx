@@ -91,7 +91,7 @@ export default function MacroTracker() {
     setInput('');
     try {
       const { data, error } = await supabase.functions.invoke('macro-coach', {
-        body: { message: text, imageDataUrl, history },
+        body: { message: text, imageDataUrl, history, logDate },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
