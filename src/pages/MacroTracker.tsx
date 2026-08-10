@@ -54,8 +54,9 @@ export default function MacroTracker() {
   const [form, setForm] = useState({
     age: '', sex: 'male', height_in: '', weight_lb: '', goal_weight_lb: '',
     primary_goal: 'fat_loss', weekly_training: '', calorie_target: '', protein_target: '',
-    dietary_restrictions: '', medical_notes: '',
+    dietary_restrictions: '', medical_notes: '', timezone: deviceTimeZone(),
   });
+
 
   useEffect(() => {
     if (!profile) return;
