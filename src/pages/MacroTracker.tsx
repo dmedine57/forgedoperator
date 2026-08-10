@@ -331,7 +331,25 @@ export default function MacroTracker() {
                   placeholder="None"
                 />
               </div>
+              <div className="space-y-1">
+                <Label className="font-mono text-xs">Time zone</Label>
+                <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select time zone" /></SelectTrigger>
+                  <SelectContent>
+                    {TIME_ZONES.map((tz) => (
+                      <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                    ))}
+                    {!TIME_ZONES.some((tz) => tz.value === form.timezone) && form.timezone && (
+                      <SelectItem value={form.timezone}>{form.timezone}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-muted-foreground">
+                  Your daily log resets at midnight in this zone. Currently showing {todayKey(form.timezone)}.
+                </p>
+              </div>
               <Button className="w-full font-mono" onClick={handleSaveProfile}>SAVE PROFILE</Button>
+
             </CardContent>
           </Card>
         )}
