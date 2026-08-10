@@ -145,9 +145,12 @@ export default function MacroTracker() {
         protein_target: form.protein_target ? Number(form.protein_target) : null,
         dietary_restrictions: form.dietary_restrictions || null,
         medical_notes: form.medical_notes || null,
+        timezone: form.timezone || deviceTimeZone(),
       });
+      setLogDate(todayKey(form.timezone || deviceTimeZone()));
       toast.success('Nutrition profile saved.');
       setShowSetup(false);
+
     } catch (e) {
       console.error(e);
       toast.error('Could not save profile.');
