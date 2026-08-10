@@ -3,7 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
-import { useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES } from '@/hooks/useMacroTracker';
+import {
+  useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES, deviceTimeZone, TIME_ZONES,
+} from '@/hooks/useMacroTracker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
