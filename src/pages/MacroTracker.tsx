@@ -3,7 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
-import { useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES } from '@/hooks/useMacroTracker';
+import {
+  useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES, deviceTimeZone, TIME_ZONES,
+} from '@/hooks/useMacroTracker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,7 +25,7 @@ export default function MacroTracker() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
-  const [logDate] = useState(todayKey());
+  const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
   const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten } =
     useMacroTracker(logDate);
 
@@ -52,8 +54,9 @@ export default function MacroTracker() {
   const [form, setForm] = useState({
     age: '', sex: 'male', height_in: '', weight_lb: '', goal_weight_lb: '',
     primary_goal: 'fat_loss', weekly_training: '', calorie_target: '', protein_target: '',
-    dietary_restrictions: '', medical_notes: '',
+    dietary_restrictions: '', medical_notes: '', timezone: deviceTimeZone(),
   });
+
 
   useEffect(() => {
     if (!profile) return;
@@ -69,8 +72,12 @@ export default function MacroTracker() {
       protein_target: profile.protein_target?.toString() ?? '',
       dietary_restrictions: profile.dietary_restrictions ?? '',
       medical_notes: profile.medical_notes ?? '',
+      timezone: profile.timezone || deviceTimeZone(),
     });
+    // Keep the day's log aligned with the user's chosen zone.
+    setLogDate(todayKey(profile.timezone || deviceTimeZone()));
   }, [profile]);
+
 
   const handleUnlock = async () => {
     setCheckingOut(true);
@@ -138,9 +145,12 @@ export default function MacroTracker() {
         protein_target: form.protein_target ? Number(form.protein_target) : null,
         dietary_restrictions: form.dietary_restrictions || null,
         medical_notes: form.medical_notes || null,
+        timezone: form.timezone || deviceTimeZone(),
       });
+      setLogDate(todayKey(form.timezone || deviceTimeZone()));
       toast.success('Nutrition profile saved.');
       setShowSetup(false);
+
     } catch (e) {
       console.error(e);
       toast.error('Could not save profile.');
@@ -321,7 +331,25 @@ export default function MacroTracker() {
                   placeholder="None"
                 />
               </div>
+              <div className="space-y-1">
+                <Label className="font-mono text-xs">Time zone</Label>
+                <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select time zone" /></SelectTrigger>
+                  <SelectContent>
+                    {TIME_ZONES.map((tz) => (
+                      <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                    ))}
+                    {!TIME_ZONES.some((tz) => tz.value === form.timezone) && form.timezone && (
+                      <SelectItem value={form.timezone}>{form.timezone}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-muted-foreground">
+                  Your daily log resets at midnight in this zone. Currently showing {todayKey(form.timezone)}.
+                </p>
+              </div>
               <Button className="w-full font-mono" onClick={handleSaveProfile}>SAVE PROFILE</Button>
+
             </CardContent>
           </Card>
         )}
