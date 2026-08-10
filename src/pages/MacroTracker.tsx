@@ -25,7 +25,7 @@ export default function MacroTracker() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
-  const [logDate] = useState(todayKey());
+  const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
   const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten } =
     useMacroTracker(logDate);
 
