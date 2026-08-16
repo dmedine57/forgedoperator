@@ -1,36 +1,53 @@
-import posthog from 'posthog-js';
-
 /**
- * Lightweight analytics wrapper around PostHog.
- * Safe no-op until the PostHog connector is linked (project token missing).
+ * Lightweight analytics wrapper around Google Analytics 4 (gtag.js).
+ * Safe no-op until the Google Analytics connector is linked (measurement ID missing).
  */
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+  }
+}
+
+const measurementId = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY as
+  | string
+  | undefined;
+
+export const analyticsEnabled = Boolean(measurementId);
 
 let initialized = false;
 
-const projectToken = import.meta.env.VITE_LOVABLE_CONNECTOR_POSTHOG_API_KEY as string | undefined;
-const region = (import.meta.env.VITE_LOVABLE_CONNECTOR_POSTHOG_REGION as string | undefined) || 'us';
-
-export const analyticsEnabled = Boolean(projectToken);
-
-export function initAnalytics() {
-  if (initialized || !projectToken) return;
-  initialized = true;
-
-  posthog.init(projectToken, {
-    api_host: region === 'eu' ? 'https://eu.i.posthog.com' : 'https://us.i.posthog.com',
-    capture_pageview: false,
-    person_profiles: 'identified_only',
-  });
+function gtag(...args: unknown[]) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(args);
 }
 
-export function track(event: string, properties?: Record<string, unknown>) {
-  if (!projectToken) return;
+export function initAnalytics() {
+  if (initialized || !measurementId || typeof document === 'undefined') return;
+  initialized = true;
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  document.head.appendChild(script);
+
+  gtag('js', new Date());
+  // Route changes are tracked manually via trackPageView.
+  gtag('config', measurementId, { send_page_view: false });
+}
+
+export function track(event: string, params?: Record<string, unknown>) {
+  if (!measurementId) return;
   if (!initialized) initAnalytics();
-  posthog.capture(event, properties);
+  gtag('event', event, params ?? {});
 }
 
 export function trackPageView(path: string) {
-  track('$pageview', { $current_url: window.location.origin + path, page_path: path });
+  track('page_view', {
+    page_path: path,
+    page_location: window.location.origin + path,
+    page_title: document.title,
+  });
 }
 
 /** Primary signup / conversion CTA clicks. */
