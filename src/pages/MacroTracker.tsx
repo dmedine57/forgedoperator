@@ -14,8 +14,10 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   ArrowLeft, Camera, Send, Loader2, Trash2, Utensils, Flame, Check, Settings, Zap,
+  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -26,7 +28,7 @@ export default function MacroTracker() {
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
   const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
-  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten } =
+  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals } =
     useMacroTracker(logDate);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -36,6 +38,72 @@ export default function MacroTracker() {
   const [showSetup, setShowSetup] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Meal log UI state
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [selected, setSelected] = useState<string[]>([]);
+  const [combineName, setCombineName] = useState('');
+  const [combining, setCombining] = useState(false);
+
+  // Meal builder state
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderName, setBuilderName] = useState('');
+  const [builderType, setBuilderType] = useState<string>('lunch');
+  const [ingredients, setIngredients] = useState<string[]>(['', '']);
+
+  const toggleExpanded = (id: string) =>
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const handleCombine = async () => {
+    if (selected.length < 2) return;
+    setCombining(true);
+    try {
+      await mergeMeals(selected, combineName.trim() || 'Combined Meal');
+      toast.success('Combined into one meal.');
+      setSelected([]);
+      setCombineName('');
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not combine those entries.');
+    } finally {
+      setCombining(false);
+    }
+  };
+
+  const handleRename = async (id: string, current: string) => {
+    const next = window.prompt('Meal name', current);
+    if (!next || next.trim() === current) return;
+    try {
+      await updateMeal(id, { meal_name: next.trim().slice(0, 160) });
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not rename meal.');
+    }
+  };
+
+  const handleBuildMeal = () => {
+    const lines = ingredients.map((i) => i.trim()).filter(Boolean);
+    if (lines.length === 0) {
+      toast.error('Add at least one ingredient.');
+      return;
+    }
+    const name = builderName.trim();
+    const text = [
+      `Log this as ONE single meal (not separate entries) for ${builderType}.`,
+      name ? `Meal name: ${name}` : 'Pick a natural name for the combined dish.',
+      'Ingredients:',
+      ...lines.map((l) => `- ${l}`),
+      'Return one meal entry with each ingredient listed in items.',
+    ].join('\n');
+    sendToCoach(text);
+    setBuilderOpen(false);
+    setBuilderName('');
+    setIngredients(['', '']);
+  };
+
 
   useEffect(() => {
     if (searchParams.get('checkout') === 'success') {
@@ -386,20 +454,137 @@ export default function MacroTracker() {
           </CardContent>
         </Card>
 
+        {/* Meal builder */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle className="font-mono text-sm flex items-center gap-2">
+                  <ChefHat className="w-4 h-4 text-primary" /> BUILD A MEAL
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Multiple ingredients, logged as one meal.
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-mono text-xs"
+                onClick={() => setBuilderOpen((o) => !o)}
+              >
+                {builderOpen ? 'CLOSE' : 'OPEN'}
+              </Button>
+            </div>
+          </CardHeader>
+          {builderOpen && (
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Meal name</Label>
+                  <Input
+                    value={builderName}
+                    onChange={(e) => setBuilderName(e.target.value)}
+                    placeholder="Post-lift plate"
+                    className="font-mono text-sm"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="font-mono text-xs">Meal</Label>
+                  <Select value={builderType} onValueChange={setBuilderType}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {MEAL_TYPES.map((t) => (
+                        <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="font-mono text-xs">Ingredients</Label>
+                {ingredients.map((ing, i) => (
+                  <div key={i} className="flex gap-2">
+                    <Input
+                      value={ing}
+                      onChange={(e) =>
+                        setIngredients((prev) => prev.map((x, idx) => (idx === i ? e.target.value : x)))
+                      }
+                      placeholder={i === 0 ? '8oz grilled chicken breast' : '1 cup jasmine rice'}
+                      className="font-mono text-sm"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ingredient ${i + 1}`}
+                      onClick={() =>
+                        setIngredients((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== i) : prev))
+                      }
+                    >
+                      <X className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="font-mono text-xs"
+                  onClick={() => setIngredients((prev) => [...prev, ''])}
+                >
+                  <Plus className="w-3 h-3 mr-1" /> ADD INGREDIENT
+                </Button>
+              </div>
+              <Button className="w-full font-mono" onClick={handleBuildMeal} disabled={sending}>
+                {sending ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> LOGGING...</>
+                ) : (
+                  <><Utensils className="w-4 h-4 mr-2" /> LOG AS ONE MEAL</>
+                )}
+              </Button>
+            </CardContent>
+          )}
+        </Card>
+
         {/* Meal log */}
         <Card className="bg-card/50 border-border/50">
           <CardHeader className="pb-2">
             <CardTitle className="font-mono text-sm flex items-center gap-2">
               <Utensils className="w-4 h-4 text-primary" /> MEAL LOG
             </CardTitle>
+            <CardDescription className="text-xs">
+              Tap a meal to see its ingredients. Check two or more to combine them into one meal.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {loading && <p className="font-mono text-xs text-muted-foreground">Loading…</p>}
             {!loading && meals.length === 0 && (
               <p className="font-mono text-xs text-muted-foreground">
-                Nothing logged yet. Snap a photo or describe a meal below.
+                Nothing logged yet. Build a meal, snap a photo, or describe it below.
               </p>
             )}
+
+            {selected.length >= 2 && (
+              <div className="rounded border border-primary/40 bg-primary/5 p-3 space-y-2">
+                <div className="font-mono text-xs flex items-center gap-2">
+                  <Layers className="w-3 h-3 text-primary" /> COMBINE {selected.length} ENTRIES
+                </div>
+                <Input
+                  value={combineName}
+                  onChange={(e) => setCombineName(e.target.value)}
+                  placeholder="Meal name (e.g. Chicken and rice plate)"
+                  className="font-mono text-sm"
+                />
+                <div className="flex gap-2">
+                  <Button className="flex-1 font-mono text-xs" onClick={handleCombine} disabled={combining}>
+                    {combining ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Layers className="w-3 h-3 mr-1" />}
+                    COMBINE
+                  </Button>
+                  <Button variant="ghost" className="font-mono text-xs" onClick={() => setSelected([])}>
+                    CANCEL
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {MEAL_TYPES.map((type) => {
               const group = meals.filter((m) => m.meal_type === type);
               if (group.length === 0) return null;
@@ -408,38 +593,87 @@ export default function MacroTracker() {
                   <div className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
                     {type}
                   </div>
-                  {group.map((m) => (
-                    <div key={m.id} className="bg-background/50 rounded p-3 flex items-start gap-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="font-mono text-sm truncate">
-                          {m.meal_name}
-                          {m.is_planned && <span className="ml-2 text-[10px] text-yellow-500">PLANNED</span>}
-                          {m.is_estimate && <span className="ml-2 text-[10px] text-muted-foreground">EST</span>}
+                  {group.map((m) => {
+                    const items = m.items ?? [];
+                    const isOpen = !!expanded[m.id];
+                    return (
+                      <div key={m.id} className="bg-background/50 rounded p-3 space-y-2">
+                        <div className="flex items-start gap-2">
+                          <Checkbox
+                            checked={selected.includes(m.id)}
+                            onCheckedChange={() => toggleSelected(m.id)}
+                            aria-label={`Select ${m.meal_name} to combine`}
+                            className="mt-1"
+                          />
+                          <button
+                            type="button"
+                            className="flex-1 min-w-0 text-left"
+                            onClick={() => items.length > 0 && toggleExpanded(m.id)}
+                          >
+                            <div className="font-mono text-sm flex items-center gap-1">
+                              {items.length > 0 && (isOpen
+                                ? <ChevronDown className="w-3 h-3 text-muted-foreground shrink-0" />
+                                : <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />)}
+                              <span className="truncate">{m.meal_name}</span>
+                              {items.length > 0 && (
+                                <span className="text-[10px] text-muted-foreground shrink-0">
+                                  {items.length} ITEMS
+                                </span>
+                              )}
+                              {m.is_planned && <span className="text-[10px] text-yellow-500 shrink-0">PLANNED</span>}
+                              {m.is_estimate && <span className="text-[10px] text-muted-foreground shrink-0">EST</span>}
+                            </div>
+                            <div className="font-mono text-xs text-muted-foreground">
+                              {r(m.calories)} cal · {r(m.protein_g)}P · {r(m.carbs_g)}C ({r(m.fiber_g)}F / {r(m.net_carbs_g)}net) · {r(m.fat_g)}Fat
+                            </div>
+                          </button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Rename ${m.meal_name}`}
+                            onClick={() => handleRename(m.id, m.meal_name)}
+                          >
+                            <Pencil className="w-4 h-4 text-muted-foreground" />
+                          </Button>
+                          {m.is_planned && (
+                            <Button variant="ghost" size="icon" aria-label="Mark eaten" onClick={() => markEaten(m.id)}>
+                              <Check className="w-4 h-4 text-primary" />
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Delete ${m.meal_name}`}
+                            onClick={() => deleteMeal(m.id)}
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
                         </div>
-                        <div className="font-mono text-xs text-muted-foreground">
-                          {r(m.calories)} cal · {r(m.protein_g)}P · {r(m.carbs_g)}C ({r(m.fiber_g)}F / {r(m.net_carbs_g)}net) · {r(m.fat_g)}Fat
-                        </div>
+
+                        {isOpen && items.length > 0 && (
+                          <div className="pl-6 space-y-1 border-l border-border/50">
+                            {items.map((it, i) => (
+                              <div key={`${m.id}-${i}`} className="font-mono text-xs">
+                                <div className="text-foreground/90">
+                                  {it.name}
+                                  {it.portion && <span className="text-muted-foreground"> · {it.portion}</span>}
+                                </div>
+                                <div className="text-muted-foreground">
+                                  {r(it.calories)} cal · {r(it.protein_g)}P · {r(it.carbs_g)}C · {r(it.fat_g)}Fat
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      {m.is_planned && (
-                        <Button variant="ghost" size="icon" aria-label="Mark eaten" onClick={() => markEaten(m.id)}>
-                          <Check className="w-4 h-4 text-primary" />
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete ${m.meal_name}`}
-                        onClick={() => deleteMeal(m.id)}
-                      >
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </Button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               );
             })}
           </CardContent>
         </Card>
+
 
         {/* Forged Fuel chat */}
         <Card className="bg-card/50 border-border/50">

@@ -21,6 +21,17 @@ export interface MacroProfile {
 
 }
 
+export interface MacroMealItem {
+  name: string;
+  portion: string | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fiber_g: number;
+  net_carbs_g: number;
+  fat_g: number;
+}
+
 export interface MacroMeal {
   id: string;
   log_date: string;
@@ -35,8 +46,10 @@ export interface MacroMeal {
   fat_g: number;
   is_estimate: boolean;
   is_planned: boolean;
+  items: MacroMealItem[] | null;
   created_at: string;
 }
+
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
 
@@ -197,6 +210,73 @@ export function useMacroTracker(logDate: string) {
     setMeals((prev) => prev.map((meal) => (meal.id === id ? { ...meal, is_planned: false } : meal)));
   }, []);
 
+  const updateMeal = useCallback(
+    async (id: string, values: Partial<MacroMeal>) => {
+      const { error } = await supabase
+        .from('macro_meals' as never)
+        .update(values as never)
+        .eq('id', id);
+      if (error) throw error;
+      setMeals((prev) => prev.map((meal) => (meal.id === id ? { ...meal, ...values } : meal)));
+    },
+    []
+  );
+
+  /** Combine several logged entries into one meal that keeps each entry as an ingredient. */
+  const mergeMeals = useCallback(
+    async (ids: string[], mealName: string, mealType?: string) => {
+      if (!user || ids.length < 2) return;
+      const group = meals.filter((m) => ids.includes(m.id));
+      if (group.length < 2) return;
+
+      const sum = (key: keyof MacroMealItem) =>
+        Math.round(group.reduce((acc, m) => acc + Number((m as never as Record<string, number>)[key] || 0), 0) * 10) / 10;
+
+      const items: MacroMealItem[] = group.flatMap((m) =>
+        m.items && m.items.length > 0
+          ? m.items
+          : [{
+              name: m.meal_name,
+              portion: m.description,
+              calories: Number(m.calories || 0),
+              protein_g: Number(m.protein_g || 0),
+              carbs_g: Number(m.carbs_g || 0),
+              fiber_g: Number(m.fiber_g || 0),
+              net_carbs_g: Number(m.net_carbs_g || 0),
+              fat_g: Number(m.fat_g || 0),
+            }]
+      );
+
+      const { data, error } = await supabase
+        .from('macro_meals' as never)
+        .insert({
+          user_id: user.id,
+          log_date: logDate,
+          meal_type: mealType || group[0].meal_type,
+          meal_name: mealName || 'Combined Meal',
+          description: items.map((i) => i.name).join(', ').slice(0, 1000),
+          calories: sum('calories'),
+          protein_g: sum('protein_g'),
+          carbs_g: sum('carbs_g'),
+          fiber_g: sum('fiber_g'),
+          net_carbs_g: sum('net_carbs_g'),
+          fat_g: sum('fat_g'),
+          is_estimate: group.some((m) => m.is_estimate),
+          is_planned: group.every((m) => m.is_planned),
+          items,
+        } as never)
+        .select()
+        .maybeSingle();
+      if (error) throw error;
+
+      const { error: delError } = await supabase.from('macro_meals' as never).delete().in('id', ids);
+      if (delError) throw delError;
+
+      setMeals((prev) => [...prev.filter((m) => !ids.includes(m.id)), ...(data ? [data as unknown as MacroMeal] : [])]);
+    },
+    [user, meals, logDate]
+  );
+
   const totals = meals
     .filter((m) => !m.is_planned)
     .reduce(
@@ -211,5 +291,5 @@ export function useMacroTracker(logDate: string) {
       { calories: 0, protein_g: 0, carbs_g: 0, fiber_g: 0, net_carbs_g: 0, fat_g: 0 }
     );
 
-  return { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten };
+  return { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals };
 }

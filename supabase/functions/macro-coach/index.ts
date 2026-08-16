@@ -54,12 +54,21 @@ Before displaying a total: verify every included food was actually consumed; ver
 
 Remember that this is nutrition guidance and tracking assistance, not medical diagnosis or treatment. Encourage consultation with a qualified healthcare professional or registered dietitian when the user reports a medical condition, disordered-eating behavior, or medically prescribed diet.
 
+MEAL GROUPING (CRITICAL)
+Everything a user reports in a single message that was eaten together is ONE meal, not several. A photo of a plate, a bowl, or a tray is ONE meal entry whose ingredients are listed inside "items". Never split a plate into separate meal entries.
+- Choose a natural meal name for the combined dish (for example "Chicken, Rice and Broccoli Plate" or "Protein Shake").
+- Put each identified food in "items" with its own portion and macros.
+- The meal's calories and macros MUST equal the sum of its items (rounded to whole numbers or one decimal).
+- Create more than one meal entry only when the user clearly describes separate eating occasions (for example breakfast and lunch in the same message), or explicitly asks to log items separately.
+- When the user names the meal or adds an ingredient to an existing meal, update that meal's items instead of creating a new entry.
+
 OUTPUT CONTRACT
 Return JSON with:
 - "reply": your coaching/tracking response in markdown, following the formats above.
 - "meals": array of meal entries to add to the user's log. Include entries ONLY when the user reported eating (or explicitly planning) food in this message. Return an empty array for questions, guidance, or clarification requests.
-Each meal entry uses: meal_name, meal_type (breakfast | lunch | dinner | snacks | supplements), calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_estimate (true when values are estimated rather than read from a label), is_planned (true when the user has not eaten it yet), description (short summary of items and portions).
+Each meal entry uses: meal_name, meal_type (breakfast | lunch | dinner | snacks | supplements), calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_estimate (true when values are estimated rather than read from a label), is_planned (true when the user has not eaten it yet), description (short summary of items and portions), items (array of the individual ingredients with name, portion, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g).
 Never repeat meals that already appear in the supplied daily log.`;
+
 
 const RESPONSE_SCHEMA = {
   type: "object",
@@ -83,6 +92,33 @@ const RESPONSE_SCHEMA = {
           fat_g: { type: "number" },
           is_estimate: { type: "boolean" },
           is_planned: { type: "boolean" },
+          items: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                name: { type: "string" },
+                portion: { type: ["string", "null"] },
+                calories: { type: "number" },
+                protein_g: { type: "number" },
+                carbs_g: { type: "number" },
+                fiber_g: { type: "number" },
+                net_carbs_g: { type: "number" },
+                fat_g: { type: "number" },
+              },
+              required: [
+                "name",
+                "portion",
+                "calories",
+                "protein_g",
+                "carbs_g",
+                "fiber_g",
+                "net_carbs_g",
+                "fat_g",
+              ],
+            },
+          },
         },
         required: [
           "meal_name",
@@ -96,7 +132,9 @@ const RESPONSE_SCHEMA = {
           "fat_g",
           "is_estimate",
           "is_planned",
+          "items",
         ],
+
       },
     },
   },
@@ -165,7 +203,7 @@ serve(async (req) => {
       : new Date().toISOString().slice(0, 10);
     const { data: meals } = await supabaseClient
       .from("macro_meals")
-      .select("meal_type, meal_name, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_planned")
+      .select("id, meal_type, meal_name, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_planned, items")
       .eq("user_id", user.id)
       .eq("log_date", today)
       .order("created_at", { ascending: true });
@@ -283,6 +321,20 @@ serve(async (req) => {
         };
         const allowed = ["breakfast", "lunch", "dinner", "snacks", "supplements"];
         const type = String(meal.meal_type ?? "snacks").toLowerCase();
+        const rawItems = Array.isArray(meal.items) ? meal.items : [];
+        const items = rawItems.slice(0, 30).map((it) => {
+          const item = it as Record<string, unknown>;
+          return {
+            name: String(item.name ?? "Item").slice(0, 120),
+            portion: item.portion ? String(item.portion).slice(0, 80) : null,
+            calories: num(item.calories),
+            protein_g: num(item.protein_g),
+            carbs_g: num(item.carbs_g),
+            fiber_g: num(item.fiber_g),
+            net_carbs_g: num(item.net_carbs_g),
+            fat_g: num(item.fat_g),
+          };
+        });
         return {
           user_id: user.id,
           log_date: today,
@@ -297,7 +349,9 @@ serve(async (req) => {
           fat_g: num(meal.fat_g),
           is_estimate: meal.is_estimate !== false,
           is_planned: meal.is_planned === true,
+          items,
         };
+
       });
 
       const { data: insertedRows, error: insertError } = await supabaseClient
