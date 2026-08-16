@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple } from 'lucide-react';
+import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple, Star, Layers, SlidersHorizontal, Clock, Merge } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
@@ -25,6 +25,22 @@ const faqs = [
   {
     question: 'Do I need the main Forged Operator app?',
     answer: 'Yes. The Macro Tracker is built inside Forged Operator and works alongside your training program, so your nutrition guidance matches your training load.'
+  },
+  {
+    question: 'Can I build one meal out of several ingredients?',
+    answer: 'Yes. A photo of a full plate is logged as a single meal with each ingredient listed underneath, and you can also build a meal manually from an ingredient list. Separately logged items can be combined into one meal at any time.'
+  },
+  {
+    question: 'Can I edit ingredient amounts after logging?',
+    answer: 'Yes. Open any meal breakdown and edit an ingredient\u2019s serving, calories, or macros, or scale it by 0.5x, 1.5x, or 2x. The meal totals and your daily totals recalculate instantly.'
+  },
+  {
+    question: 'Can I save meals I eat often?',
+    answer: 'Star any logged meal to save it as a favorite, then re-log it into breakfast, lunch, dinner, or a snack in one tap. Favorites can be renamed or deleted any time.'
+  },
+  {
+    question: 'When does my daily log reset?',
+    answer: 'At midnight in the time zone you select in Macro Tracker settings, so a late dinner stays on the correct day no matter where you are.'
   }
 ];
 
@@ -58,6 +74,31 @@ const features = [
     icon: Apple,
     title: 'Dietary Aware',
     description: 'Add restrictions, preferences, and medical notes so recommendations fit your actual needs.'
+  },
+  {
+    icon: Layers,
+    title: 'Multi-Ingredient Meals',
+    description: 'One photo of a full plate logs as a single meal with every ingredient listed underneath, or build a meal by hand from an ingredient list.'
+  },
+  {
+    icon: SlidersHorizontal,
+    title: 'Ingredient Editor',
+    description: 'Adjust any ingredient\u2019s serving or macros, or scale it 0.5x, 1.5x, and 2x. Meal and daily totals recalculate instantly.'
+  },
+  {
+    icon: Merge,
+    title: 'Combine Logged Items',
+    description: 'Select separately logged foods and merge them into one meal so your log matches what you actually ate.'
+  },
+  {
+    icon: Star,
+    title: 'Favorite Meals',
+    description: 'Star meals you eat often and re-log them into any meal slot in one tap. Rename or delete favorites whenever you like.'
+  },
+  {
+    icon: Clock,
+    title: 'Time Zone Aware',
+    description: 'Pick your time zone so the daily log resets at your midnight and late meals never land on the wrong day.'
   }
 ];
 
@@ -163,7 +204,8 @@ export default function MacroTrackerLanding() {
               { step: '01', title: 'Set your nutrition profile', description: 'Enter age, sex, body stats, goals, calorie and protein targets, dietary restrictions, and training schedule.' },
               { step: '02', title: 'Log meals by photo or text', description: 'Snap a picture of your food or type what you ate. Forged Fuel returns macros and saves the meal to your log.' },
               { step: '03', title: 'Watch your daily totals', description: 'See calories, protein, carbs, fiber, net carbs, and fat update in real time against your targets.' },
-              { step: '04', title: 'Ask for coaching', description: 'Get guidance on what to eat next, how to adjust portions, or how to hit your remaining macros for the day.' }
+              { step: '04', title: 'Fine-tune and reuse', description: 'Edit or scale ingredients, combine items into one meal, then star it as a favorite to re-log in one tap.' },
+              { step: '05', title: 'Ask for coaching', description: 'Get guidance on what to eat next, how to adjust portions, or how to hit your remaining macros for the day.' }
             ].map((item) => (
               <div key={item.step} className="flex gap-4 p-5 bg-card/30 rounded-lg border border-border/30">
                 <div className="flex-shrink-0">
@@ -197,8 +239,11 @@ export default function MacroTrackerLanding() {
               <ul className="space-y-3 text-left">
                 {[
                   'Photo and text meal logging',
+                  'Multi-ingredient meals with editable ingredients',
+                  'Combine logged items into one meal',
+                  'Save and re-log favorite meals',
                   'Calories, protein, carbs, fiber, net carbs, fat',
-                  'Running daily totals vs targets',
+                  'Running daily totals vs targets with time zone control',
                   'AI coaching from Forged Fuel',
                   'Dietary restriction and medical-note aware'
                 ].map((benefit, i) => (
