@@ -239,8 +239,11 @@ export default function MacroTrackerLanding() {
               <ul className="space-y-3 text-left">
                 {[
                   'Photo and text meal logging',
+                  'Multi-ingredient meals with editable ingredients',
+                  'Combine logged items into one meal',
+                  'Save and re-log favorite meals',
                   'Calories, protein, carbs, fiber, net carbs, fat',
-                  'Running daily totals vs targets',
+                  'Running daily totals vs targets with time zone control',
                   'AI coaching from Forged Fuel',
                   'Dietary restriction and medical-note aware'
                 ].map((benefit, i) => (
