@@ -104,6 +104,10 @@ const features = [
 
 export default function MacroTrackerLanding() {
   const navigate = useNavigate();
+  const handleAddonCta = (location: string, label: string) => {
+    trackCtaClick(`macro_tracker_${location}`, label, { destination: '/login?tab=signup', product: 'macro_tracker_addon' });
+    navigate('/login?tab=signup');
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
