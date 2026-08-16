@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
 import {
   useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES, deviceTimeZone, TIME_ZONES,
+  type MacroMealItem,
 } from '@/hooks/useMacroTracker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,8 +29,10 @@ export default function MacroTracker() {
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
   const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
-  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals } =
-    useMacroTracker(logDate);
+  const {
+    profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten,
+    updateMeal, updateMealItems, mergeMeals,
+  } = useMacroTracker(logDate);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
@@ -83,6 +86,102 @@ export default function MacroTracker() {
       toast.error('Could not rename meal.');
     }
   };
+
+  // ---- Ingredient editor ----
+  const [editing, setEditing] = useState<Record<string, MacroMealItem[]>>({});
+  const [savingItems, setSavingItems] = useState<string | null>(null);
+
+  const startEditItems = (mealId: string, items: MacroMealItem[]) => {
+    setExpanded((prev) => ({ ...prev, [mealId]: true }));
+    setEditing((prev) => ({ ...prev, [mealId]: items.map((it) => ({ ...it })) }));
+  };
+
+  const cancelEditItems = (mealId: string) =>
+    setEditing((prev) => {
+      const next = { ...prev };
+      delete next[mealId];
+      return next;
+    });
+
+  const patchItem = (mealId: string, index: number, patch: Partial<MacroMealItem>) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).map((it, i) => (i === index ? { ...it, ...patch } : it)),
+    }));
+
+  /** Scale one ingredient's macros by a factor (e.g. 1.5 servings instead of 1). */
+  const scaleItem = (mealId: string, index: number, factor: number) => {
+    if (!Number.isFinite(factor) || factor <= 0) return;
+    const round = (n: number) => Math.round(n * 10) / 10;
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).map((it, i) =>
+        i === index
+          ? {
+              ...it,
+              calories: round(Number(it.calories || 0) * factor),
+              protein_g: round(Number(it.protein_g || 0) * factor),
+              carbs_g: round(Number(it.carbs_g || 0) * factor),
+              fiber_g: round(Number(it.fiber_g || 0) * factor),
+              net_carbs_g: round(Number(it.net_carbs_g || 0) * factor),
+              fat_g: round(Number(it.fat_g || 0) * factor),
+            }
+          : it
+      ),
+    }));
+  };
+
+  const removeItem = (mealId: string, index: number) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).filter((_, i) => i !== index),
+    }));
+
+  const addItem = (mealId: string) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: [
+        ...(prev[mealId] ?? []),
+        { name: '', portion: '', calories: 0, protein_g: 0, carbs_g: 0, fiber_g: 0, net_carbs_g: 0, fat_g: 0 },
+      ],
+    }));
+
+  const saveItems = async (mealId: string) => {
+    const draft = (editing[mealId] ?? [])
+      .filter((it) => it.name.trim())
+      .map((it) => ({
+        ...it,
+        name: it.name.trim().slice(0, 120),
+        portion: it.portion?.trim() ? it.portion.trim().slice(0, 80) : null,
+      }));
+    if (draft.length === 0) {
+      toast.error('A meal needs at least one ingredient.');
+      return;
+    }
+    setSavingItems(mealId);
+    try {
+      await updateMealItems(mealId, draft);
+      toast.success('Ingredients updated.');
+      cancelEditItems(mealId);
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not save ingredients.');
+    } finally {
+      setSavingItems(null);
+    }
+  };
+
+  const editorTotals = (items: MacroMealItem[]) =>
+    items.reduce(
+      (acc, it) => ({
+        calories: acc.calories + Number(it.calories || 0),
+        protein_g: acc.protein_g + Number(it.protein_g || 0),
+        carbs_g: acc.carbs_g + Number(it.carbs_g || 0),
+        fat_g: acc.fat_g + Number(it.fat_g || 0),
+      }),
+      { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+    );
+
 
   const handleBuildMeal = () => {
     const lines = ingredients.map((i) => i.trim()).filter(Boolean);
@@ -595,6 +694,7 @@ export default function MacroTracker() {
                   </div>
                   {group.map((m) => {
                     const items = m.items ?? [];
+                    const draft = editing[m.id];
                     const isOpen = !!expanded[m.id];
                     return (
                       <div key={m.id} className="bg-background/50 rounded p-3 space-y-2">
@@ -630,11 +730,36 @@ export default function MacroTracker() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Edit ingredients for ${m.meal_name}`}
+                            onClick={() =>
+                              startEditItems(
+                                m.id,
+                                items.length > 0
+                                  ? items
+                                  : [{
+                                      name: m.meal_name,
+                                      portion: m.description ?? '',
+                                      calories: Number(m.calories || 0),
+                                      protein_g: Number(m.protein_g || 0),
+                                      carbs_g: Number(m.carbs_g || 0),
+                                      fiber_g: Number(m.fiber_g || 0),
+                                      net_carbs_g: Number(m.net_carbs_g || 0),
+                                      fat_g: Number(m.fat_g || 0),
+                                    }]
+                              )
+                            }
+                          >
+                            <Utensils className="w-4 h-4 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             aria-label={`Rename ${m.meal_name}`}
                             onClick={() => handleRename(m.id, m.meal_name)}
                           >
                             <Pencil className="w-4 h-4 text-muted-foreground" />
                           </Button>
+
                           {m.is_planned && (
                             <Button variant="ghost" size="icon" aria-label="Mark eaten" onClick={() => markEaten(m.id)}>
                               <Check className="w-4 h-4 text-primary" />
@@ -650,7 +775,117 @@ export default function MacroTracker() {
                           </Button>
                         </div>
 
-                        {isOpen && items.length > 0 && (
+                        {/* Ingredient editor */}
+                        {draft && (
+                          <div className="pl-2 space-y-3 border-l border-primary/40">
+                            {draft.map((it, i) => (
+                              <div key={`${m.id}-edit-${i}`} className="space-y-2 rounded bg-background/60 p-2">
+                                <div className="flex gap-2">
+                                  <Input
+                                    value={it.name}
+                                    onChange={(e) => patchItem(m.id, i, { name: e.target.value })}
+                                    placeholder="Ingredient"
+                                    className="font-mono text-xs h-8"
+                                    aria-label={`Ingredient ${i + 1} name`}
+                                  />
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 shrink-0"
+                                    aria-label={`Remove ingredient ${i + 1}`}
+                                    onClick={() => removeItem(m.id, i)}
+                                  >
+                                    <X className="w-3 h-3 text-muted-foreground" />
+                                  </Button>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Input
+                                    value={it.portion ?? ''}
+                                    onChange={(e) => patchItem(m.id, i, { portion: e.target.value })}
+                                    placeholder="Amount / serving (e.g. 6 oz, 1.5 cups)"
+                                    className="font-mono text-xs h-8"
+                                    aria-label={`Ingredient ${i + 1} amount`}
+                                  />
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {[0.5, 1.5, 2].map((f) => (
+                                      <Button
+                                        key={f}
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 px-2 font-mono text-[10px]"
+                                        aria-label={`Scale ingredient ${i + 1} macros by ${f}`}
+                                        onClick={() => scaleItem(m.id, i, f)}
+                                      >
+                                        ×{f}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2">
+                                  {([
+                                    ['calories', 'Cal'],
+                                    ['protein_g', 'Protein'],
+                                    ['carbs_g', 'Carbs'],
+                                    ['fiber_g', 'Fiber'],
+                                    ['net_carbs_g', 'Net C'],
+                                    ['fat_g', 'Fat'],
+                                  ] as Array<[keyof MacroMealItem, string]>).map(([key, label]) => (
+                                    <div key={key} className="space-y-0.5">
+                                      <Label className="font-mono text-[10px] text-muted-foreground">{label}</Label>
+                                      <Input
+                                        value={String(it[key] ?? 0)}
+                                        onChange={(e) =>
+                                          patchItem(m.id, i, { [key]: Number(e.target.value) || 0 } as Partial<MacroMealItem>)
+                                        }
+                                        inputMode="decimal"
+                                        className="font-mono text-xs h-8"
+                                        aria-label={`Ingredient ${i + 1} ${label}`}
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+
+                            <div className="font-mono text-[10px] text-muted-foreground">
+                              NEW MEAL TOTAL: {r(editorTotals(draft).calories)} cal · {r(editorTotals(draft).protein_g)}P ·{' '}
+                              {r(editorTotals(draft).carbs_g)}C · {r(editorTotals(draft).fat_g)}Fat
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="font-mono text-xs"
+                                onClick={() => addItem(m.id)}
+                              >
+                                <Plus className="w-3 h-3 mr-1" /> ADD INGREDIENT
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="font-mono text-xs"
+                                onClick={() => saveItems(m.id)}
+                                disabled={savingItems === m.id}
+                              >
+                                {savingItems === m.id ? (
+                                  <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> SAVING</>
+                                ) : (
+                                  <><Check className="w-3 h-3 mr-1" /> SAVE</>
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="font-mono text-xs"
+                                onClick={() => cancelEditItems(m.id)}
+                              >
+                                CANCEL
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+
+                        {!draft && isOpen && items.length > 0 && (
                           <div className="pl-6 space-y-1 border-l border-border/50">
                             {items.map((it, i) => (
                               <div key={`${m.id}-${i}`} className="font-mono text-xs">
@@ -663,8 +898,17 @@ export default function MacroTracker() {
                                 </div>
                               </div>
                             ))}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="font-mono text-[10px] h-7 px-1"
+                              onClick={() => startEditItems(m.id, items)}
+                            >
+                              <Pencil className="w-3 h-3 mr-1" /> EDIT INGREDIENTS
+                            </Button>
                           </div>
                         )}
+
                       </div>
                     );
                   })}
