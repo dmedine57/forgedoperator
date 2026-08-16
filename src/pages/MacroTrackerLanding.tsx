@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple } from 'lucide-react';
+import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple, Star, Layers, SlidersHorizontal, Clock, Merge } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 
