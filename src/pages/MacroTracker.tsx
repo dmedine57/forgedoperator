@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import { supabase } from '@/integrations/supabase/client';
 import {
   useMacroAddon, useMacroTracker, todayKey, MEAL_TYPES, deviceTimeZone, TIME_ZONES,
+  type MacroMealItem,
 } from '@/hooks/useMacroTracker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
