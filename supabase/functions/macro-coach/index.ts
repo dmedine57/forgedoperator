@@ -92,6 +92,33 @@ const RESPONSE_SCHEMA = {
           fat_g: { type: "number" },
           is_estimate: { type: "boolean" },
           is_planned: { type: "boolean" },
+          items: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                name: { type: "string" },
+                portion: { type: ["string", "null"] },
+                calories: { type: "number" },
+                protein_g: { type: "number" },
+                carbs_g: { type: "number" },
+                fiber_g: { type: "number" },
+                net_carbs_g: { type: "number" },
+                fat_g: { type: "number" },
+              },
+              required: [
+                "name",
+                "portion",
+                "calories",
+                "protein_g",
+                "carbs_g",
+                "fiber_g",
+                "net_carbs_g",
+                "fat_g",
+              ],
+            },
+          },
         },
         required: [
           "meal_name",
@@ -105,7 +132,9 @@ const RESPONSE_SCHEMA = {
           "fat_g",
           "is_estimate",
           "is_planned",
+          "items",
         ],
+
       },
     },
   },
