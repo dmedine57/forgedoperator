@@ -6,6 +6,7 @@ import { Check, ArrowLeft, ArrowRight } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import { PLAN_DETAILS, TRIAL_DAYS } from '@/lib/stripeConfig';
+import { trackPlanClick } from '@/lib/analytics';
 
 const BASE = 'https://forgedoperator.com';
 
