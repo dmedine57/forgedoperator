@@ -609,6 +609,7 @@ export type Database = {
           id: string
           is_estimate: boolean
           is_planned: boolean
+          items: Json
           log_date: string
           meal_name: string
           meal_type: string
@@ -628,6 +629,7 @@ export type Database = {
           id?: string
           is_estimate?: boolean
           is_planned?: boolean
+          items?: Json
           log_date?: string
           meal_name: string
           meal_type?: string
@@ -647,6 +649,7 @@ export type Database = {
           id?: string
           is_estimate?: boolean
           is_planned?: boolean
+          items?: Json
           log_date?: string
           meal_name?: string
           meal_type?: string

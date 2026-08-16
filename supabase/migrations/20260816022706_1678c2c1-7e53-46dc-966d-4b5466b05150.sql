@@ -1,0 +1,1 @@
+ALTER TABLE public.macro_meals ADD COLUMN IF NOT EXISTS items jsonb NOT NULL DEFAULT '[]'::jsonb;
