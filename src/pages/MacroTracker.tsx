@@ -854,6 +854,17 @@ export default function MacroTracker() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Save ${m.meal_name} as a favorite meal`}
+                            disabled={favBusy === m.id}
+                            onClick={() => handleSaveFavorite(m.id)}
+                          >
+                            {favBusy === m.id
+                              ? <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                              : <Star className="w-4 h-4 text-muted-foreground" />}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             aria-label={`Edit ingredients for ${m.meal_name}`}
                             onClick={() =>
                               startEditItems(
