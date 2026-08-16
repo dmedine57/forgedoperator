@@ -28,8 +28,10 @@ export default function MacroTracker() {
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
   const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
-  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals } =
-    useMacroTracker(logDate);
+  const {
+    profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten,
+    updateMeal, updateMealItems, mergeMeals,
+  } = useMacroTracker(logDate);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
