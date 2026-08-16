@@ -370,11 +370,14 @@ export default function LandingPage() {
                     ))}
                   </ul>
                   <div className="flex flex-col sm:flex-row gap-4">
-                    <Button size="lg" className="font-mono text-base" onClick={() => navigate('/macro-tracker')}>
+                    <Button size="lg" className="font-mono text-base" onClick={() => {
+                      trackCtaClick('macro_tracker_promo', 'Learn More', { destination: '/macro-tracker' });
+                      navigate('/macro-tracker');
+                    }}>
                       Learn More
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
-                    <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => navigate('/login?tab=signup')}>
+                    <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => handlePrimaryCTA('macro_tracker_promo', 'Add Macro Tracker')}>
                       Add Macro Tracker
                     </Button>
                   </div>
