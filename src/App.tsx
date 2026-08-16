@@ -175,6 +175,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AnalyticsProvider />
           <AuthProvider>
             <AppRouter />
           </AuthProvider>
