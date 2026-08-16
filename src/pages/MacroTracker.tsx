@@ -14,8 +14,10 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   ArrowLeft, Camera, Send, Loader2, Trash2, Utensils, Flame, Check, Settings, Zap,
+  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -26,7 +28,7 @@ export default function MacroTracker() {
   const [searchParams] = useSearchParams();
   const { active, loading: addonLoading, refresh, startCheckout } = useMacroAddon();
   const [logDate, setLogDate] = useState(todayKey(deviceTimeZone()));
-  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten } =
+  const { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals } =
     useMacroTracker(logDate);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -36,6 +38,72 @@ export default function MacroTracker() {
   const [showSetup, setShowSetup] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Meal log UI state
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [selected, setSelected] = useState<string[]>([]);
+  const [combineName, setCombineName] = useState('');
+  const [combining, setCombining] = useState(false);
+
+  // Meal builder state
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderName, setBuilderName] = useState('');
+  const [builderType, setBuilderType] = useState<string>('lunch');
+  const [ingredients, setIngredients] = useState<string[]>(['', '']);
+
+  const toggleExpanded = (id: string) =>
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const handleCombine = async () => {
+    if (selected.length < 2) return;
+    setCombining(true);
+    try {
+      await mergeMeals(selected, combineName.trim() || 'Combined Meal');
+      toast.success('Combined into one meal.');
+      setSelected([]);
+      setCombineName('');
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not combine those entries.');
+    } finally {
+      setCombining(false);
+    }
+  };
+
+  const handleRename = async (id: string, current: string) => {
+    const next = window.prompt('Meal name', current);
+    if (!next || next.trim() === current) return;
+    try {
+      await updateMeal(id, { meal_name: next.trim().slice(0, 160) });
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not rename meal.');
+    }
+  };
+
+  const handleBuildMeal = () => {
+    const lines = ingredients.map((i) => i.trim()).filter(Boolean);
+    if (lines.length === 0) {
+      toast.error('Add at least one ingredient.');
+      return;
+    }
+    const name = builderName.trim();
+    const text = [
+      `Log this as ONE single meal (not separate entries) for ${builderType}.`,
+      name ? `Meal name: ${name}` : 'Pick a natural name for the combined dish.',
+      'Ingredients:',
+      ...lines.map((l) => `- ${l}`),
+      'Return one meal entry with each ingredient listed in items.',
+    ].join('\n');
+    sendToCoach(text);
+    setBuilderOpen(false);
+    setBuilderName('');
+    setIngredients(['', '']);
+  };
+
 
   useEffect(() => {
     if (searchParams.get('checkout') === 'success') {
