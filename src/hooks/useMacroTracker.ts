@@ -176,7 +176,19 @@ export function useMacroTracker(logDate: string) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<MacroProfile | null>(null);
   const [meals, setMeals] = useState<MacroMeal[]>([]);
+  const [favorites, setFavorites] = useState<MacroFavoriteMeal[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const loadFavorites = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('macro_favorite_meals' as never)
+      .select('*')
+      .eq('user_id', user.id)
+      .order('last_used_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false });
+    setFavorites((data as unknown as MacroFavoriteMeal[]) ?? []);
+  }, [user]);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -189,11 +201,12 @@ export function useMacroTracker(logDate: string) {
         .eq('user_id', user.id)
         .eq('log_date', logDate)
         .order('created_at', { ascending: true }),
+      loadFavorites(),
     ]);
     setProfile((p as MacroProfile | null) ?? null);
     setMeals(((m as unknown as MacroMeal[]) ?? []));
     setLoading(false);
-  }, [user, logDate]);
+  }, [user, logDate, loadFavorites]);
 
   useEffect(() => {
     load();
