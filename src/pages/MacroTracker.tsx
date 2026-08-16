@@ -32,6 +32,7 @@ export default function MacroTracker() {
   const {
     profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten,
     updateMeal, updateMealItems, mergeMeals,
+    favorites, saveFavorite, logFavorite, deleteFavorite, renameFavorite,
   } = useMacroTracker(logDate);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
