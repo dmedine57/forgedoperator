@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple, Star, Layers, SlidersHorizontal, Clock, Merge } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
+import { trackCtaClick } from '@/lib/analytics';
 
 const faqs = [
   {
