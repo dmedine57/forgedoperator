@@ -132,7 +132,13 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <Button className="w-full font-mono" onClick={() => navigate('/login?tab=signup')}>
+                <Button
+                  className="w-full font-mono"
+                  onClick={() => {
+                    trackPlanClick(plan.id, plan.name, 'pricing_page', plan.price);
+                    navigate('/login?tab=signup');
+                  }}
+                >
                   Start {TRIAL_DAYS}-Day Trial
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
