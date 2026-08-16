@@ -25,6 +25,22 @@ const faqs = [
   {
     question: 'Do I need the main Forged Operator app?',
     answer: 'Yes. The Macro Tracker is built inside Forged Operator and works alongside your training program, so your nutrition guidance matches your training load.'
+  },
+  {
+    question: 'Can I build one meal out of several ingredients?',
+    answer: 'Yes. A photo of a full plate is logged as a single meal with each ingredient listed underneath, and you can also build a meal manually from an ingredient list. Separately logged items can be combined into one meal at any time.'
+  },
+  {
+    question: 'Can I edit ingredient amounts after logging?',
+    answer: 'Yes. Open any meal breakdown and edit an ingredient\u2019s serving, calories, or macros, or scale it by 0.5x, 1.5x, or 2x. The meal totals and your daily totals recalculate instantly.'
+  },
+  {
+    question: 'Can I save meals I eat often?',
+    answer: 'Star any logged meal to save it as a favorite, then re-log it into breakfast, lunch, dinner, or a snack in one tap. Favorites can be renamed or deleted any time.'
+  },
+  {
+    question: 'When does my daily log reset?',
+    answer: 'At midnight in the time zone you select in Macro Tracker settings, so a late dinner stays on the correct day no matter where you are.'
   }
 ];
 
