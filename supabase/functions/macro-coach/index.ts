@@ -321,6 +321,20 @@ serve(async (req) => {
         };
         const allowed = ["breakfast", "lunch", "dinner", "snacks", "supplements"];
         const type = String(meal.meal_type ?? "snacks").toLowerCase();
+        const rawItems = Array.isArray(meal.items) ? meal.items : [];
+        const items = rawItems.slice(0, 30).map((it) => {
+          const item = it as Record<string, unknown>;
+          return {
+            name: String(item.name ?? "Item").slice(0, 120),
+            portion: item.portion ? String(item.portion).slice(0, 80) : null,
+            calories: num(item.calories),
+            protein_g: num(item.protein_g),
+            carbs_g: num(item.carbs_g),
+            fiber_g: num(item.fiber_g),
+            net_carbs_g: num(item.net_carbs_g),
+            fat_g: num(item.fat_g),
+          };
+        });
         return {
           user_id: user.id,
           log_date: today,
@@ -335,7 +349,9 @@ serve(async (req) => {
           fat_g: num(meal.fat_g),
           is_estimate: meal.is_estimate !== false,
           is_planned: meal.is_planned === true,
+          items,
         };
+
       });
 
       const { data: insertedRows, error: insertError } = await supabaseClient
