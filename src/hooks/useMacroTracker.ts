@@ -320,5 +320,5 @@ export function useMacroTracker(logDate: string) {
       { calories: 0, protein_g: 0, carbs_g: 0, fiber_g: 0, net_carbs_g: 0, fat_g: 0 }
     );
 
-  return { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, mergeMeals };
+  return { profile, meals, totals, loading, load, saveProfile, deleteMeal, markEaten, updateMeal, updateMealItems, mergeMeals };
 }
