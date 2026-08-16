@@ -203,7 +203,7 @@ serve(async (req) => {
       : new Date().toISOString().slice(0, 10);
     const { data: meals } = await supabaseClient
       .from("macro_meals")
-      .select("meal_type, meal_name, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_planned")
+      .select("id, meal_type, meal_name, calories, protein_g, carbs_g, fiber_g, net_carbs_g, fat_g, is_planned, items")
       .eq("user_id", user.id)
       .eq("log_date", today)
       .order("created_at", { ascending: true });
