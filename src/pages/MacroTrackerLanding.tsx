@@ -151,11 +151,12 @@ export default function MacroTrackerLanding() {
             The Forged Operator Macro Tracker, powered by <span className="text-foreground font-medium">Forged Fuel</span>, turns any meal into a macro log in seconds. Snap a photo, type it out, or ask for guidance — your nutrition finally keeps up with your training.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="font-mono text-base" onClick={() => navigate('/login?tab=signup')}>
+            <Button size="lg" className="font-mono text-base" onClick={() => handleAddonCta('hero', 'Add Macro Tracker')}>
               Add Macro Tracker
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => {
+              trackCtaClick('macro_tracker_hero', 'See How It Works');
               const el = document.getElementById('how-it-works');
               el?.scrollIntoView({ behavior: 'smooth' });
             }}>
