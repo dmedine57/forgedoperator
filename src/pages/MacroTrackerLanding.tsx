@@ -204,7 +204,8 @@ export default function MacroTrackerLanding() {
               { step: '01', title: 'Set your nutrition profile', description: 'Enter age, sex, body stats, goals, calorie and protein targets, dietary restrictions, and training schedule.' },
               { step: '02', title: 'Log meals by photo or text', description: 'Snap a picture of your food or type what you ate. Forged Fuel returns macros and saves the meal to your log.' },
               { step: '03', title: 'Watch your daily totals', description: 'See calories, protein, carbs, fiber, net carbs, and fat update in real time against your targets.' },
-              { step: '04', title: 'Ask for coaching', description: 'Get guidance on what to eat next, how to adjust portions, or how to hit your remaining macros for the day.' }
+              { step: '04', title: 'Fine-tune and reuse', description: 'Edit or scale ingredients, combine items into one meal, then star it as a favorite to re-log in one tap.' },
+              { step: '05', title: 'Ask for coaching', description: 'Get guidance on what to eat next, how to adjust portions, or how to hit your remaining macros for the day.' }
             ].map((item) => (
               <div key={item.step} className="flex gap-4 p-5 bg-card/30 rounded-lg border border-border/30">
                 <div className="flex-shrink-0">
