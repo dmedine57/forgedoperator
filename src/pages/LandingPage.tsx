@@ -424,7 +424,7 @@ export default function LandingPage() {
                     {benefit}
                   </li>)}
               </ul>
-              <Button className="w-full font-mono mt-4" onClick={handlePrimaryCTA}>
+              <Button className="w-full font-mono mt-4" onClick={() => handlePrimaryCTA('founder_access', 'Claim Your Spot')}>
                 Claim Your Spot
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
