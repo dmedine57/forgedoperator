@@ -128,7 +128,7 @@ export default function MacroTrackerLanding() {
             <AppLogo size="md" />
             <span className="font-mono font-bold tracking-wider text-lg">FORGED OPERATOR</span>
           </button>
-          <Button variant="outline" className="font-mono text-sm" onClick={() => navigate('/login?tab=signup')}>
+          <Button variant="outline" className="font-mono text-sm" onClick={() => handleAddonCta('nav', 'Get Started')}>
             Get Started
           </Button>
         </div>
