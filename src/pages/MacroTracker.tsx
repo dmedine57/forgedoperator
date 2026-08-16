@@ -730,11 +730,36 @@ export default function MacroTracker() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Edit ingredients for ${m.meal_name}`}
+                            onClick={() =>
+                              startEditItems(
+                                m.id,
+                                items.length > 0
+                                  ? items
+                                  : [{
+                                      name: m.meal_name,
+                                      portion: m.description ?? '',
+                                      calories: Number(m.calories || 0),
+                                      protein_g: Number(m.protein_g || 0),
+                                      carbs_g: Number(m.carbs_g || 0),
+                                      fiber_g: Number(m.fiber_g || 0),
+                                      net_carbs_g: Number(m.net_carbs_g || 0),
+                                      fat_g: Number(m.fat_g || 0),
+                                    }]
+                              )
+                            }
+                          >
+                            <Utensils className="w-4 h-4 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             aria-label={`Rename ${m.meal_name}`}
                             onClick={() => handleRename(m.id, m.meal_name)}
                           >
                             <Pencil className="w-4 h-4 text-muted-foreground" />
                           </Button>
+
                           {m.is_planned && (
                             <Button variant="ghost" size="icon" aria-label="Mark eaten" onClick={() => markEaten(m.id)}>
                               <Check className="w-4 h-4 text-primary" />
