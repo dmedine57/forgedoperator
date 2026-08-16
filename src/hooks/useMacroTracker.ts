@@ -50,6 +50,25 @@ export interface MacroMeal {
   created_at: string;
 }
 
+export interface MacroFavoriteMeal {
+  id: string;
+  meal_name: string;
+  meal_type: string;
+  description: string | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fiber_g: number;
+  net_carbs_g: number;
+  fat_g: number;
+  items: MacroMealItem[] | null;
+  use_count: number;
+  last_used_at: string | null;
+  created_at: string;
+}
+
+
+
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
 
