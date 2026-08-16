@@ -449,9 +449,21 @@ export default function LandingPage() {
               { q: 'Who builds Forged Operator?', a: 'Forged Operator is built and operated by Kilroy Applications.' },
             ].map((item, i) => (
               <Card key={i} className="bg-card/50 border-border/50">
-                <CardContent className="p-5 space-y-2">
-                  <h3 className="font-mono font-bold text-sm">{item.q}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{item.a}</p>
+                <CardContent className="p-0">
+                  <button
+                    type="button"
+                    onClick={() => handleFaqToggle(i, item.q)}
+                    aria-expanded={openFaq === i}
+                    className="w-full text-left p-5 flex items-start justify-between gap-4"
+                  >
+                    <h3 className="font-mono font-bold text-sm">{item.q}</h3>
+                    <ChevronRight
+                      className={`w-4 h-4 text-primary shrink-0 mt-0.5 transition-transform ${openFaq === i ? 'rotate-90' : ''}`}
+                    />
+                  </button>
+                  {openFaq === i && (
+                    <p className="text-muted-foreground text-sm leading-relaxed px-5 pb-5">{item.a}</p>
+                  )}
                 </CardContent>
               </Card>
             ))}
