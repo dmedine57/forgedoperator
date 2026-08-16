@@ -74,11 +74,14 @@ export default function LandingPage() {
                 Forged Operator is a structured training system for lifting, running, cycling, CrossFit, and hybrid athletes who want progress without burnout.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="font-mono text-base" onClick={handlePrimaryCTA}>
+                <Button size="lg" className="font-mono text-base" onClick={() => handlePrimaryCTA('hero', 'Start Training With Structure')}>
                   Start Training With Structure
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => scrollToSection('how-it-works')}>
+                <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => {
+                  trackCtaClick('hero', 'See How It Works');
+                  scrollToSection('how-it-works');
+                }}>
                   See How It Works
                 </Button>
               </div>
