@@ -18,7 +18,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   ArrowLeft, Camera, Send, Loader2, Trash2, Utensils, Flame, Check, Settings, Zap,
-  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil,
+  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil, Star,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
