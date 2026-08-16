@@ -694,6 +694,7 @@ export default function MacroTracker() {
                   </div>
                   {group.map((m) => {
                     const items = m.items ?? [];
+                    const draft = editing[m.id];
                     const isOpen = !!expanded[m.id];
                     return (
                       <div key={m.id} className="bg-background/50 rounded p-3 space-y-2">
