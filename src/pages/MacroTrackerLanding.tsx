@@ -74,6 +74,31 @@ const features = [
     icon: Apple,
     title: 'Dietary Aware',
     description: 'Add restrictions, preferences, and medical notes so recommendations fit your actual needs.'
+  },
+  {
+    icon: Layers,
+    title: 'Multi-Ingredient Meals',
+    description: 'One photo of a full plate logs as a single meal with every ingredient listed underneath, or build a meal by hand from an ingredient list.'
+  },
+  {
+    icon: SlidersHorizontal,
+    title: 'Ingredient Editor',
+    description: 'Adjust any ingredient\u2019s serving or macros, or scale it 0.5x, 1.5x, and 2x. Meal and daily totals recalculate instantly.'
+  },
+  {
+    icon: Merge,
+    title: 'Combine Logged Items',
+    description: 'Select separately logged foods and merge them into one meal so your log matches what you actually ate.'
+  },
+  {
+    icon: Star,
+    title: 'Favorite Meals',
+    description: 'Star meals you eat often and re-log them into any meal slot in one tap. Rename or delete favorites whenever you like.'
+  },
+  {
+    icon: Clock,
+    title: 'Time Zone Aware',
+    description: 'Pick your time zone so the daily log resets at your midnight and late meals never land on the wrong day.'
   }
 ];
 
