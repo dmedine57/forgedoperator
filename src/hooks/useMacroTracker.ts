@@ -222,6 +222,35 @@ export function useMacroTracker(logDate: string) {
     []
   );
 
+  /** Replace a meal's ingredient list and roll the meal totals back up from the items. */
+  const updateMealItems = useCallback(
+    async (id: string, items: MacroMealItem[]) => {
+      const round = (n: number) => Math.round(n * 10) / 10;
+      const sum = (key: keyof MacroMealItem) =>
+        round(items.reduce((acc, it) => acc + Number(it[key] || 0), 0));
+
+      const values = {
+        items,
+        calories: sum('calories'),
+        protein_g: sum('protein_g'),
+        carbs_g: sum('carbs_g'),
+        fiber_g: sum('fiber_g'),
+        net_carbs_g: sum('net_carbs_g'),
+        fat_g: sum('fat_g'),
+        description: items.map((i) => (i.portion ? `${i.name} (${i.portion})` : i.name)).join(', ').slice(0, 1000),
+      };
+
+      const { error } = await supabase
+        .from('macro_meals' as never)
+        .update(values as never)
+        .eq('id', id);
+      if (error) throw error;
+      setMeals((prev) => prev.map((meal) => (meal.id === id ? { ...meal, ...values } : meal)));
+    },
+    []
+  );
+
+
   /** Combine several logged entries into one meal that keeps each entry as an ingredient. */
   const mergeMeals = useCallback(
     async (ids: string[], mealName: string, mealType?: string) => {
