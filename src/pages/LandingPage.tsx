@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
@@ -7,9 +8,11 @@ import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import ReviewsSection from '@/components/ReviewsSection';
 import { VoiceRecruiterWidget } from '@/components/VoiceRecruiterWidget';
+import { trackCtaClick, trackFaqOpen } from '@/lib/analytics';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -18,13 +21,20 @@ export default function LandingPage() {
       });
     }
   };
-  const handlePrimaryCTA = () => {
-    // TODO: Add analytics event - landing_cta_click
+  const handlePrimaryCTA = (location: string, label: string) => {
+    trackCtaClick(location, label, { destination: '/login?tab=signup' });
     navigate('/login?tab=signup');
   };
   const handleTrackClick = (track: string) => {
-    // TODO: Add analytics event - landing_track_card_click with track name
+    trackCtaClick('track_card', track, { destination: `/tracks/${track}`, track });
     navigate(`/tracks/${track}`);
+  };
+  const handleFaqToggle = (index: number, question: string) => {
+    setOpenFaq((current) => {
+      if (current === index) return null;
+      trackFaqOpen(question, 'landing_page');
+      return index;
+    });
   };
   return <div className="min-h-screen bg-background text-foreground">
       <SEOHead
