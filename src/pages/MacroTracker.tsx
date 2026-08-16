@@ -86,6 +86,102 @@ export default function MacroTracker() {
     }
   };
 
+  // ---- Ingredient editor ----
+  const [editing, setEditing] = useState<Record<string, MacroMealItem[]>>({});
+  const [savingItems, setSavingItems] = useState<string | null>(null);
+
+  const startEditItems = (mealId: string, items: MacroMealItem[]) => {
+    setExpanded((prev) => ({ ...prev, [mealId]: true }));
+    setEditing((prev) => ({ ...prev, [mealId]: items.map((it) => ({ ...it })) }));
+  };
+
+  const cancelEditItems = (mealId: string) =>
+    setEditing((prev) => {
+      const next = { ...prev };
+      delete next[mealId];
+      return next;
+    });
+
+  const patchItem = (mealId: string, index: number, patch: Partial<MacroMealItem>) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).map((it, i) => (i === index ? { ...it, ...patch } : it)),
+    }));
+
+  /** Scale one ingredient's macros by a factor (e.g. 1.5 servings instead of 1). */
+  const scaleItem = (mealId: string, index: number, factor: number) => {
+    if (!Number.isFinite(factor) || factor <= 0) return;
+    const round = (n: number) => Math.round(n * 10) / 10;
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).map((it, i) =>
+        i === index
+          ? {
+              ...it,
+              calories: round(Number(it.calories || 0) * factor),
+              protein_g: round(Number(it.protein_g || 0) * factor),
+              carbs_g: round(Number(it.carbs_g || 0) * factor),
+              fiber_g: round(Number(it.fiber_g || 0) * factor),
+              net_carbs_g: round(Number(it.net_carbs_g || 0) * factor),
+              fat_g: round(Number(it.fat_g || 0) * factor),
+            }
+          : it
+      ),
+    }));
+  };
+
+  const removeItem = (mealId: string, index: number) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: (prev[mealId] ?? []).filter((_, i) => i !== index),
+    }));
+
+  const addItem = (mealId: string) =>
+    setEditing((prev) => ({
+      ...prev,
+      [mealId]: [
+        ...(prev[mealId] ?? []),
+        { name: '', portion: '', calories: 0, protein_g: 0, carbs_g: 0, fiber_g: 0, net_carbs_g: 0, fat_g: 0 },
+      ],
+    }));
+
+  const saveItems = async (mealId: string) => {
+    const draft = (editing[mealId] ?? [])
+      .filter((it) => it.name.trim())
+      .map((it) => ({
+        ...it,
+        name: it.name.trim().slice(0, 120),
+        portion: it.portion?.trim() ? it.portion.trim().slice(0, 80) : null,
+      }));
+    if (draft.length === 0) {
+      toast.error('A meal needs at least one ingredient.');
+      return;
+    }
+    setSavingItems(mealId);
+    try {
+      await updateMealItems(mealId, draft);
+      toast.success('Ingredients updated.');
+      cancelEditItems(mealId);
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not save ingredients.');
+    } finally {
+      setSavingItems(null);
+    }
+  };
+
+  const editorTotals = (items: MacroMealItem[]) =>
+    items.reduce(
+      (acc, it) => ({
+        calories: acc.calories + Number(it.calories || 0),
+        protein_g: acc.protein_g + Number(it.protein_g || 0),
+        carbs_g: acc.carbs_g + Number(it.carbs_g || 0),
+        fat_g: acc.fat_g + Number(it.fat_g || 0),
+      }),
+      { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+    );
+
+
   const handleBuildMeal = () => {
     const lines = ingredients.map((i) => i.trim()).filter(Boolean);
     if (lines.length === 0) {
