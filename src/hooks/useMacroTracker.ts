@@ -338,6 +338,96 @@ export function useMacroTracker(logDate: string) {
     [user, meals, logDate]
   );
 
+  /** Save an existing logged meal (or an ad-hoc payload) as a reusable favorite. */
+  const saveFavorite = useCallback(
+    async (meal: MacroMeal | Omit<MacroFavoriteMeal, 'id' | 'use_count' | 'last_used_at' | 'created_at'>, name?: string) => {
+      if (!user) return;
+      const { data, error } = await supabase
+        .from('macro_favorite_meals' as never)
+        .insert({
+          user_id: user.id,
+          meal_name: (name?.trim() || meal.meal_name || 'Saved meal').slice(0, 160),
+          meal_type: meal.meal_type || 'lunch',
+          description: meal.description ?? null,
+          calories: Number(meal.calories || 0),
+          protein_g: Number(meal.protein_g || 0),
+          carbs_g: Number(meal.carbs_g || 0),
+          fiber_g: Number(meal.fiber_g || 0),
+          net_carbs_g: Number(meal.net_carbs_g || 0),
+          fat_g: Number(meal.fat_g || 0),
+          items: meal.items ?? [],
+        } as never)
+        .select()
+        .maybeSingle();
+      if (error) throw error;
+      if (data) setFavorites((prev) => [data as unknown as MacroFavoriteMeal, ...prev]);
+    },
+    [user]
+  );
+
+  /** Log a saved favorite into the current day. */
+  const logFavorite = useCallback(
+    async (favoriteId: string, mealType?: string) => {
+      if (!user) return;
+      const fav = favorites.find((f) => f.id === favoriteId);
+      if (!fav) return;
+
+      const { data, error } = await supabase
+        .from('macro_meals' as never)
+        .insert({
+          user_id: user.id,
+          log_date: logDate,
+          meal_type: mealType || fav.meal_type,
+          meal_name: fav.meal_name,
+          description: fav.description,
+          calories: Number(fav.calories || 0),
+          protein_g: Number(fav.protein_g || 0),
+          carbs_g: Number(fav.carbs_g || 0),
+          fiber_g: Number(fav.fiber_g || 0),
+          net_carbs_g: Number(fav.net_carbs_g || 0),
+          fat_g: Number(fav.fat_g || 0),
+          is_estimate: true,
+          is_planned: false,
+          items: fav.items ?? [],
+        } as never)
+        .select()
+        .maybeSingle();
+      if (error) throw error;
+      if (data) setMeals((prev) => [...prev, data as unknown as MacroMeal]);
+
+      await supabase
+        .from('macro_favorite_meals' as never)
+        .update({ use_count: Number(fav.use_count || 0) + 1, last_used_at: new Date().toISOString() } as never)
+        .eq('id', favoriteId);
+      setFavorites((prev) =>
+        prev.map((f) =>
+          f.id === favoriteId
+            ? { ...f, use_count: Number(f.use_count || 0) + 1, last_used_at: new Date().toISOString() }
+            : f
+        )
+      );
+    },
+    [user, favorites, logDate]
+  );
+
+  const deleteFavorite = useCallback(async (id: string) => {
+    const { error } = await supabase.from('macro_favorite_meals' as never).delete().eq('id', id);
+    if (error) throw error;
+    setFavorites((prev) => prev.filter((f) => f.id !== id));
+  }, []);
+
+  const renameFavorite = useCallback(async (id: string, name: string) => {
+    const meal_name = name.trim().slice(0, 160);
+    if (!meal_name) return;
+    const { error } = await supabase
+      .from('macro_favorite_meals' as never)
+      .update({ meal_name } as never)
+      .eq('id', id);
+    if (error) throw error;
+    setFavorites((prev) => prev.map((f) => (f.id === id ? { ...f, meal_name } : f)));
+  }, []);
+
+
   const totals = meals
     .filter((m) => !m.is_planned)
     .reduce(
