@@ -88,6 +88,51 @@ export default function MacroTracker() {
     }
   };
 
+  // ---- Favorites ----
+  const [favBusy, setFavBusy] = useState<string | null>(null);
+  const [favsOpen, setFavsOpen] = useState(false);
+
+  const handleSaveFavorite = async (mealId: string) => {
+    const meal = meals.find((m) => m.id === mealId);
+    if (!meal) return;
+    setFavBusy(mealId);
+    try {
+      await saveFavorite(meal);
+      toast.success(`"${meal.meal_name}" saved to favorites.`);
+      setFavsOpen(true);
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not save favorite.');
+    } finally {
+      setFavBusy(null);
+    }
+  };
+
+  const handleLogFavorite = async (favId: string, mealType: string) => {
+    setFavBusy(favId);
+    try {
+      await logFavorite(favId, mealType);
+      toast.success('Logged from favorites.');
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not log that favorite.');
+    } finally {
+      setFavBusy(null);
+    }
+  };
+
+  const handleRenameFavorite = async (id: string, current: string) => {
+    const next = window.prompt('Favorite name', current);
+    if (!next || next.trim() === current) return;
+    try {
+      await renameFavorite(id, next);
+    } catch (e) {
+      console.error(e);
+      toast.error('Could not rename favorite.');
+    }
+  };
+
+
   // ---- Ingredient editor ----
   const [editing, setEditing] = useState<Record<string, MacroMealItem[]>>({});
   const [savingItems, setSavingItems] = useState<string | null>(null);
