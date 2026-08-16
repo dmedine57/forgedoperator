@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Utensils, Camera, MessageSquare, Target, Flame, Check, ArrowRight, Zap, Apple, Star, Layers, SlidersHorizontal, Clock, Merge } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
+import { trackCtaClick } from '@/lib/analytics';
 
 const faqs = [
   {
@@ -104,6 +105,10 @@ const features = [
 
 export default function MacroTrackerLanding() {
   const navigate = useNavigate();
+  const handleAddonCta = (location: string, label: string) => {
+    trackCtaClick(`macro_tracker_${location}`, label, { destination: '/login?tab=signup', product: 'macro_tracker_addon' });
+    navigate('/login?tab=signup');
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -128,7 +133,7 @@ export default function MacroTrackerLanding() {
             <AppLogo size="md" />
             <span className="font-mono font-bold tracking-wider text-lg">FORGED OPERATOR</span>
           </button>
-          <Button variant="outline" className="font-mono text-sm" onClick={() => navigate('/login?tab=signup')}>
+          <Button variant="outline" className="font-mono text-sm" onClick={() => handleAddonCta('nav', 'Get Started')}>
             Get Started
           </Button>
         </div>
@@ -151,11 +156,12 @@ export default function MacroTrackerLanding() {
             The Forged Operator Macro Tracker, powered by <span className="text-foreground font-medium">Forged Fuel</span>, turns any meal into a macro log in seconds. Snap a photo, type it out, or ask for guidance — your nutrition finally keeps up with your training.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="font-mono text-base" onClick={() => navigate('/login?tab=signup')}>
+            <Button size="lg" className="font-mono text-base" onClick={() => handleAddonCta('hero', 'Add Macro Tracker')}>
               Add Macro Tracker
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => {
+              trackCtaClick('macro_tracker_hero', 'See How It Works');
               const el = document.getElementById('how-it-works');
               el?.scrollIntoView({ behavior: 'smooth' });
             }}>
@@ -253,7 +259,7 @@ export default function MacroTrackerLanding() {
                   </li>
                 ))}
               </ul>
-              <Button className="w-full font-mono" size="lg" onClick={() => navigate('/login?tab=signup')}>
+              <Button className="w-full font-mono" size="lg" onClick={() => handleAddonCta('pricing_card', 'Add Macro Tracker')}>
                 Add Macro Tracker
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>

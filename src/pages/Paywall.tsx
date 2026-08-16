@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, isDevToolsEnabled } from '@/lib/supabase';
 import { PLAN_DETAILS, TRIAL_DAYS } from '@/lib/stripeConfig';
+import { trackPlanClick } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
@@ -68,8 +69,12 @@ export default function Paywall() {
 
   const handleSelectPlan = async (planId: string) => {
     if (!supabase || !user || processingPlan) return;
-    
+
+    const plan = PLAN_DETAILS.find((p) => p.id === planId);
+    trackPlanClick(planId, plan?.name ?? planId, 'paywall', plan?.price);
+
     setProcessingPlan(planId);
+    
     
     try {
       const { data, error } = await supabase.functions.invoke('create-checkout', {

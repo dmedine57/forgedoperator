@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import appScreenshot from '@/assets/app-screenshot.jpg';
@@ -7,9 +8,11 @@ import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import ReviewsSection from '@/components/ReviewsSection';
 import { VoiceRecruiterWidget } from '@/components/VoiceRecruiterWidget';
+import { trackCtaClick, trackFaqOpen } from '@/lib/analytics';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -18,13 +21,20 @@ export default function LandingPage() {
       });
     }
   };
-  const handlePrimaryCTA = () => {
-    // TODO: Add analytics event - landing_cta_click
+  const handlePrimaryCTA = (location: string, label: string) => {
+    trackCtaClick(location, label, { destination: '/login?tab=signup' });
     navigate('/login?tab=signup');
   };
   const handleTrackClick = (track: string) => {
-    // TODO: Add analytics event - landing_track_card_click with track name
+    trackCtaClick('track_card', track, { destination: `/tracks/${track}`, track });
     navigate(`/tracks/${track}`);
+  };
+  const handleFaqToggle = (index: number, question: string) => {
+    setOpenFaq((current) => {
+      if (current === index) return null;
+      trackFaqOpen(question, 'landing_page');
+      return index;
+    });
   };
   return <div className="min-h-screen bg-background text-foreground">
       <SEOHead
@@ -47,7 +57,10 @@ export default function LandingPage() {
             <AppLogo size="md" />
             <span className="font-mono font-bold tracking-wider text-lg">FORGED OPERATOR</span>
           </div>
-          <Button variant="outline" className="font-mono text-sm" onClick={() => navigate('/login')}>
+          <Button variant="outline" className="font-mono text-sm" onClick={() => {
+            trackCtaClick('nav', 'Log In', { destination: '/login' });
+            navigate('/login');
+          }}>
             Log In
           </Button>
         </div>
@@ -74,11 +87,14 @@ export default function LandingPage() {
                 Forged Operator is a structured training system for lifting, running, cycling, CrossFit, and hybrid athletes who want progress without burnout.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="font-mono text-base" onClick={handlePrimaryCTA}>
+                <Button size="lg" className="font-mono text-base" onClick={() => handlePrimaryCTA('hero', 'Start Training With Structure')}>
                   Start Training With Structure
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => scrollToSection('how-it-works')}>
+                <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => {
+                  trackCtaClick('hero', 'See How It Works');
+                  scrollToSection('how-it-works');
+                }}>
                   See How It Works
                 </Button>
               </div>
@@ -330,7 +346,10 @@ export default function LandingPage() {
             A dedicated 12-week program for anyone who wants to achieve Ranger-level fitness.
             Structured rucking, running, strength work, and field preparation — whether you're headed to selection or just want to train like you are.
           </p>
-          <Button size="lg" variant="outline" className="font-mono" onClick={() => window.open('https://rpa-prep.forgedoperator.com/', '_blank')}>
+          <Button size="lg" variant="outline" className="font-mono" onClick={() => {
+            trackCtaClick('ranger_prep', 'View the Program', { destination: 'https://rpa-prep.forgedoperator.com/' });
+            window.open('https://rpa-prep.forgedoperator.com/', '_blank');
+          }}>
             View the Program
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
@@ -370,11 +389,14 @@ export default function LandingPage() {
                     ))}
                   </ul>
                   <div className="flex flex-col sm:flex-row gap-4">
-                    <Button size="lg" className="font-mono text-base" onClick={() => navigate('/macro-tracker')}>
+                    <Button size="lg" className="font-mono text-base" onClick={() => {
+                      trackCtaClick('macro_tracker_promo', 'Learn More', { destination: '/macro-tracker' });
+                      navigate('/macro-tracker');
+                    }}>
                       Learn More
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
-                    <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => navigate('/login?tab=signup')}>
+                    <Button size="lg" variant="outline" className="font-mono text-base" onClick={() => handlePrimaryCTA('macro_tracker_promo', 'Add Macro Tracker')}>
                       Add Macro Tracker
                     </Button>
                   </div>
@@ -424,7 +446,7 @@ export default function LandingPage() {
                     {benefit}
                   </li>)}
               </ul>
-              <Button className="w-full font-mono mt-4" onClick={handlePrimaryCTA}>
+              <Button className="w-full font-mono mt-4" onClick={() => handlePrimaryCTA('founder_access', 'Claim Your Spot')}>
                 Claim Your Spot
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
@@ -449,9 +471,21 @@ export default function LandingPage() {
               { q: 'Who builds Forged Operator?', a: 'Forged Operator is built and operated by Kilroy Applications.' },
             ].map((item, i) => (
               <Card key={i} className="bg-card/50 border-border/50">
-                <CardContent className="p-5 space-y-2">
-                  <h3 className="font-mono font-bold text-sm">{item.q}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{item.a}</p>
+                <CardContent className="p-0">
+                  <button
+                    type="button"
+                    onClick={() => handleFaqToggle(i, item.q)}
+                    aria-expanded={openFaq === i}
+                    className="w-full text-left p-5 flex items-start justify-between gap-4"
+                  >
+                    <h3 className="font-mono font-bold text-sm">{item.q}</h3>
+                    <ChevronRight
+                      className={`w-4 h-4 text-primary shrink-0 mt-0.5 transition-transform ${openFaq === i ? 'rotate-90' : ''}`}
+                    />
+                  </button>
+                  {openFaq === i && (
+                    <p className="text-muted-foreground text-sm leading-relaxed px-5 pb-5">{item.a}</p>
+                  )}
                 </CardContent>
               </Card>
             ))}
@@ -470,7 +504,7 @@ export default function LandingPage() {
           </h2>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="font-mono text-base" onClick={handlePrimaryCTA}>
+            <Button size="lg" className="font-mono text-base" onClick={() => handlePrimaryCTA('final_cta', 'Create Your Account')}>
               Create Your Account
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
