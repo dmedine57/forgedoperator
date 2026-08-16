@@ -470,7 +470,7 @@ export default function LandingPage() {
           </h2>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="font-mono text-base" onClick={handlePrimaryCTA}>
+            <Button size="lg" className="font-mono text-base" onClick={() => handlePrimaryCTA('final_cta', 'Create Your Account')}>
               Create Your Account
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
