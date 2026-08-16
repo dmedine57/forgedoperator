@@ -47,7 +47,10 @@ export default function LandingPage() {
             <AppLogo size="md" />
             <span className="font-mono font-bold tracking-wider text-lg">FORGED OPERATOR</span>
           </div>
-          <Button variant="outline" className="font-mono text-sm" onClick={() => navigate('/login')}>
+          <Button variant="outline" className="font-mono text-sm" onClick={() => {
+            trackCtaClick('nav', 'Log In', { destination: '/login' });
+            navigate('/login');
+          }}>
             Log In
           </Button>
         </div>
