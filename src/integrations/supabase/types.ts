@@ -598,6 +598,63 @@ export type Database = {
         }
         Relationships: []
       }
+      macro_favorite_meals: {
+        Row: {
+          calories: number
+          carbs_g: number
+          created_at: string
+          description: string | null
+          fat_g: number
+          fiber_g: number
+          id: string
+          items: Json
+          last_used_at: string | null
+          meal_name: string
+          meal_type: string
+          net_carbs_g: number
+          protein_g: number
+          updated_at: string
+          use_count: number
+          user_id: string
+        }
+        Insert: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          description?: string | null
+          fat_g?: number
+          fiber_g?: number
+          id?: string
+          items?: Json
+          last_used_at?: string | null
+          meal_name: string
+          meal_type?: string
+          net_carbs_g?: number
+          protein_g?: number
+          updated_at?: string
+          use_count?: number
+          user_id: string
+        }
+        Update: {
+          calories?: number
+          carbs_g?: number
+          created_at?: string
+          description?: string | null
+          fat_g?: number
+          fiber_g?: number
+          id?: string
+          items?: Json
+          last_used_at?: string | null
+          meal_name?: string
+          meal_type?: string
+          net_carbs_g?: number
+          protein_g?: number
+          updated_at?: string
+          use_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       macro_meals: {
         Row: {
           calories: number
