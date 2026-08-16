@@ -330,7 +330,10 @@ export default function LandingPage() {
             A dedicated 12-week program for anyone who wants to achieve Ranger-level fitness.
             Structured rucking, running, strength work, and field preparation — whether you're headed to selection or just want to train like you are.
           </p>
-          <Button size="lg" variant="outline" className="font-mono" onClick={() => window.open('https://rpa-prep.forgedoperator.com/', '_blank')}>
+          <Button size="lg" variant="outline" className="font-mono" onClick={() => {
+            trackCtaClick('ranger_prep', 'View the Program', { destination: 'https://rpa-prep.forgedoperator.com/' });
+            window.open('https://rpa-prep.forgedoperator.com/', '_blank');
+          }}>
             View the Program
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
