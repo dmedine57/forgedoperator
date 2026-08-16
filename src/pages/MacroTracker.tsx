@@ -599,6 +599,84 @@ export default function MacroTracker() {
           </CardContent>
         </Card>
 
+        {/* Favorite meals */}
+        <Card className="bg-card/50 border-border/50">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle className="font-mono text-sm flex items-center gap-2">
+                  <Star className="w-4 h-4 text-primary" /> FAVORITE MEALS
+                  <span className="text-[10px] text-muted-foreground">{favorites.length}</span>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Save any logged meal with the star, then re-log it in one tap.
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="font-mono text-xs"
+                onClick={() => setFavsOpen((o) => !o)}
+              >
+                {favsOpen ? 'CLOSE' : 'OPEN'}
+              </Button>
+            </div>
+          </CardHeader>
+          {favsOpen && (
+            <CardContent className="space-y-2">
+              {favorites.length === 0 && (
+                <p className="font-mono text-xs text-muted-foreground">
+                  No favorites yet. Tap the star on a logged meal to save it here.
+                </p>
+              )}
+              {favorites.map((f) => (
+                <div key={f.id} className="bg-background/50 rounded p-3 space-y-2">
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-mono text-sm truncate">{f.meal_name}</div>
+                      <div className="font-mono text-xs text-muted-foreground">
+                        {r(f.calories)} cal · {r(f.protein_g)}P · {r(f.carbs_g)}C · {r(f.fat_g)}Fat
+                        {f.items && f.items.length > 0 && <span> · {f.items.length} items</span>}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Rename favorite ${f.meal_name}`}
+                      onClick={() => handleRenameFavorite(f.id, f.meal_name)}
+                    >
+                      <Pencil className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove favorite ${f.meal_name}`}
+                      onClick={() => deleteFavorite(f.id)}
+                    >
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {MEAL_TYPES.map((t) => (
+                      <Button
+                        key={t}
+                        size="sm"
+                        variant={t === f.meal_type ? 'default' : 'outline'}
+                        className="font-mono text-[10px] capitalize"
+                        disabled={favBusy === f.id}
+                        onClick={() => handleLogFavorite(f.id, t)}
+                      >
+                        {favBusy === f.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Plus className="w-3 h-3 mr-1" />{t}</>}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          )}
+        </Card>
+
+
         {/* Meal builder */}
         <Card className="bg-card/50 border-border/50">
           <CardHeader className="pb-2">
