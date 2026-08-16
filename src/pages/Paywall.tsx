@@ -68,8 +68,12 @@ export default function Paywall() {
 
   const handleSelectPlan = async (planId: string) => {
     if (!supabase || !user || processingPlan) return;
-    
+
+    const plan = PLAN_DETAILS.find((p) => p.id === planId);
+    trackPlanClick(planId, plan?.name ?? planId, 'paywall', plan?.price);
+
     setProcessingPlan(planId);
+    
     
     try {
       const { data, error } = await supabase.functions.invoke('create-checkout', {
