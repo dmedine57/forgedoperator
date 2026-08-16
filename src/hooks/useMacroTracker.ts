@@ -21,6 +21,17 @@ export interface MacroProfile {
 
 }
 
+export interface MacroMealItem {
+  name: string;
+  portion: string | null;
+  calories: number;
+  protein_g: number;
+  carbs_g: number;
+  fiber_g: number;
+  net_carbs_g: number;
+  fat_g: number;
+}
+
 export interface MacroMeal {
   id: string;
   log_date: string;
@@ -35,8 +46,10 @@ export interface MacroMeal {
   fat_g: number;
   is_estimate: boolean;
   is_planned: boolean;
+  items: MacroMealItem[] | null;
   created_at: string;
 }
+
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks', 'supplements'] as const;
 
