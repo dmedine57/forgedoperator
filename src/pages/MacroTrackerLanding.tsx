@@ -253,7 +253,7 @@ export default function MacroTrackerLanding() {
                   </li>
                 ))}
               </ul>
-              <Button className="w-full font-mono" size="lg" onClick={() => navigate('/login?tab=signup')}>
+              <Button className="w-full font-mono" size="lg" onClick={() => handleAddonCta('pricing_card', 'Add Macro Tracker')}>
                 Add Macro Tracker
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
