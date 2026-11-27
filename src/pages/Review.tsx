@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -57,7 +57,7 @@ export default function Review() {
       return;
     }
 
-    if (!user) return;
+    if (!user || !supabase) return;
 
     setSubmitting(true);
     const { error } = await supabase.from('reviews').insert({

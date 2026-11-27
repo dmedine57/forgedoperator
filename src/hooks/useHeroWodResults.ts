@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 
 export interface HeroWodResult {
@@ -23,7 +23,10 @@ export function useHeroWodResults() {
   const [loading, setLoading] = useState(true);
 
   const fetchResults = useCallback(async () => {
-    if (!user) return;
+    if (!user || !supabase) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const { data, error } = await supabase
       .from('hero_wod_results')
@@ -39,7 +42,7 @@ export function useHeroWodResults() {
   }, [fetchResults]);
 
   const addResult = async (input: Omit<HeroWodResult, 'id' | 'user_id' | 'created_at'>) => {
-    if (!user) return false;
+    if (!user || !supabase) return false;
     const { error } = await supabase.from('hero_wod_results').insert({
       ...input,
       user_id: user.id,
@@ -50,6 +53,7 @@ export function useHeroWodResults() {
   };
 
   const deleteResult = async (id: string) => {
+    if (!supabase) return false;
     const { error } = await supabase.from('hero_wod_results').delete().eq('id', id);
     if (error) return false;
     await fetchResults();
