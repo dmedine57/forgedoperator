@@ -8,6 +8,13 @@
       "when": 1795819514444,
       "tag": "0000_fresh_cloud_admin_access",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795819673529,
+      "tag": "0001_restrict_cloud_admin_default_grants",
+      "breakpoints": true
     }
   ]
 }
