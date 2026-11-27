@@ -71,33 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if ((status === 'TRIAL' || status === 'trialing') && subscriptionData.trial_ends_at) {
         const trialEndDate = new Date(subscriptionData.trial_ends_at);
         if (new Date() > trialEndDate) {
-          // Trial expired - update status
-          const { data: updatedSub } = await supabase
-            .from('subscription_status')
-            .update({ status: 'INACTIVE', updated_at: new Date().toISOString() })
-            .eq('user_id', userId)
-            .select(SUB_COLS)
-            .single();
-          setSubscription((updatedSub as SubscriptionRecord) || { ...(subscriptionData as SubscriptionRecord), status: 'INACTIVE' });
+          // Paid access is read-only in the browser; services reconcile expiry.
+          setSubscription({ ...(subscriptionData as SubscriptionRecord), status: 'INACTIVE' });
           return;
         }
       }
       setSubscription(subscriptionData as SubscriptionRecord);
-    } else {
-      // Create INACTIVE subscription row for new users (they must go through paywall)
-      const { data: newSub, error } = await supabase
-        .from('subscription_status')
-        .insert({ 
-          user_id: userId, 
-          status: 'INACTIVE',
-        })
-        .select(SUB_COLS)
-        .single();
-
-      if (!error && newSub) {
-        setSubscription(newSub as SubscriptionRecord);
-      }
-    }
+    } else setSubscription(null);
   };
 
   const refreshProfile = async () => {
@@ -162,14 +142,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // INITIAL load: await all data before clearing the loading state
     const initializeAuth = async () => {
       try {
+        const { data: { user: verifiedUser } } = await supabase.auth.getUser();
         const { data: { session } } = await supabase.auth.getSession();
         if (!isMounted) return;
 
         setSession(session);
-        setUser(session?.user ?? null);
+        setUser(verifiedUser);
 
-        if (session?.user) {
-          await fetchProfile(session.user.id);
+        if (verifiedUser) {
+          await fetchProfile(verifiedUser.id);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -242,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: new Error('Supabase not configured') };
     }
 
-    const redirectUrl = `${window.location.origin}/auth`;
+    const redirectUrl = `${window.location.origin}/reset-password`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: redirectUrl,
     });

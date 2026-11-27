@@ -1,5 +1,5 @@
 # Backend connection
 
-- Existing customer data features must use the same client as `useAuth` (`@/lib/supabase`) until the account/data migration is verified, because mixing backend clients separates sessions from their records.
-- Fresh Cloud admin access is isolated at `/admin`, `/admin/login`, and `/reset-password` using the generated Cloud client outside the legacy AuthProvider; the owner explicitly approved a separate account, not a customer migration.
+- All account and data features share the generated Cloud client through `@/lib/supabase` for compatibility; the owner approved a fresh main-app setup, not recovery or migration of original records.
+- Admin account screens at `/admin` and `/admin/login` and the public password reset page run outside the main AuthProvider to avoid onboarding or subscription redirects during account recovery.
 - Cloud admin roles are granted only by a protected, one-time invitation after mailbox verification; client metadata and client-side email checks never grant permissions.

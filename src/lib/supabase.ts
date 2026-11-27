@@ -1,57 +1,16 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { SupabaseClient } from "@supabase/supabase-js";
+import { supabase as cloudClient } from '@/integrations/supabase/client';
 
 // Environment check for dev tools
 export const isDevToolsEnabled = 
   import.meta.env.DEV === true || 
   import.meta.env.VITE_ENABLE_DEV_TOOLS === 'true';
 
-// DEV-only localStorage keys
-const DEV_SUPABASE_URL_KEY = 'DEV_SUPABASE_URL';
-const DEV_SUPABASE_ANON_KEY_KEY = 'DEV_SUPABASE_ANON_KEY';
-
-function getDevConfig() {
-  // Only allow localStorage override in dev mode
-  if (!isDevToolsEnabled) return { url: '', anonKey: '' };
-  if (typeof window === 'undefined') return { url: '', anonKey: '' };
-  return {
-    url: (localStorage.getItem(DEV_SUPABASE_URL_KEY) || '').trim(),
-    anonKey: (localStorage.getItem(DEV_SUPABASE_ANON_KEY_KEY) || '').trim(),
-  };
-}
-
-// Hardcoded Supabase config (anon key is public/publishable)
-const SUPABASE_URL = "https://gagrfdeyvuuhrmxcnoiy.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhZ3JmZGV5dnV1aHJteGNub2l5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5NTM3ODEsImV4cCI6MjA4MjUyOTc4MX0.nq4bgIIUOnBf3FOD3-Rl4i2ZIcjpkzTJIz7Mbuj9VpY";
-
-// Try hardcoded values first, then env vars, then localStorage (DEV only)
-const envUrl = (import.meta.env.VITE_SUPABASE_URL ?? "").trim();
-const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? "").trim();
-
-const devConfig = getDevConfig();
-const supabaseUrl = SUPABASE_URL || envUrl || devConfig.url;
-const supabaseAnonKey = SUPABASE_ANON_KEY || envAnonKey || devConfig.anonKey;
-
-// Track which source we're using
-export const configSource: 'hardcoded' | 'env' | 'localStorage' | 'none' = 
-  (SUPABASE_URL && SUPABASE_ANON_KEY) ? 'hardcoded' :
-  (envUrl && envAnonKey) ? 'env' : 
-  (devConfig.url && devConfig.anonKey) ? 'localStorage' : 
-  'none';
-
-// Check if we're in a misconfigured production state
-export const isProductionMisconfigured = 
-  !isDevToolsEnabled && configSource === 'none';
-
-// Avoid crashing the app if config is missing/malformed
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl &&
-    (supabaseUrl.startsWith("http://") || supabaseUrl.startsWith("https://")) &&
-    supabaseAnonKey
-);
-
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
+// Compatibility export: every app feature now shares the generated Cloud session.
+export const isSupabaseConfigured = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+export const configSource: string = isSupabaseConfigured ? 'env' : 'none';
+export const isProductionMisconfigured = !isDevToolsEnabled && !isSupabaseConfigured;
+export const supabase: SupabaseClient = cloudClient;
 
 export type AppRole = "admin" | "operator";
 

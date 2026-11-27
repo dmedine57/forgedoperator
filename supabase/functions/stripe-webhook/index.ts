@@ -21,8 +21,7 @@ serve(async (req) => {
   
   logStep("Config check", { 
     hasStripeKey: !!stripeKey, 
-    hasWebhookSecret: !!webhookSecret,
-    webhookSecretPrefix: webhookSecret?.substring(0, 10) + "..."
+    hasWebhookSecret: !!webhookSecret
   });
   
   if (!stripeKey || !webhookSecret) {
@@ -163,6 +162,17 @@ async function updateSubscriptionStatus(
   // Get plan key from product ID
   const productId = subscription.items.data[0]?.price?.product as string | undefined;
   const planKey = productId ? (PRODUCT_TO_PLAN[productId] || null) : null;
+  // Macro purchases have their own entitlement and never overwrite training access.
+  if (!planKey) {
+    if (subscription.items.data.some(item => item.price.id === 'price_1U2aujHfxNYUV7BJ3uCRpqZp')) {
+      const { error } = await supabaseAdmin.from('macro_addon_status').upsert({
+        user_id: userId,
+        status: ['active', 'trialing'].includes(subscription.status) ? 'ACTIVE' : 'INACTIVE',
+      }, { onConflict: 'user_id' });
+      if (error) throw error;
+    }
+    return;
+  }
 
   // Map Stripe subscription status to our status
   let status: string;
@@ -181,8 +191,10 @@ async function updateSubscriptionStatus(
     : null;
 
   // Guard against missing/undefined timestamps (prevents "Invalid time value")
-  const currentPeriodEnd = typeof subscription.current_period_end === "number"
-    ? new Date(subscription.current_period_end * 1000).toISOString()
+  const periodEnd = (subscription.items.data[0] as unknown as { current_period_end?: number })?.current_period_end
+    ?? (subscription as unknown as { current_period_end?: number }).current_period_end;
+  const currentPeriodEnd = typeof periodEnd === "number"
+    ? new Date(periodEnd * 1000).toISOString()
     : null;
 
   // Use upsert to avoid race conditions with concurrent check-subscription writes
@@ -207,6 +219,7 @@ async function updateSubscriptionStatus(
 
   if (error) {
     logStep("ERROR upserting subscription_status", { error: error.message });
+    throw error;
   } else {
     logStep("Subscription status upserted", { userId, status, planKey });
   }

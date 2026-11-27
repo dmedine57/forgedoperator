@@ -183,7 +183,8 @@ export default function CloudAdmin() {
                     <Button type="submit" disabled={busy}><Save className="mr-2 h-4 w-4" />{busy ? 'Saving…' : 'Save Profile'}</Button>
                   </form>
                 </CardContent></Card>
-                <Alert><AlertDescription>Original customer accounts, meals, subscriptions, and management screens have not been transferred to this Cloud account.</AlertDescription></Alert>
+                <Button asChild className="w-full"><Link to="/week">Open Training App</Link></Button>
+                <Alert><AlertDescription>This is a fresh Cloud setup. Original meals and training history have not been restored.</AlertDescription></Alert>
                 <Button variant="outline" onClick={signOut} disabled={busy}><LogOut className="mr-2 h-4 w-4" /> Sign Out</Button>
               </>
             ) : user ? (

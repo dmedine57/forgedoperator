@@ -8,4 +8,6 @@
 # Restore main app access
 
 - [x] Reproduce normal sign-in failure: the original account service no longer resolves.
-- [ ] Restore main sign-in, training, nutrition, and subscription access (waiting for the owner's choice between a fresh Cloud setup and original-data recovery).
+- [ ] Restore Cloud schema for fresh profiles, training, nutrition, and subscription records (approved fresh setup; old-data recovery remains separate).
+- [ ] Switch all main-app account and data access to the same Cloud client.
+- [ ] Deploy required payment and nutrition services and verify signed-in training and meal logging.

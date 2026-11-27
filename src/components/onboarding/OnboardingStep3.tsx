@@ -463,9 +463,10 @@ export default function OnboardingStep3({
                     ? 'bg-primary/10 border-primary/50'
                     : 'border-border/50 hover:border-primary/30 hover:bg-card'
                 }`}
-                onClick={() => toggleEquipment(option.id)}
+                onClick={(event) => { if (!(event.target as Element).closest('label, button')) toggleEquipment(option.id); }}
               >
                 <Checkbox
+                  onClick={(event) => event.stopPropagation()}
                   id={`equipment-${option.id}`}
                   checked={isSelected}
                   onCheckedChange={() => toggleEquipment(option.id)}
@@ -502,9 +503,10 @@ export default function OnboardingStep3({
                     ? 'bg-primary/10 border-primary/50'
                     : 'border-border/50 hover:border-primary/30 hover:bg-card'
                 }`}
-                onClick={() => toggleLimitation(option.id)}
+                onClick={(event) => { if (!(event.target as Element).closest('label, button')) toggleLimitation(option.id); }}
               >
                 <Checkbox
+                  onClick={(event) => event.stopPropagation()}
                   id={`limitation-${option.id}`}
                   checked={isSelected}
                   onCheckedChange={() => toggleLimitation(option.id)}

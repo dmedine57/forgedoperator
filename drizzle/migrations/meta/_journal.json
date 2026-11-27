@@ -15,6 +15,13 @@
       "when": 1795819673529,
       "tag": "0001_restrict_cloud_admin_default_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795820167306,
+      "tag": "0002_restore_fresh_main_app_schema",
+      "breakpoints": true
     }
   ]
 }

@@ -138,9 +138,10 @@ export default function OnboardingStep2({
                     ? 'bg-primary/10 border-primary/50'
                     : 'border-border/50 hover:border-primary/30 hover:bg-card'
                 }`}
-                onClick={() => toggleActivity(activity.id)}
+                onClick={(event) => { if (!(event.target as Element).closest('label, button')) toggleActivity(activity.id); }}
               >
                 <Checkbox
+                  onClick={(event) => event.stopPropagation()}
                   id={activity.id}
                   checked={isSelected}
                   onCheckedChange={() => toggleActivity(activity.id)}

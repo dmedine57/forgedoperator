@@ -44,6 +44,7 @@ import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
 import Review from "./pages/Review";
 import CloudAdmin from "./pages/CloudAdmin";
+import PasswordReset from "./pages/PasswordReset";
 
 
 
@@ -172,8 +173,8 @@ function AppRouter() {
 
 function AccountRoutes() {
   const { pathname } = useLocation();
-  // Fresh admin accounts must not initialize or depend on the legacy auth service.
-  if (pathname === '/admin' || pathname === '/admin/login' || pathname === '/reset-password') {
+  if (pathname === '/reset-password') return <PasswordReset />;
+  if (pathname === '/admin' || pathname === '/admin/login') {
     return <CloudAdmin />;
   }
   return <AuthProvider><AppRouter /></AuthProvider>;

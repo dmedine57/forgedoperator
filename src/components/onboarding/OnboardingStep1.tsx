@@ -75,9 +75,10 @@ export default function OnboardingStep1({
                     ? 'opacity-40 cursor-not-allowed border-border/30'
                     : 'border-border/50 hover:border-primary/30 hover:bg-card'
                 }`}
-                onClick={() => !isDisabled && toggleObjective(obj.id)}
+                onClick={(event) => { if (!(event.target as Element).closest('label, button') && !isDisabled) toggleObjective(obj.id); }}
               >
                 <Checkbox
+                  onClick={(event) => event.stopPropagation()}
                   id={obj.id}
                   checked={isSelected}
                   disabled={isDisabled}

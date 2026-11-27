@@ -68,7 +68,7 @@ serve(async (req) => {
       logStep("Found existing customer", { customerId });
     }
 
-    const origin = req.headers.get("origin") || "https://gagrfdeyvuuhrmxcnoiy.lovableproject.com";
+    const origin = req.headers.get("origin") || "https://forgedoperator.com";
     
     // Build subscription_data - only include trial if user hasn't used it
     const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
