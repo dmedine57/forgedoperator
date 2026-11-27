@@ -37,6 +37,7 @@ const USER_TABLES: string[] = [
   "event_results",
   "hero_wod_results",
   "exercise_progress",
+  "macro_favorite_meals",
   "macro_meals",
   "macro_profiles",
   "macro_addon_status",

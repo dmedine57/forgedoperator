@@ -1,0 +1,2 @@
+ALTER TABLE public.mission_debriefs ADD CONSTRAINT mission_debriefs_user_workout_key UNIQUE (user_id, workout_log_id);
+ALTER TABLE public.review_request_log ADD CONSTRAINT review_request_log_user_key UNIQUE (user_id);

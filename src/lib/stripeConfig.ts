@@ -3,7 +3,7 @@
 
 export const STRIPE_PRICES = {
   monthly: 'price_1SjvFOHfxNYUV7BJ3orSDTl8',
-  quarterly: 'price_1SjvFdHfxNYUV7BJz3rMaBa3',
+  quarterly: 'price_1SkFO9HfxNYUV7BJyHJtvUnd',
   yearly: 'price_1SjvFqHfxNYUV7BJsR4ZGSlN',
 } as const;
 
