@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795819514444,
+      "tag": "0000_fresh_cloud_admin_access",
+      "breakpoints": true
+    }
+  ]
 }

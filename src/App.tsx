@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AnalyticsProvider from "@/components/AnalyticsProvider";
 import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
@@ -43,6 +43,7 @@ import Glossary from "./pages/Glossary";
 import GlossaryTerm from "./pages/GlossaryTerm";
 import NotFound from "./pages/NotFound";
 import Review from "./pages/Review";
+import CloudAdmin from "./pages/CloudAdmin";
 
 
 
@@ -169,6 +170,15 @@ function AppRouter() {
   );
 }
 
+function AccountRoutes() {
+  const { pathname } = useLocation();
+  // Fresh admin accounts must not initialize or depend on the legacy auth service.
+  if (pathname === '/admin' || pathname === '/admin/login' || pathname === '/reset-password') {
+    return <CloudAdmin />;
+  }
+  return <AuthProvider><AppRouter /></AuthProvider>;
+}
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -177,9 +187,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AnalyticsProvider />
-          <AuthProvider>
-            <AppRouter />
-          </AuthProvider>
+          <AccountRoutes />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
