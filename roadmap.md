@@ -11,3 +11,8 @@
 - [x] Restore Cloud schema for fresh profiles, training, nutrition, and subscription records (approved fresh setup; old-data recovery remains separate).
 - [x] Switch all main-app account and data access to the same Cloud client.
 - [x] Deploy required payment and nutrition services and verify signed-in training and meal logging.
+
+# Android app logo
+
+- [x] Prepare matching regular and adaptive Android launcher icons and a local update command.
+- [x] Verify generated Android icons and provide emulator reinstall instructions (local reinstall is required to update the user's installed app).
