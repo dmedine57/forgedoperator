@@ -12,6 +12,17 @@ const config: CapacitorConfig = {
   appId: 'com.forgedoperator.app',
   appName: 'Forged Operator',
   webDir: 'dist',
+  plugins: {
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 800,
+      launchFadeOutDuration: 200,
+      showSpinner: false,
+      backgroundColor: '#1a1a2e',
+      androidSplashResourceName: 'fo_launch_background',
+      androidScaleType: 'CENTER_INSIDE',
+    },
+  },
   ...(useLiveReload
     ? {
         server: {

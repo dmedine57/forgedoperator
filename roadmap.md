@@ -16,3 +16,8 @@
 
 - [x] Prepare matching regular and adaptive Android launcher icons and a local update command.
 - [x] Verify generated Android icons and provide emulator reinstall instructions (local reinstall is required to update the user's installed app).
+
+# Android launch screen
+
+- [x] Add branded native launch theme and safe logo sizing for Android versions.
+- [x] Verify generated resources and document local installation and cold-start testing (actual emulator launch requires the user's local reinstall).
