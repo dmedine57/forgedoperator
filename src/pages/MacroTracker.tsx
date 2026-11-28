@@ -8,6 +8,7 @@ import {
   type MacroMealItem,
 } from '@/hooks/useMacroTracker';
 import { Button } from '@/components/ui/button';
+import { isNativeApp } from '@/lib/platform';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,7 +19,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   ArrowLeft, Camera, Send, Loader2, Trash2, Utensils, Flame, Check, Settings, Zap,
-  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil, Star,
+  ChevronDown, ChevronRight, Layers, Plus, X, ChefHat, Pencil, Star, Globe,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -418,6 +419,8 @@ export default function MacroTracker() {
               <Button className="w-full font-mono" onClick={handleUnlock} disabled={checkingOut}>
                 {checkingOut ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> LOADING...</>
+                ) : isNativeApp() ? (
+                  <><Globe className="w-4 h-4 mr-2" /> OPEN THE WEBSITE TO UNLOCK</>
                 ) : (
                   <><Zap className="w-4 h-4 mr-2" /> UNLOCK FOR $7/MO</>
                 )}

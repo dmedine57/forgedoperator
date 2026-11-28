@@ -3,10 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, isDevToolsEnabled } from '@/lib/supabase';
 import { PLAN_DETAILS, TRIAL_DAYS } from '@/lib/stripeConfig';
+import { isNativeApp, openWebsitePage } from '@/lib/platform';
 import { trackPlanClick } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check, Zap, Clock, Loader2, AlertCircle } from 'lucide-react';
+import { Check, Zap, Clock, Loader2, AlertCircle, Globe } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import DebugLogoTrigger from '@/components/DebugLogoTrigger';
 import OperatorDebugPanel from '@/components/OperatorDebugPanel';
@@ -20,6 +21,7 @@ export default function Paywall() {
   const [refreshingAccess, setRefreshingAccess] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const nativeApp = isNativeApp();
   
   // Check if user has an expired subscription (had trial or was active before)
   const hasExpiredSubscription = subscription?.status === 'INACTIVE' || 
@@ -193,28 +195,47 @@ export default function Paywall() {
                   </li>
                 ))}
               </ul>
-              <Button
-                onClick={() => handleSelectPlan(plan.id)}
-                className="w-full font-mono"
-                variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
-                disabled={!!processingPlan}
-              >
-                {processingPlan === plan.id ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    LOADING...
-                  </>
-                ) : (
-                  <>
-                    <Zap className="w-4 h-4 mr-2" />
-                    {hasExpiredSubscription ? 'SUBSCRIBE' : 'START FREE TRIAL'}
-                  </>
-                )}
-              </Button>
+              {!nativeApp && (
+                <Button
+                  onClick={() => handleSelectPlan(plan.id)}
+                  className="w-full font-mono"
+                  variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
+                  disabled={!!processingPlan}
+                >
+                  {processingPlan === plan.id ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      LOADING...
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-4 h-4 mr-2" />
+                      {hasExpiredSubscription ? 'SUBSCRIBE' : 'START FREE TRIAL'}
+                    </>
+                  )}
+                </Button>
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {nativeApp && (
+        <div className="w-full max-w-md z-10 mb-6 space-y-3 bg-card/80 backdrop-blur-sm border border-primary/40 rounded-lg p-4">
+          <p className="text-xs font-mono text-muted-foreground text-center">
+            Subscriptions are managed on the Forged Operator website. Open it, start
+            your {TRIAL_DAYS}-day free trial, then come back here and tap
+            &ldquo;Refresh access&rdquo; to unlock the app.
+          </p>
+          <Button
+            className="w-full font-mono"
+            onClick={() => openWebsitePage('/pricing')}
+          >
+            <Globe className="w-4 h-4 mr-2" />
+            SUBSCRIBE ON FORGEDOPERATOR.COM
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-col items-center gap-3 z-10">
         <Button

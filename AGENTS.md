@@ -5,3 +5,4 @@
 - Cloud admin roles are granted only by a protected, one-time invitation after mailbox verification; client metadata and client-side email checks never grant permissions.
 - Generate native Android launcher icons with `npm run icons:android` from the dedicated `resources/android-icons` inputs; native launcher resources are separate from website metadata, and icon updates must not regenerate splash screens or the web manifest.
 - Apply native Android launch branding with `npm run launch:android`; generate density-aware logo resources and the compatible system splash theme separately so launcher icons and web metadata remain untouched.
+- Native builds must never start a checkout: gate every purchase control behind `isNativeApp()` in `src/lib/platform.ts` and send people to the public website with `openWebsitePage`; open any outside link through `openExternalUrl` so installed apps hand off to the system browser.

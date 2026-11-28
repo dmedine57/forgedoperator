@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isNativeApp, openWebsitePage } from '@/lib/platform';
 
 export interface MacroProfile {
   user_id: string;
@@ -162,6 +163,11 @@ export function useMacroAddon() {
   }, [refresh]);
 
   const startCheckout = useCallback(async () => {
+    if (isNativeApp()) {
+      // Native builds sell the add-on on the website, never inside the app.
+      await openWebsitePage('/macro-tracker');
+      return;
+    }
     const { data, error } = await supabase.functions.invoke('macro-checkout');
     if (error) throw error;
     if (!data?.url) throw new Error('No checkout URL received');

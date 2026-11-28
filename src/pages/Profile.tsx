@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, TrainingFocus, getTrialDaysRemaining } from '@/lib/supabase';
 import { canAccessAdminUI } from '@/lib/adminAccess';
+import { openExternalUrl } from '@/lib/platform';
 import { useTrainingData } from '@/hooks/useTrainingData';
 import { useRunningData } from '@/hooks/useRunningData';
 import { useCyclingData } from '@/hooks/useCyclingData';
@@ -281,7 +282,7 @@ export default function Profile() {
       if (error) throw error;
       
       if (data?.url) {
-        window.open(data.url, '_blank');
+        await openExternalUrl(data.url);
       } else {
         throw new Error('No portal URL received');
       }

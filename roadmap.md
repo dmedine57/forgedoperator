@@ -25,7 +25,7 @@
 # Google Play submission
 
 - [ ] Owner completes the one-time $25 Google Play developer account and identity verification.
-- [ ] Owner confirms the in-app payment route: no purchase buttons and subscribe on the website, or integrate Google Play Billing.
+- [x] Owner confirms the in-app payment route: no purchase buttons and subscribe on the website, or integrate Google Play Billing.
 - [ ] Build the signed `.aab` upload file in Android Studio and keep the release keystore backed up.
 - [ ] Complete Play Console forms: privacy policy, data safety, content rating, 18+ audience, store listing screenshots.
 - [ ] Roll out to production and watch the policy and quality inboxes.

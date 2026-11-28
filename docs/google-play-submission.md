@@ -79,12 +79,13 @@ Use these so the form matches what the app actually does:
 ## 4. Subscriptions
 
 Google Play does not allow subscriptions sold inside the app with any payment system
-other than Google Play Billing. Until that is settled, the Android build should not
-present in-app purchase buttons; people subscribe on the website instead. See the
-roadmap entry for this decision.
+other than Google Play Billing. That is settled: the app was built to sell nothing inside
+it. The subscription screen and the nutrition add-on screen link to the website instead,
+and the "manage subscription" link opens the phone's browser. Nothing here changes billing
+for people who already pay.
 
-Existing web subscriptions stay exactly as they are — nothing here changes billing for
-people who already pay.
+If you later want one-tap subscribing inside the app, that means integrating Google Play
+Billing and giving Google its share — a deliberate change, not a default.
 
 ## 5. After it is live
 
