@@ -3,6 +3,7 @@
  * Static definitions for all exercises used across lifting and CrossFit programs
  */
 import { PROGRAM_EXERCISES } from './programExercises';
+import { BICEPS_EXERCISES } from './bicepsExercises';
 
 
 export type ExerciseModality = 'lift' | 'crossfit' | 'run' | 'bike' | 'rebuild' | 'hyrox' | 'swim';
@@ -3243,7 +3244,7 @@ EXERCISE_LIBRARY.push(...AF_EXERCISES);
 // Supplemental exercises referenced by program templates
 const _existingKeys = new Set(EXERCISE_LIBRARY.map(e => e.key));
 const _existingNames = new Set(EXERCISE_LIBRARY.map(e => e.name.toLowerCase()));
-for (const ex of PROGRAM_EXERCISES) {
+for (const ex of [...PROGRAM_EXERCISES, ...BICEPS_EXERCISES]) {
   if (!_existingKeys.has(ex.key) && !_existingNames.has(ex.name.toLowerCase())) {
     EXERCISE_LIBRARY.push(ex);
     _existingKeys.add(ex.key);
