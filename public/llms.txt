@@ -21,6 +21,7 @@ Forged Operator is a tactical training platform that delivers periodized program
 - [Pricing](https://forgedoperator.com/pricing): Monthly, quarterly, and annual plans plus trial details.
 - [Compare](https://forgedoperator.com/compare): Side-by-side comparisons against alternatives.
 - [Glossary](https://forgedoperator.com/glossary): Definitions of training terms used in the app.
+- [Hero WODs](https://forgedoperator.com/wods): Murph, DT and 35+ Hero WODs with movement standards and scaling.
 - [Install](https://forgedoperator.com/install): Install the Forged Operator PWA on iOS or Android.
 - [Privacy Policy](https://forgedoperator.com/privacy): How we collect, use, and protect data.
 - [Terms of Service](https://forgedoperator.com/terms): Terms and conditions for using the platform.

@@ -154,7 +154,7 @@ export default function LandingPage() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground pt-2">
-            See <a href="/pricing" className="text-primary hover:underline">pricing</a>, <a href="/compare" className="text-primary hover:underline">how it compares</a>, or browse the <a href="/glossary" className="text-primary hover:underline">training glossary</a>.
+            See <a href="/pricing" className="text-primary hover:underline">pricing</a>, <a href="/compare" className="text-primary hover:underline">how it compares</a>, browse <a href="/wods" className="text-primary hover:underline">Hero WODs like Murph</a>, or the <a href="/glossary" className="text-primary hover:underline">training glossary</a>.
           </p>
         </div>
       </section>
