@@ -117,6 +117,7 @@ const LOWER_A_EXERCISES: ExerciseDefinition[] = [
   { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: 'Band curl ok.', slot_key: 'leg_curl' },
   { name: 'Calf Raise', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null, slot_key: 'calf_raise' },
   { name: 'Core Circuit', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side + side plank 30s/side.', slot_key: 'core_circuit' },
+  { name: 'Tibialis Raise', sets: 2, reps: '15-20', intensity: 'controlled', rest_seconds: 45, notes: 'Back against a wall, lift toes high. Shin and knee durability.' },
   ...COOLDOWN,
 ];
 
@@ -129,6 +130,7 @@ const UPPER_A_EXERCISES: ExerciseDefinition[] = [
   { name: 'Row (cable or DB)', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'row_secondary' },
   { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'lateral_raise' },
   { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + triceps pressdown.', slot_key: 'arms_superset' },
+  { name: 'Standing Wrist Roller', sets: 2, reps: '2 up/down', intensity: 'grip', rest_seconds: 60, notes: 'Forearm and grip finisher. Roll up and lower under control.' },
   ...COOLDOWN,
 ];
 
@@ -141,6 +143,7 @@ const LOWER_B_EXERCISES: ExerciseDefinition[] = [
   { name: 'Split Squat', sets: 3, reps: '10/leg', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'split_squat' },
   { name: 'Hamstring Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null, slot_key: 'hamstring_curl' },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Hanging knee raise 10 + pallof press 12/side.', slot_key: 'core_hanging' },
+  { name: 'Copenhagen Plank', sets: 2, reps: '20-30s/side', intensity: 'controlled', rest_seconds: 45, notes: 'Inner-thigh and groin durability. Short lever (knee on bench) to start.' },
   ...COOLDOWN,
 ];
 
@@ -153,6 +156,7 @@ const UPPER_B_EXERCISES: ExerciseDefinition[] = [
   { name: 'Chest-supported Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'chest_supported_row' },
   { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'face_pull' },
   { name: 'Arms Finisher', sets: 2, reps: '12-15', intensity: 'burn', rest_seconds: 60, notes: 'Hammer curl + overhead triceps extension.', slot_key: 'arms_finisher' },
+  { name: 'Band External Rotation', sets: 2, reps: '15/arm', intensity: 'light', rest_seconds: 45, notes: 'Rotator cuff durability. Elbow pinned at side.' },
   ...COOLDOWN,
 ];
 
@@ -169,6 +173,7 @@ const FULL_BODY_A_EXERCISES: ExerciseDefinition[] = [
   { name: 'RDL', sets: 3, reps: '8-10', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'hinge_primary' },
   { name: 'Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'lateral_raise' },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + dead bug 10/side', slot_key: 'core_circuit' },
+  { name: 'Suitcase Carry', sets: 3, reps: '40m/side', intensity: 'moderate', rest_seconds: 60, notes: 'Heavy DB or KB in one hand. Stay tall, no leaning — grip and anti-lean core.' },
   ...COOLDOWN,
 ];
 
@@ -181,6 +186,7 @@ const FULL_BODY_B_EXERCISES: ExerciseDefinition[] = [
   { name: 'Split Squat', sets: 3, reps: '8-10/leg', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'split_squat' },
   { name: 'Incline DB Press', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'incline_press' },
   { name: 'Arms Superset', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl + pressdown', slot_key: 'arms_superset' },
+  { name: 'Nordic Hamstring Curl', sets: 2, reps: '4-6', intensity: 'controlled', rest_seconds: 90, notes: 'Lower as slowly as possible. Band-assisted ok. Hamstring injury-proofing.' },
   ...COOLDOWN,
 ];
 
@@ -193,6 +199,7 @@ const FULL_BODY_C_EXERCISES: ExerciseDefinition[] = [
   { name: 'Hip Thrust', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'hip_thrust' },
   { name: 'Face Pulls', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'face_pull' },
   { name: 'Calves + Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Calves 12-15 + Pallof press 12/side', slot_key: 'calf_raise' },
+  { name: 'Dead Hang', sets: 2, reps: '30-45s', intensity: 'grip', rest_seconds: 60, notes: 'Grip and shoulder health finisher.' },
   ...COOLDOWN,
 ];
 
@@ -218,10 +225,10 @@ const CHEST_EXERCISES: ExerciseDefinition[] = [
   ACTIVATION_CHEST_FOCUSED,
   { name: 'Barbell Bench Press', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 180, notes: null, slot_key: 'bench_primary' },
   { name: 'Incline DB Press', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'incline_press' },
-  { name: 'Cable or Pec-Deck Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
+  { name: 'Cable Crossover', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Pec-deck ok. Hug a tree, squeeze 1s at the middle.' },
   { name: 'Weighted Dips (Chest Lean) or Push-ups', sets: 3, reps: 'AMRAP (stop 2 reps shy)', intensity: 'controlled', rest_seconds: 120, notes: null, slot_key: 'dip_pattern' },
   { name: 'Low-to-High Cable Fly', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Upper chest bias.' },
-  { name: 'Machine Chest Press', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: 'Constant tension.' },
+  { name: 'Svend Press', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze plates together hard the whole rep. Inner-chest finisher.' },
   ...CORE_TABATA_EXERCISES,
   ...COOLDOWN,
 ];
@@ -233,8 +240,9 @@ const BACK_EXERCISES: ExerciseDefinition[] = [
   { name: 'Pull-ups or Lat Pulldown', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: null, slot_key: 'vertical_pull' },
   { name: 'Single-Arm DB Row or Seated Cable Row', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 120, notes: null, slot_key: 'row_secondary' },
   { name: 'Face Pull', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null, slot_key: 'face_pull' },
-  { name: 'Rear Delt Fly (Cable or DB)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
+  { name: 'Meadows Row', sets: 3, reps: '10/arm', intensity: 'moderate', rest_seconds: 90, notes: 'Landmine, staggered stance. Big lat stretch at the bottom.' },
   { name: 'Straight-Arm Pulldown', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Lat isolation.' },
+  { name: 'Dead Hang', sets: 2, reps: '30-45s', intensity: 'grip', rest_seconds: 60, notes: 'Grip and shoulder health finisher.' },
   ...COOLDOWN,
 ];
 
@@ -243,9 +251,10 @@ const SHOULDERS_EXERCISES: ExerciseDefinition[] = [
   ACTIVATION_OVERHEAD_FOCUSED,
   { name: 'Overhead Press (Barbell or DB)', sets: 4, reps: '6-8', intensity: 'RPE 7', rest_seconds: 150, notes: null, slot_key: 'overhead_press' },
   { name: 'Lateral Raise (DB or Cable)', sets: 4, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null, slot_key: 'lateral_raise' },
-  { name: 'Front Raise (Plate or DB)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Dumbbell Incline Y-Raise', sets: 3, reps: '10-12', intensity: 'controlled', rest_seconds: 90, notes: 'Chest on an incline bench, thumbs up, raise into a Y. Lower traps and delts.' },
   { name: 'Rear Delt Fly (Reverse Pec-Deck or Cable)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: null },
-  { name: 'Upright Row (Cable, Moderate Grip)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Leaning Cable Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: 'Hold the post and lean away. Longer tension on the side delts.' },
+  { name: 'Band External Rotation', sets: 2, reps: '15/arm', intensity: 'light', rest_seconds: 45, notes: 'Rotator cuff durability. Elbow pinned at side.' },
   { name: 'DB or Barbell Shrugs', sets: 3, reps: '10-15', intensity: 'moderate', rest_seconds: 90, notes: 'Traps focus.' },
   ...CORE_TABATA_EXERCISES,
   ...COOLDOWN,
@@ -260,6 +269,7 @@ const LEGS_EXERCISES: ExerciseDefinition[] = [
   { name: 'Leg Curl', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 90, notes: null, slot_key: 'leg_curl' },
   { name: 'Calf Raise', sets: 4, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null, slot_key: 'calf_raise' },
   { name: 'Core', sets: 3, reps: '1 round', intensity: 'steady', rest_seconds: 60, notes: 'Plank 45s + pallof press 12/side.', slot_key: 'core_circuit' },
+  { name: 'Sissy Squat', sets: 3, reps: '10-15', intensity: 'controlled', rest_seconds: 75, notes: 'Hold a post for balance. Quad isolation — use a short range to start.' },
   ...COOLDOWN,
 ];
 
@@ -268,10 +278,11 @@ const ARMS_EXERCISES: ExerciseDefinition[] = [
   ACTIVATION_ARMS_FOCUSED,
   { name: 'Close-Grip Bench Press or Weighted Dips', sets: 4, reps: '6-10', intensity: 'moderate', rest_seconds: 150, notes: 'Triceps: all three heads.', slot_key: 'dip_pattern' },
   { name: 'Overhead Triceps Extension (DB or Cable)', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
-  { name: 'Cable Pressdown (Straight or V-bar)', sets: 3, reps: '10-15', intensity: 'controlled', rest_seconds: 90, notes: null },
+  { name: 'Cross-Body Cable Triceps Extension', sets: 3, reps: '12/arm', intensity: 'controlled', rest_seconds: 60, notes: 'Single arm, pull across the body. Lateral head focus.' },
   { name: 'Incline DB Curl', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: 'Biceps: long head focus.' },
   { name: 'EZ-Bar or Preacher Curl', sets: 3, reps: '8-12', intensity: 'moderate', rest_seconds: 90, notes: 'Biceps: short head focus.' },
-  { name: 'Hammer Curl (DB or Rope)', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 90, notes: 'Brachialis focus.' },
+  { name: 'Cable Bayesian Curl', sets: 3, reps: '10-12/arm', intensity: 'controlled', rest_seconds: 60, notes: 'Face away from the cable, arm behind the body. Max long-head stretch.' },
+  { name: 'Zottman Curl', sets: 2, reps: '10-12', intensity: 'controlled', rest_seconds: 60, notes: 'Curl palms up, lower palms down slowly. Brachialis and forearms.' },
   ...COOLDOWN,
 ];
 
@@ -291,6 +302,7 @@ const AF_LOWER_GLUTE_QUAD_EXERCISES: ExerciseDefinition[] = [
   { name: 'Barbell Back Squat', sets: 4, reps: '8', intensity: 'RPE 7', rest_seconds: 120, notes: 'Stay tall, knees track over toes. Goblet squat ok.' },
   { name: 'Barbell Hip Thrust', sets: 4, reps: '10', intensity: 'RPE 7-8', rest_seconds: 90, notes: 'Drive through heels, squeeze hard at the top.' },
   { name: 'Glute Bridge', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Bodyweight or loaded with a plate/DB across hips. Pause and squeeze at the top.' },
+  { name: 'Kettlebell Goblet Squat', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 75, notes: 'Heels on a plate or wedge for more quads. Quad and glute burner — stay upright.' },
   { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean slightly forward to bias upper glutes. Controlled tempo.' },
   { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Cuff on ankle, low pulley. Kick leg straight out to the side to hit glute medius. Stand tall, no torso lean.' },
   { name: 'Leg Press', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'High and wide foot placement to bias glutes.' },
@@ -307,6 +319,7 @@ const AF_UPPER_SHOULDER_BACK_EXERCISES: ExerciseDefinition[] = [
   { name: 'Lat Pulldown', sets: 3, reps: '10', intensity: 'moderate', rest_seconds: 90, notes: 'Control the negative. Drive elbows down, not back.' },
   { name: 'Seated Cable Row', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 90, notes: 'Pull to lower ribs, squeeze shoulder blades.' },
   { name: 'Dumbbell Lateral Raise', sets: 4, reps: '15', intensity: 'controlled', rest_seconds: 60, notes: 'Drop set on the last set: heavy → lighter, no rest.' },
+  { name: 'Leaning Cable Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: 'Hold the post and lean away. Builds capped shoulders.' },
   { name: 'Push-Ups to Failure', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 90, notes: 'Knee push-ups or incline push-ups ok. Stop with form.' },
   ...COOLDOWN,
 ];
@@ -327,6 +340,7 @@ const AF_LOWER_GLUTE_HAM_EXERCISES: ExerciseDefinition[] = [
   { name: 'Bulgarian Split Squat', sets: 3, reps: '8/leg', intensity: 'RPE 7', rest_seconds: 90, notes: 'Front foot loaded, vertical shin. DBs at sides.' },
   { name: 'Lying Leg Curl', sets: 3, reps: '12', intensity: 'moderate', rest_seconds: 75, notes: 'Full ROM, controlled negative.' },
   { name: 'Single-Leg Glute Bridge', sets: 3, reps: '12/leg', intensity: 'bodyweight', rest_seconds: 60, notes: 'Drive through the heel, ribs down, square hips. Pause at the top.' },
+  { name: 'Cable Pull-Through', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Rope between the legs, hinge back, snap hips through and squeeze glutes.' },
   { name: 'Hip Abduction Machine', sets: 3, reps: '15', intensity: 'moderate', rest_seconds: 60, notes: 'Lean torso forward to hit upper/outer glutes. Slow eccentric.' },
   { name: 'Cable Glute Kickback', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 60, notes: 'Squeeze the glute at lockout. No lower-back arch.' },
   { name: 'Cable Leg Side Kick', sets: 3, reps: '15/leg', intensity: 'controlled', rest_seconds: 45, notes: 'Cuff on ankle, low pulley. Kick straight out to the side — targets glute medius for hip stability and shape.' },
@@ -339,6 +353,7 @@ const AF_UPPER_CONDITIONING_EXERCISES: ExerciseDefinition[] = [
   ...WARMUP_BASE_FULL_BODY,
   ACTIVATION_UPPER_HIIT,
   { name: 'Incline Dumbbell Press', sets: 3, reps: '10', intensity: 'RPE 7', rest_seconds: 90, notes: 'Bench at 30-45°. Press up and slightly in.' },
+  { name: 'Half-Kneeling Landmine Press', sets: 3, reps: '10/arm', intensity: 'moderate', rest_seconds: 75, notes: 'Shoulder-friendly press. Squeeze the down-side glute.' },
   { name: 'Pull-Ups (Assisted or Bodyweight)', sets: 3, reps: 'AMRAP', intensity: 'bodyweight', rest_seconds: 90, notes: 'Band-assisted or lat pulldown ok.' },
   { name: 'Face Pulls', sets: 3, reps: '15', intensity: 'controlled', rest_seconds: 60, notes: 'Great for posture. Pull rope to forehead, elbows high.' },
   { name: 'HIIT Circuit', sets: 4, reps: '30s on / 30s off x 4 stations', intensity: 'RPE 8', rest_seconds: 60, notes: 'Kettlebell Swings → Burpees → DB Thrusters → Plank Shoulder Taps. 4 rounds total.' },
