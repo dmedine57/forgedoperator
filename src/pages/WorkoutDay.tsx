@@ -46,8 +46,11 @@ import {
   Plus,
   Trash2,
   Copy,
-  BookOpen
+  BookOpen,
+  ArrowLeftRight
 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { getSubstitutionOptions } from '@/lib/exerciseSubstitutions';
 
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -85,6 +88,7 @@ export default function WorkoutDay() {
   const [currentDebrief, setCurrentDebrief] = useState<MissionDebrief | null>(null);
   const [debriefMetrics, setDebriefMetrics] = useState<DebriefMetrics | null>(null);
   const [debriefNotes, setDebriefNotes] = useState('');
+  const [swapTargetId, setSwapTargetId] = useState<string | null>(null);
   const variantCycle = getVariantCycle();
   
   // Check if Variant D should be downgraded due to fatigue
@@ -300,6 +304,30 @@ export default function WorkoutDay() {
     toast({ title: 'Exercise Added', description: `${exerciseName} added to mission.` });
   }, [getSuggestedWeight, setDraftState, toast]);
 
+
+  const swapExercise = useCallback((exerciseId: string, newName: string) => {
+    if (!newName) return;
+    const suggested = getSuggestedWeight(newName);
+    setDraftState(prev => ({
+      ...prev,
+      exercises: prev.exercises.map(ex => {
+        if (ex.exerciseId !== exerciseId) return ex;
+        const originalName = ex.originalName || ex.exerciseName;
+        return {
+          ...ex,
+          exerciseName: newName,
+          // Progression follows the new exercise by name, not the programmed slot
+          slotKey: newName === originalName ? ex.slotKey : undefined,
+          originalName: newName === originalName ? undefined : originalName,
+          sets: ex.sets.map(s => ({ ...s, weight: suggested > 0 ? suggested.toString() : '', reps: '', rpe: null, isComplete: false })),
+        };
+      }),
+    }));
+    setSwapTargetId(null);
+    toast({ title: 'Exercise Swapped', description: `Now performing ${newName}.` });
+  }, [getSuggestedWeight, setDraftState, toast]);
+
+  const swapTarget = draftState.exercises.find(ex => ex.exerciseId === swapTargetId) || null;
 
   const handleCompleteSession = async () => {
     if (!workout) return;
@@ -853,8 +881,24 @@ export default function WorkoutDay() {
                                   </Button>
                                 );
                               })()}
-
+                              {!isWarmupOrCooldown && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setSwapTargetId(exercise.exerciseId)}
+                                  className="h-6 px-2 text-[10px] font-mono text-primary hover:text-primary"
+                                  title="Substitute this exercise"
+                                >
+                                  <ArrowLeftRight className="w-3 h-3 mr-1" />
+                                  Sub
+                                </Button>
+                              )}
                             </div>
+                            {exercise.originalName && (
+                              <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
+                                Subbed for {exercise.originalName}
+                              </p>
+                            )}
                             <div className="flex flex-wrap gap-3 mt-1">
                               <div className="flex items-center gap-1 text-sm">
                                 <Target className="w-3 h-3 text-primary" />
@@ -1091,6 +1135,52 @@ export default function WorkoutDay() {
           </div>
         )}
       </main>
+
+      {/* Substitute Exercise Dialog */}
+      <Dialog open={!!swapTarget} onOpenChange={(o) => !o && setSwapTargetId(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-mono">SUBSTITUTE TASK</DialogTitle>
+            <DialogDescription>
+              Replace {swapTarget?.exerciseName} for today's mission.
+            </DialogDescription>
+          </DialogHeader>
+          {swapTarget && (
+            <div className="space-y-4">
+              {swapTarget.originalName && (
+                <Button variant="outline" className="w-full font-mono" onClick={() => swapExercise(swapTarget.exerciseId, swapTarget.originalName!)}>
+                  Restore {swapTarget.originalName}
+                </Button>
+              )}
+              {(() => {
+                const options = getSubstitutionOptions(swapTarget.originalName || swapTarget.exerciseName)
+                  .filter(n => n !== swapTarget.exerciseName);
+                return options.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-xs font-mono text-muted-foreground">SUGGESTED SUBS</p>
+                    <div className="grid gap-2">
+                      {options.map(name => (
+                        <Button key={name} variant="secondary" className="justify-start font-mono text-sm h-auto py-2 whitespace-normal text-left" onClick={() => swapExercise(swapTarget.exerciseId, name)}>
+                          {name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null;
+              })()}
+              <div className="space-y-2">
+                <p className="text-xs font-mono text-muted-foreground">OR SEARCH THE LIBRARY</p>
+                <ExercisePicker
+                  value=""
+                  onChange={(name) => swapExercise(swapTarget.exerciseId, name)}
+                  placeholder="Search exercise library..."
+                  modalityFilter="strength"
+                />
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Exercise History Modal */}
       <ExerciseHistoryModal

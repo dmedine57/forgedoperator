@@ -14,6 +14,8 @@ export interface ExerciseDraft {
   exerciseId: string;
   exerciseName: string;
   slotKey?: string;
+  /** Name of the programmed exercise when the user swapped it */
+  originalName?: string;
   sets: SetData[];
 }
 
