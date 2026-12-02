@@ -44,6 +44,7 @@ import GlossaryTerm from "./pages/GlossaryTerm";
 import HeroWodsPublic from "./pages/HeroWodsPublic";
 import HeroWodPublic from "./pages/HeroWodPublic";
 import { Forged5Overview, Forged5DayPublic } from "./pages/Forged5Public";
+import { TacticalAthleteTraining, RangerSchoolPrep } from "./pages/TacticalTrainingPublic";
 import NotFound from "./pages/NotFound";
 import Review from "./pages/Review";
 import CloudAdmin from "./pages/CloudAdmin";
@@ -107,6 +108,8 @@ function AppRouter() {
           <Route path="/wods/:slug" element={<HeroWodPublic />} />
           <Route path="/forged-5" element={<Forged5Overview />} />
           <Route path="/forged-5/:slug" element={<Forged5DayPublic />} />
+          <Route path="/tactical-athlete-training" element={<TacticalAthleteTraining />} />
+          <Route path="/ranger-school-prep" element={<RangerSchoolPrep />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/auth" element={<Navigate to="/login" replace />} />
           <Route path="/install" element={<Install />} />
@@ -165,6 +168,8 @@ function AppRouter() {
       <Route path="/wods/:slug" element={<HeroWodPublic />} />
           <Route path="/forged-5" element={<Forged5Overview />} />
           <Route path="/forged-5/:slug" element={<Forged5DayPublic />} />
+          <Route path="/tactical-athlete-training" element={<TacticalAthleteTraining />} />
+          <Route path="/ranger-school-prep" element={<RangerSchoolPrep />} />
       <Route path="/macro-tracker" element={<MacroTracker />} />
       <Route path="/admin/feedback" element={<AdminFeedback />} />
       <Route path="/admin/comp-access" element={<AdminCompAccess />} />

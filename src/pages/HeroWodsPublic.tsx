@@ -35,7 +35,7 @@ export default function HeroWodsPublic() {
           <header className="space-y-3">
             <h1 className="text-3xl md:text-5xl font-mono font-bold">Hero WODs</h1>
             <p className="text-muted-foreground leading-relaxed">
-              Hero WODs honor fallen service members and first responders. Each one is brutal by design. Pick a workout to see the full prescription, movement standards and how to scale it — then log your result in Forged Operator.
+              Hero WODs honor fallen service members and first responders. Each one is brutal by design. Pick a workout to see the full prescription, movement standards and how to scale it — then log your result in Forged Operator. Building toward these? See <Link to="/tactical-athlete-training" className="text-primary hover:underline">tactical athlete training</Link> and <Link to="/ranger-school-prep" className="text-primary hover:underline">Ranger School prep</Link>.
             </p>
           </header>
           {HERO_WOD_CATEGORIES.map((cat) => (
