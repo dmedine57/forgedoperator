@@ -104,6 +104,8 @@ export default function OnboardingStep3({
       case 'fb_3': return 3;
       case 'ul_4': return 4;
       case 'mg_5': return 5;
+      case 'af_4': return 5;
+      case 'f5_5': return 5;
       case 'recommend':
       default:
         return 4; // Default to 4-day if recommend
@@ -115,6 +117,8 @@ export default function OnboardingStep3({
       case 'fb_3': return '3-Day Full Body';
       case 'ul_4': return '4-Day Upper/Lower Split';
       case 'mg_5': return '5-Day Muscle Group Split';
+      case 'af_4': return '5-Day Beachin';
+      case 'f5_5': return '5-Day Forged 5';
       case 'recommend':
       default:
         return '4-Day Upper/Lower Split';

@@ -74,6 +74,7 @@ export default function Onboarding() {
       case 'fb_3': return 3;
       case 'mg_5': return 5;
       case 'af_4': return 5;
+      case 'f5_5': return 5;
       case 'ul_4':
       case 'recommend':
       default:

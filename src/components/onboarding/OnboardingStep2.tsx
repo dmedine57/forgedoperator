@@ -26,6 +26,7 @@ const LIFTING_TEMPLATES = [
   { id: 'ul_4', label: '4-Day Upper / Lower' },
   { id: 'af_4', label: '5-Day Beachin' },
   { id: 'mg_5', label: '5-Day Muscle Group Split' },
+  { id: 'f5_5', label: '5-Day Forged 5' },
 ];
 
 interface RunBaselines {

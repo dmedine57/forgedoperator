@@ -2,7 +2,7 @@
 import { EXERCISE_SLOTS, getExerciseForSlot, getSlotLabel } from './exerciseSlots';
 import { REBUILD_WORKOUTS } from './rebuildTemplates';
 
-export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5' | 'af_4';
+export type TemplateKey = 'ul_4' | 'fb_3' | 'mg_5' | 'af_4' | 'f5_5';
 export type RebuildTemplateKey = 'rebuild_4';
 
 export interface ProgramTemplate {
@@ -47,6 +47,14 @@ export const PROGRAM_TEMPLATES: Record<TemplateKey, ProgramTemplate> = {
     days: 5,
     workoutTitles: ['Lower Body (Glute & Quad)', 'Upper Body (Shoulders & Back)', 'Active Recovery', 'Lower Body (Glute & Hamstring)', 'Upper Body + Conditioning'],
   },
+  f5_5: {
+    key: 'f5_5',
+    title: 'Forged 5',
+    shortTitle: '5-Day Forged 5',
+    days: 5,
+    description: 'Intermediate strength and size: 3 muscle-group days plus heavy upper and lower compound days. Recovery day before the heavy sessions.',
+    workoutTitles: ['Back & Triceps', 'Chest & Biceps', 'Legs, Abs & Shoulders', 'Upper Body Strength', 'Lower Body Strength'],
+  },
 };
 
 // Rebuild program template (separate from strength programs)
@@ -67,6 +75,7 @@ export const DEFAULT_TRAINING_DAYS: Record<TemplateKey, number[]> = {
   fb_3: [1, 3, 5],     // Mon, Wed, Fri
   mg_5: [1, 2, 3, 5, 6], // Mon, Tue, Wed, Fri, Sat
   af_4: [1, 2, 3, 4, 5], // Mon-Fri, with Wed as active recovery
+  f5_5: [1, 2, 3, 5, 6], // Mon, Tue, Wed, Fri, Sat (Thu active recovery, Sun rest)
 };
 
 // ============================================================
@@ -486,6 +495,81 @@ export function getVariantLabel(slotKey: string, variantCycle: number): string {
   return String.fromCharCode(65 + index); // A, B, C...
 }
 
+// ============================================================
+// FORGED 5 (f5_5) — Strength Protocol 5
+// Muscle-group split (Days 1-3) + heavy upper/lower (Days 4-5).
+// Double progression: add reps to the top of the range, then add weight.
+// ============================================================
+
+const F5_DAY1_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_PULL_FOCUSED,
+  { name: 'Barbell Bent-Over Row', sets: 4, reps: '5-6', intensity: 'RPE 8', rest_seconds: 150, notes: 'Primary lift. Flat back, pull to lower ribs.' },
+  { name: 'Weighted Pull-Up', sets: 3, reps: '5-8', intensity: 'RPE 8', rest_seconds: 120, notes: 'Bodyweight or assisted if weighted is too hard.' },
+  { name: 'Chest-Supported T-Bar Row', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 90, notes: null },
+  { name: 'Neutral-Grip Lat Pulldown', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 90, notes: null },
+  { name: 'Straight-Arm Cable Pulldown', sets: 2, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'EZ-Bar Skull Crusher', sets: 3, reps: '8-10', intensity: '2-3 RIR', rest_seconds: 90, notes: 'Keep 2-3 reps in reserve to save pressing strength for Day 2.' },
+  { name: 'Rope Triceps Pushdown', sets: 2, reps: '10-12', intensity: '2-3 RIR', rest_seconds: 60, notes: null },
+  ...COOLDOWN,
+];
+
+const F5_DAY2_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_BENCH_FOCUSED,
+  { name: 'Barbell Flat Bench Press', sets: 4, reps: '5-6', intensity: 'RPE 8', rest_seconds: 150, notes: 'Primary lift. Add weight only when all sets hit 6.' },
+  { name: 'Incline Dumbbell Bench Press', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 120, notes: null },
+  { name: 'Plate-Loaded Chest Press', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 90, notes: null },
+  { name: 'High-to-Low Cable Fly', sets: 2, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Standing EZ-Bar Curl', sets: 3, reps: '6-8', intensity: '2 RIR', rest_seconds: 90, notes: 'Control the lowering, no momentum.' },
+  { name: 'Incline Dumbbell Curl', sets: 3, reps: '10-12', intensity: '2 RIR', rest_seconds: 60, notes: null },
+  { name: 'Cross-Body Hammer Curl', sets: 2, reps: '10-12', intensity: '2 RIR', rest_seconds: 60, notes: null },
+  ...COOLDOWN,
+];
+
+const F5_DAY3_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_SQUAT_FOCUSED,
+  { name: 'High-Bar Back Squat', sets: 3, reps: '6-8', intensity: 'RPE 7-8', rest_seconds: 150, notes: 'Volume day, not a max-effort day.' },
+  { name: '45-Degree Leg Press', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 120, notes: null },
+  { name: 'Seated Leg Curl', sets: 3, reps: '10-12', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Standing Calf Raise Machine', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
+  { name: 'Seated Dumbbell Shoulder Press', sets: 3, reps: '8-10', intensity: 'RPE 7-8', rest_seconds: 90, notes: null },
+  { name: 'Single-Arm Cable Lateral Raise', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: 'Can superset with reverse pec deck to save time.' },
+  { name: 'Reverse Pec Deck Fly', sets: 2, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Hanging Leg Raise', sets: 3, reps: '10-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Kneeling Cable Crunch', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
+  ...COOLDOWN,
+];
+
+const F5_DAY4_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_UPPER,
+  ACTIVATION_BENCH_FOCUSED,
+  { name: 'Barbell Incline Bench Press', sets: 4, reps: '4-6', intensity: 'RPE 8', rest_seconds: 180, notes: 'Prioritize progressive overload on the first four lifts.' },
+  { name: 'Weighted Chin-Up', sets: 4, reps: '4-6', intensity: 'RPE 8', rest_seconds: 150, notes: null },
+  { name: 'Standing Barbell Overhead Press', sets: 3, reps: '5-6', intensity: 'RPE 8', rest_seconds: 150, notes: null },
+  { name: 'Chest-Supported Dumbbell Row', sets: 3, reps: '6-8', intensity: 'RPE 8', rest_seconds: 120, notes: 'Chest support spares the lower back before Day 5.' },
+  { name: 'Close-Grip Barbell Bench Press', sets: 3, reps: '6-8', intensity: 'RPE 7-8', rest_seconds: 120, notes: null },
+  { name: 'Rope Face Pull', sets: 3, reps: '12-15', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Standing Barbell Curl', sets: 2, reps: '8-10', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Dumbbell Farmer Carry', sets: 3, reps: '40 m', intensity: 'heavy', rest_seconds: 90, notes: 'Challenging, but leave some grip in the tank.' },
+  ...COOLDOWN,
+];
+
+const F5_DAY5_EXERCISES: ExerciseDefinition[] = [
+  ...WARMUP_BASE_LOWER,
+  ACTIVATION_HINGE_FOCUSED,
+  { name: 'Trap Bar Deadlift', sets: 4, reps: '3-5', intensity: 'RPE 8', rest_seconds: 210, notes: 'Primary strength lift of the day.' },
+  { name: 'Barbell Front Squat', sets: 3, reps: '4-6', intensity: 'RPE 8', rest_seconds: 150, notes: null },
+  { name: 'Barbell Hip Thrust', sets: 3, reps: '6-8', intensity: 'RPE 7-8', rest_seconds: 120, notes: 'Accessories not to failure after heavy pulls and squats.' },
+  { name: 'Dumbbell Bulgarian Split Squat', sets: 3, reps: '8/leg', intensity: 'RPE 7-8', rest_seconds: 90, notes: null },
+  { name: 'Lying Leg Curl', sets: 3, reps: '8-10', intensity: 'moderate', rest_seconds: 90, notes: null },
+  { name: 'Seated Calf Raise', sets: 3, reps: '12-15', intensity: 'moderate', rest_seconds: 60, notes: null },
+  { name: 'Tibialis Raise', sets: 2, reps: '15-20', intensity: 'controlled', rest_seconds: 60, notes: null },
+  { name: 'Ab Wheel Rollout', sets: 3, reps: '8-12', intensity: 'controlled', rest_seconds: 60, notes: null },
+  ...COOLDOWN,
+];
+
 export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
   ul_4: [
     { title: 'Lower A', exercises: LOWER_A_EXERCISES },
@@ -511,6 +595,13 @@ export const WORKOUT_TEMPLATES: Record<TemplateKey, WorkoutTemplate[]> = {
     { title: 'Active Recovery', exercises: AF_ACTIVE_RECOVERY_EXERCISES },
     { title: 'Lower Body (Glute & Hamstring)', exercises: AF_LOWER_GLUTE_HAM_EXERCISES },
     { title: 'Upper Body + Conditioning', exercises: AF_UPPER_CONDITIONING_EXERCISES },
+  ],
+  f5_5: [
+    { title: 'Back & Triceps', exercises: F5_DAY1_EXERCISES },
+    { title: 'Chest & Biceps', exercises: F5_DAY2_EXERCISES },
+    { title: 'Legs, Abs & Shoulders', exercises: F5_DAY3_EXERCISES },
+    { title: 'Upper Body Strength', exercises: F5_DAY4_EXERCISES },
+    { title: 'Lower Body Strength', exercises: F5_DAY5_EXERCISES },
   ],
 };
 
