@@ -47,7 +47,7 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const customers = await stripe.customers.list({ email: user.email, limit: 10 });
 
     if (customers.data.length === 0) {
       logStep("No customer found");
@@ -57,18 +57,24 @@ serve(async (req) => {
       });
     }
 
-    const customerId = customers.data[0].id;
-    logStep("Found Stripe customer", { customerId });
-
     // A macro-only subscription must never unlock the training app.
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      status: "all",
-      limit: 100,
-    });
-    const subscription = subscriptions.data.find(sub =>
-      ['active', 'trialing'].includes(sub.status) && sub.items.data.some(item =>
-        Object.values(PRODUCT_IDS).includes(item.price.product as string)));
+    let customerId = customers.data[0].id;
+    let subscription: Stripe.Subscription | undefined;
+    for (const customer of customers.data) {
+      const subscriptions = await stripe.subscriptions.list({
+        customer: customer.id,
+        status: "all",
+        limit: 100,
+      });
+      subscription = subscriptions.data.find(sub =>
+        ['active', 'trialing'].includes(sub.status) && sub.items.data.some(item =>
+          Object.values(PRODUCT_IDS).includes(item.price.product as string)));
+      if (subscription) {
+        customerId = customer.id;
+        break;
+      }
+    }
+    logStep("Found Stripe customer", { customerId });
     if (!subscription) {
       logStep("No active or trialing subscription found");
       
@@ -131,6 +137,22 @@ serve(async (req) => {
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
     if (saveError) throw saveError;
+
+    // Links left behind by accounts that no longer exist would misroute Stripe updates.
+    const { data: staleLinks } = await supabaseClient
+      .from("subscription_status")
+      .select("user_id")
+      .eq("stripe_customer_id", customerId)
+      .neq("user_id", user.id);
+    for (const stale of staleLinks ?? []) {
+      const { data: owner } = await supabaseClient.auth.admin.getUserById(stale.user_id);
+      if (owner?.user) continue;
+      await supabaseClient
+        .from("subscription_status")
+        .update({ status: "INACTIVE", stripe_customer_id: null, stripe_subscription_id: null, updated_at: new Date().toISOString() })
+        .eq("user_id", stale.user_id);
+      logStep("Unlinked stale subscription record", { staleUserId: stale.user_id });
+    }
 
     return new Response(JSON.stringify({
       subscribed: true,

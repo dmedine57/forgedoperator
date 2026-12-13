@@ -8,6 +8,7 @@
 - Native builds must never start a checkout: gate every purchase control behind `isNativeApp()` in `src/lib/platform.ts` and send people to the public website with `openWebsitePage`; open any outside link through `openExternalUrl` so installed apps hand off to the system browser.
 - Public Hero WOD pages live at `/wods` and `/wods/:slug` (key with _ → -), in both signed-in and signed-out routes; add each new Hero WOD to `public/sitemap.xml` so Google finds it.
 - Public Forged 5 pages live at `/forged-5` and `/forged-5/:slug`, built from `WORKOUT_TEMPLATES.f5_5` via `src/lib/forged5Guide.ts` so they never drift from the in-app program.
+- Paid training access is linked to an account by its verified email in `check-subscription`; `create-checkout` must refuse a customer who already has an active training subscription, and `stripe-webhook` must never write access for an account that does not exist. Why: returning customers are reconnected, never charged twice.
 
 # Master implementation requirements
 

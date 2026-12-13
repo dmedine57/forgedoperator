@@ -98,7 +98,14 @@ serve(async (req) => {
           .maybeSingle();
 
         // Fallback: use metadata set on the subscription (from Checkout)
-        const metadataUserId = (subscription.metadata as Record<string, string> | null)?.user_id;
+        let metadataUserId = (subscription.metadata as Record<string, string> | null)?.user_id;
+        if (!subRecord?.user_id && metadataUserId) {
+          const { data: owner } = await supabaseAdmin.auth.admin.getUserById(metadataUserId);
+          if (!owner?.user) {
+            logStep("Ignoring metadata user_id with no account", { customerId });
+            metadataUserId = undefined;
+          }
+        }
 
         const userId = subRecord?.user_id ?? metadataUserId;
 

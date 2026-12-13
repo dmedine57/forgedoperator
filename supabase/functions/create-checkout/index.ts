@@ -14,6 +14,9 @@ const PRICE_IDS: Record<string, string> = {
   yearly: "price_1SjvFqHfxNYUV7BJsR4ZGSlN",
 };
 
+// Training products; an active one means the customer must not be sold another.
+const TRAINING_PRODUCT_IDS = ["prod_ThJtsl5qgcfP68", "prod_ThJtoDVcKbPF2n", "prod_ThJtaaUpdq9hnW"];
+
 const logStep = (step: string, details?: unknown) => {
   console.log(`[CREATE-CHECKOUT] ${step}`, details ? JSON.stringify(details) : "");
 };
@@ -61,11 +64,26 @@ serve(async (req) => {
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     
     // Check for existing customer
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const customers = await stripe.customers.list({ email: user.email, limit: 10 });
     let customerId: string | undefined;
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
       logStep("Found existing customer", { customerId });
+    }
+
+    // Existing paying customers are reconnected, never charged again.
+    for (const customer of customers.data) {
+      const existing = await stripe.subscriptions.list({ customer: customer.id, status: "all", limit: 100 });
+      const hasTraining = existing.data.some(sub =>
+        ["active", "trialing"].includes(sub.status) &&
+        sub.items.data.some(item => TRAINING_PRODUCT_IDS.includes(item.price.product as string)));
+      if (hasTraining) {
+        logStep("Checkout blocked - customer already has a training subscription", { customerId: customer.id });
+        return new Response(JSON.stringify({ alreadySubscribed: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
     }
 
     const origin = req.headers.get("origin") || "https://forgedoperator.com";

@@ -19,6 +19,7 @@ export default function Paywall() {
   const [debugOpen, setDebugOpen] = useState(false);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [refreshingAccess, setRefreshingAccess] = useState(false);
+  const [restoringAccess, setRestoringAccess] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nativeApp = isNativeApp();
@@ -69,6 +70,33 @@ export default function Paywall() {
     ensureSubscriptionRow();
   }, [user, refreshProfile]);
 
+  // Returning customers are reconnected to the subscription they already pay for.
+  const restoreExistingSubscription = async () => {
+    if (!supabase) return false;
+    const { data, error } = await supabase.functions.invoke('check-subscription');
+    if (error || !data?.subscribed) return false;
+    await refreshProfile();
+    toast.success('Existing subscription found. Access restored.');
+    navigate('/week');
+    return true;
+  };
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    setRestoringAccess(true);
+    restoreExistingSubscription()
+      .catch((err) => console.error('Restore access error:', err))
+      .finally(() => {
+        if (!cancelled) setRestoringAccess(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per signed-in account.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
   const handleSelectPlan = async (planId: string) => {
     if (!supabase || !user || processingPlan) return;
 
@@ -84,7 +112,15 @@ export default function Paywall() {
       });
 
       if (error) throw error;
-      
+
+      if (data?.alreadySubscribed) {
+        const restored = await restoreExistingSubscription();
+        if (!restored) {
+          toast.info('You already have a subscription under this email. Tap "Refresh access" to unlock the app.');
+        }
+        return;
+      }
+
       if (data?.url) {
         // Redirect to Stripe Checkout in same tab
         window.location.href = data.url;
@@ -200,7 +236,7 @@ export default function Paywall() {
                   onClick={() => handleSelectPlan(plan.id)}
                   className="w-full font-mono"
                   variant={plan.badge === 'BEST VALUE' ? 'default' : 'outline'}
-                  disabled={!!processingPlan}
+                  disabled={!!processingPlan || restoringAccess}
                 >
                   {processingPlan === plan.id ? (
                     <>
@@ -219,6 +255,13 @@ export default function Paywall() {
           </Card>
         ))}
       </div>
+
+      {restoringAccess && (
+        <p className="flex items-center gap-2 text-xs font-mono text-muted-foreground z-10 mb-4">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          Checking for an existing subscription…
+        </p>
+      )}
 
       {nativeApp && (
         <div className="w-full max-w-md z-10 mb-6 space-y-3 bg-card/80 backdrop-blur-sm border border-primary/40 rounded-lg p-4">
