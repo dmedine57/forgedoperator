@@ -7,7 +7,6 @@ import { Dumbbell, Footprints, Bike, Flame, Layers, Heart, Target, Calendar, Cli
 import AppLogo from '@/components/AppLogo';
 import SEOHead from '@/components/SEOHead';
 import ReviewsSection from '@/components/ReviewsSection';
-import { VoiceRecruiterWidget } from '@/components/VoiceRecruiterWidget';
 import { trackCtaClick, trackFaqOpen } from '@/lib/analytics';
 
 export default function LandingPage() {
@@ -544,6 +543,5 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
-      <VoiceRecruiterWidget />
     </div>;
 }

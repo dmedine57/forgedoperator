@@ -29,7 +29,6 @@ import DraftResumeBanner from '@/components/DraftResumeBanner';
 import { TabataTimer } from '@/components/TabataTimer';
 import { WorkoutMuscleMap } from '@/components/WorkoutMuscleMap';
 import { ExercisePicker } from '@/components/ExercisePicker';
-import MissionBriefingPlayer from '@/components/MissionBriefingPlayer';
 import { 
   ArrowLeft, 
   Dumbbell, 
@@ -711,16 +710,6 @@ export default function WorkoutDay() {
                       {workout.items.length} tasks
                     </CardDescription>
                   </div>
-                  <MissionBriefingPlayer
-                    title={workout.title || 'Training'}
-                    items={workout.items.map((i) => ({
-                      name: i.name,
-                      sets: i.sets,
-                      reps: i.reps,
-                      intensity: i.intensity,
-                    }))}
-                    isDeloadWeek={deloadInfo.isDeloadWeek}
-                  />
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">

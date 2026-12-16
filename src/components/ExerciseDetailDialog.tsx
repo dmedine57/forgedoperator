@@ -15,15 +15,12 @@ import {
   RefreshCw,
   Info,
   Flame,
-  ImageIcon,
-  Loader2,
 } from 'lucide-react';
 import {
   ExerciseLibraryItem,
   MovementPattern,
   ExerciseModality,
 } from '@/lib/exerciseLibraryData';
-import { useExerciseImage } from '@/hooks/useExerciseImage';
 
 const MODALITY_COLORS: Record<ExerciseModality, string> = {
   lift: 'bg-blue-500/20 text-blue-400',
@@ -65,10 +62,6 @@ interface ExerciseDetailDialogProps {
 }
 
 export function ExerciseDetailDialog({ exercise, onClose }: ExerciseDetailDialogProps) {
-  const { imageUrl, isLoading, error, generateImage } = useExerciseImage(
-    exercise?.key ?? null
-  );
-
   if (!exercise) return null;
 
   return (
@@ -93,49 +86,6 @@ export function ExerciseDetailDialog({ exercise, onClose }: ExerciseDetailDialog
 
         <ScrollArea className="flex-1 -mx-6 px-6">
           <div className="space-y-4 pb-4">
-            {/* Exercise Illustration */}
-            <div>
-              <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                <ImageIcon className="w-3.5 h-3.5" />
-                ILLUSTRATION
-              </h4>
-              {imageUrl ? (
-                <div className="rounded-lg overflow-hidden border border-border/50">
-                  <img
-                    src={imageUrl}
-                    alt={`${exercise.name} illustration`}
-                    className="w-full h-48 object-cover bg-card"
-                    loading="lazy"
-                  />
-                </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => generateImage(exercise.name)}
-                  disabled={isLoading}
-                  className="font-mono text-xs w-full h-32 flex flex-col gap-2 bg-card/50 border-dashed"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-6 h-6 animate-spin" />
-                      <span>Generating illustration...</span>
-                    </>
-                  ) : error ? (
-                    <>
-                      <AlertCircle className="w-6 h-6 text-destructive/60" />
-                      <span className="text-destructive/60">Failed — tap to retry</span>
-                    </>
-                  ) : (
-                    <>
-                      <ImageIcon className="w-6 h-6 text-muted-foreground" />
-                      <span>Generate AI illustration</span>
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
-
             {/* Muscles */}
             <div>
               <h4 className="font-mono text-xs text-muted-foreground mb-2 flex items-center gap-1">

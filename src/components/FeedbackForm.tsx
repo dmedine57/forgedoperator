@@ -79,22 +79,6 @@ export default function FeedbackForm() {
 
       if (error) throw error;
 
-      // Send email notification
-      try {
-        await supabase.functions.invoke('notify-feedback', {
-          body: {
-            type,
-            message: message.trim(),
-            route: includeDiagnostics ? window.location.pathname : null,
-            userEmail: user?.email,
-            metadata: deviceInfo,
-          },
-        });
-      } catch (emailError) {
-        console.error('Failed to send email notification:', emailError);
-        // Don't fail the whole submission if email fails
-      }
-
       toast({
         title: 'Feedback Sent',
         description: 'Thank you for your feedback!',

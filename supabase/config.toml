@@ -12,40 +12,7 @@ verify_jwt = false
 [functions.stripe-webhook]
 verify_jwt = false
 
-[functions.notify-new-registration]
-verify_jwt = false
-
-[functions.send-weekly-summary]
-verify_jwt = false
-
-[functions.send-review-request]
-verify_jwt = false
-
 [functions.send-auth-email]
-verify_jwt = false
-
-[functions.send-app-updates]
-verify_jwt = false
-
-[functions.notify-feedback]
-verify_jwt = false
-
-[functions.generate-exercise-image]
-verify_jwt = false
-
-[functions.gsc-resubmit-and-inspect]
-verify_jwt = false
-
-[functions.send-review-followup]
-verify_jwt = false
-
-[functions.notify-new-review]
-verify_jwt = false
-
-[functions.mission-briefing-tts]
-verify_jwt = false
-
-[functions.elevenlabs-conversation-token]
 verify_jwt = false
 
 [functions.macro-checkout]

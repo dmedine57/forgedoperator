@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { preloadCountdownVoice, playCountdownClip } from '@/lib/countdownVoice';
 
 // Rest presets in seconds
 export const REST_PRESETS = [45, 60, 90, 120, 150, 180] as const;
@@ -221,13 +220,11 @@ export function useRestTimer({
     const remaining = Math.max(0, targetDuration - elapsed);
     setRemainingSeconds(remaining);
 
-    // Voice countdown: speak each second transition through 3, 2, 1, then GO at 0.
+    // Countdown beeps generated on the device: one per second at 3, 2, 1, then a completion tone at 0.
     if (soundEnabled && remaining <= 3 && remaining !== lastSpokenRef.current) {
       lastSpokenRef.current = remaining;
-      if (remaining === 3) playCountdownClip('three');
-      else if (remaining === 2) playCountdownClip('two');
-      else if (remaining === 1) playCountdownClip('one');
-      else if (remaining === 0) playCountdownClip('go');
+      if (remaining === 0) playRestCompleteBeep();
+      else playBeep();
     }
     
     if (remaining === 0) {
@@ -250,10 +247,8 @@ export function useRestTimer({
     startedAtRef.current = Date.now();
     lastSpokenRef.current = null;
     setIsRunning(true);
-    // Kick off voice preload — runs in background, harmless if disabled
-    if (soundEnabled) void preloadCountdownVoice();
     intervalRef.current = setInterval(tick, 100);
-  }, [targetDuration, tick, soundEnabled]);
+  }, [targetDuration, tick]);
   
   // Add time
   const addTime = useCallback((seconds: number) => {
